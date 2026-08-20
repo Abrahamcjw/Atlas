@@ -1,0 +1,4 @@
+node_modules/
+.local-data/
+upstream/index.original.html
+.DS_Store
