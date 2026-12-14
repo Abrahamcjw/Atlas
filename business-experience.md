@@ -22,3 +22,7 @@
 | 反馈 | 复刻版本保留相对路径留言接口，本地服务器保存测试留言 | 64970 行；scripts/serve.mjs |
 
 可复用设计方向：共享历史对象、独立空间表达、统一文献引用、语言无关属性与翻译分开、公共地图及详情组件。具体方案以 ADR 和 Specs 确认为准。
+
+## 原版对象标识复核（2026-12-15）
+
+固定基线 `b67eb22ed080363bb19986bfa6769d52c1e20108`。抽查 ROUTES（530 行起，`morier_persia`）、MARKERS（26727 行起，`nushki`、`isfahan`）、TRADE_ROUTES（32781 行起，`trade_orenburg_bukhara`）、CULTURE_ROUTES（35619 行起，`culture_travel_writing`）及 PERIOD_OVERVIEWS（64058 行附近，`P0`–`P5`）有独立 ID。WAYPOINTS（43705 行起）以 `elphinstone_mission` 等路线 ID 为键，所抽查节点包含名称、坐标、事件、文献，未见独立 ID；syncPairs（64053 行）保存路线 ID 配对。抽查 GLOBAL_EVENTS（62961 行）记录包含 y、r、e、loc/locs，未见独立 ID；路线/地标的 events、figures、references 抽查为文字数组。现有标识可用于迁移和关联核对；尚未全量检查 ID 唯一性、跨语言对应及引用完整性。原有标识与正式对象 ID 的映射为待设计事项。
