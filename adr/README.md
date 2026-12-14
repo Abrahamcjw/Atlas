@@ -81,6 +81,7 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | 文件 | 状态 | 决策 |
 | --- | --- | --- |
 | [0001-repository-structure.md](0001-repository-structure.md) | Accepted | 已确认目录结构 |
+| [0002-adaptive-multi-layout.md](0002-adaptive-multi-layout.md) | Accepted | PC 与移动端独立布局，共用 Web 应用及业务模块 |
 
 原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
 
