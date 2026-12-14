@@ -1,7 +1,87 @@
-# 架构决策索引
+# 架构决策管理规则与索引
 
-| 文件 | 状态 |
-| --- | --- |
-| [0001-repository-structure.md](0001-repository-structure.md) | 已确认目录结构 |
- 
+ADR（Architecture Decision Record，架构决策记录）用于记录重要产品和架构决策、决策原因、适用范围及影响。具体需求和验收条件记录于 `specs/`，实施任务及检查结果记录于 `TASKS.md`。
+
+## 状态定义
+
+| 状态 | 中文名称 | 含义 |
+| --- | --- | --- |
+| Proposed | 待确认 | 候选决策，尚未生效 |
+| Accepted | 已确认 | 用户已确认，作为当前决策依据 |
+| Rejected | 已拒绝 | 候选决策未获接受 |
+| Suspended | 已暂停 | 原已确认决策暂停执行，保留恢复可能 |
+| Deprecated | 已废弃 | 决策不再适用，且无明确替代 ADR |
+| Superseded | 已被替代 | 决策已由另一份已确认 ADR 替代 |
+
+Suspended 为本项目扩展状态。ADR 状态表示决策是否生效，不表示代码是否已实现、测试或部署。
+
+## 状态转换
+
+| 当前状态 | 允许转换为 | 条件 |
+| --- | --- | --- |
+| Proposed | Accepted | 用户确认决策 |
+| Proposed | Rejected | 用户拒绝决策 |
+| Accepted | Suspended | 用户确认暂停，记录原因及暂停范围 |
+| Accepted | Deprecated | 用户确认废弃，无明确替代决策 |
+| Accepted | Superseded | 替代 ADR 已获确认 |
+| Suspended | Accepted | 用户确认恢复原决策，适用条件仍成立 |
+| Suspended | Deprecated | 用户确认不再恢复，无明确替代决策 |
+| Suspended | Superseded | 替代 ADR 已获确认 |
+
+Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向时，新建 ADR 并引用原记录。
+
+## 变更决策
+
+1. 新建 ADR，记录新方向、变更原因、适用范围、影响及与原决策的关系。初始状态为 Proposed。
+2. 新方案等待确认期间，原 Accepted 决策仍有效，除非用户另行确认将其设为 Suspended。
+3. 用户确认新方案后，将新 ADR 设为 Accepted，将被替代的原 ADR 设为 Superseded。
+4. 新 ADR 使用 `Supersedes` 引用原 ADR；原 ADR 使用 `Superseded by` 引用新 ADR。使用相对路径链接。
+5. 同一次决策变更同步更新相关 ADR、状态变更记录及本索引。记录变更日期和原因。
+6. 保留原 ADR 的编号、正文、背景、决策及影响。状态调整不删除历史记录，不复用编号。
+7. 明确列出受影响的 Specs、设计、任务及实现。ADR 状态变更不自动授权代码、历史数据或线上服务变更。
+
+暂停时记录暂停范围及恢复条件。暂停不表示废弃，也不自动撤销已有实现。若仅替代原决策的一部分，新 ADR 应说明保留和替代的范围；原 ADR 仍有有效内容时，不将整份记录标为 Superseded。
+
+## 文件规则
+
+- 文件名采用 `NNNN-topic.md`，编号依次递增，主题使用英文小写及连字符。
+- 每份 ADR 记录一个可独立确认的决策或一组不可分离的决策。
+- 新 ADR 使用英文状态值，正文使用中文。原有“已确认”等状态按本表解释。
+- Proposed 正文可随讨论修订。Accepted 后仅允许状态、关联链接、变更记录及不改变决策含义的文字修正。实质性方向变更新建 ADR。
+- Agent 可提出候选 ADR，但须经用户确认才可接受、拒绝、暂停、恢复、废弃或替代决策。
+- 本索引与各 ADR 的状态保持一致。
+
+## 新 ADR 模板
+
+```markdown
+# ADR-NNNN：决策标题
+
+- 日期：YYYY-MM-DD
+- 状态：Proposed
+- 范围：
+
+## 背景
+
+## 候选方案
+
+## 决策
+
+## 影响
+
+## 关联 ADR
+
+## 状态变更记录
+
+| 日期 | 原状态 | 新状态 | 原因 |
+| --- | --- | --- | --- |
+```
+
+## 架构决策索引
+
+| 文件 | 状态 | 决策 |
+| --- | --- | --- |
+| [0001-repository-structure.md](0001-repository-structure.md) | Accepted | 已确认目录结构 |
+
+原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
+
 后续分别记录 GIS 数据规范、历史数据组织、地图引擎、应用架构、存储及部署决策；尚未确定的选型不作为实施要求。
