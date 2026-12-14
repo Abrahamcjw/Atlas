@@ -69,3 +69,9 @@
 候选：本地 PostgreSQL/PostGIS 为完整研究数据库；本地管理界面、QGIS/GDAL、Tippecanoe 等开源工具完成维护和发布构建。Cloudflare Pages Free 发布静态界面、按需读取的历史资料索引及区域/时期分组的地图文件。MapLibre、Protomaps/OSM 派生底图按许可使用。D1 Free 仅作为必要时的公开查询投影，Workers Free 仅按需提供接口；不以 D1 替代 PostGIS。R2 是对象存储，免费额度不等于零账单保障：Standard 每月 10 GB-month、100 万 Class A、1000 万 Class B，超额收费，官方账户费用限制未覆盖 R2。严格零新增费用时默认不启用 R2 按量订阅，先用 Pages 静态文件；如用户另行接受计费风险再评估 R2。Pages Free 单文件 25 MiB、站点 20000 文件、每月 500 次构建；PMTiles 在具体托管环境的范围读取须测试，可用独立区域归档或预生成静态瓦片，不能任意切割归档。D1 Free 单库 500 MB、账户 5 GB、每天读取 500 万行、写入 10 万行，超限请求失败；Workers Free 每日 10 万请求。公开静态资源请求免费；免费服务不承诺无限可用性。免费 pages.dev 地址无需购买域名，已有域名续费另计。来源：https://developers.cloudflare.com/pages/platform/limits/ 、https://developers.cloudflare.com/pages/functions/pricing/ 、https://developers.cloudflare.com/r2/pricing/ 、https://developers.cloudflare.com/billing/understand/faq/ 、https://developers.cloudflare.com/d1/platform/limits/ 、https://developers.cloudflare.com/d1/platform/pricing/ 、https://developers.cloudflare.com/workers/platform/limits/ 。
 
 质量候选要求：原始资料、空间精度、关联与研究版本保持独立；结构、几何、外键及版本一致性检查通过后发布；本地自动测试及发布预览，PC/Android/iOS 实机检查；备份到已有独立介质并测试恢复；发布包不含未公开资料、凭据；保留可复现构建、版本清单及校验值；新版本检查失败继续保留上一可用版本；监控免费额度、超限停止发布或降级，不自动购买服务；保持 PostGIS/标准导出与公开查询接口独立，以便有经费后迁移。备份介质、实际性能、发布文件规模、网络效果、免费额度与具体实施尚待核查。Q01 保留探索中，技术未正式接受。关联 D01、D04、Q10–Q12、Q15。
+
+## Q01 总体候选决策（2026-12-15）
+
+Palladio 专题暂缓，回到 Q01。候选：采用开放 GIS 标准，原始空间资料、规范化空间数据、交换格式和显示派生数据分别管理；GeoJSON RFC 7946 作为默认空间交换规范（WGS 84 / OGC CRS84，经度在前、纬度在后，十进制度），保留原始坐标、原参考系及未知状态，确认参考系后转换。GeoPackage 作为可选的离线 GIS 交换格式，支持 SQLite 容器、多图层及空间索引，不要求初期实现。PostGIS、MVT/PMTiles、拓扑及本地零费用发布仍是相关候选；数据库、地图引擎、渲染及部署分别在对应 Q 项确认。原始精度和历史不确定性不由瓦片简化或坐标小数位决定。参考：https://www.rfc-editor.org/rfc/rfc7946.html 、https://www.ogc.org/standards/geopackage/ 、https://postgis.net/docs/ST_Transform.html 。
+
+当前向用户提出是否认可 Q01 总体方向（开放 GIS 标准、规范化坐标、交换与存储/渲染分离、保留原始资料及迁移能力）。仍为候选，未新建 ADR 或改变 Q01 状态，具体格式转换及验收细则后续 Specs 讨论。零新增服务费用要求继续有效。
