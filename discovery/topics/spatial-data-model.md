@@ -75,3 +75,7 @@
 Palladio 专题暂缓，回到 Q01。候选：采用开放 GIS 标准，原始空间资料、规范化空间数据、交换格式和显示派生数据分别管理；GeoJSON RFC 7946 作为默认空间交换规范（WGS 84 / OGC CRS84，经度在前、纬度在后，十进制度），保留原始坐标、原参考系及未知状态，确认参考系后转换。GeoPackage 作为可选的离线 GIS 交换格式，支持 SQLite 容器、多图层及空间索引，不要求初期实现。PostGIS、MVT/PMTiles、拓扑及本地零费用发布仍是相关候选；数据库、地图引擎、渲染及部署分别在对应 Q 项确认。原始精度和历史不确定性不由瓦片简化或坐标小数位决定。参考：https://www.rfc-editor.org/rfc/rfc7946.html 、https://www.ogc.org/standards/geopackage/ 、https://postgis.net/docs/ST_Transform.html 。
 
 当前向用户提出是否认可 Q01 总体方向（开放 GIS 标准、规范化坐标、交换与存储/渲染分离、保留原始资料及迁移能力）。仍为候选，未新建 ADR 或改变 Q01 状态，具体格式转换及验收细则后续 Specs 讨论。零新增服务费用要求继续有效。
+
+## Q01 用户确认（2026-12-15）
+
+用户明确回复「确认」，接受上一轮 Q01 总体架构方向。正式决策见 [ADR-0004](../../adr/0004-gis-data-standards.md)。GeoJSON RFC 7946 默认交换、WGS 84 十进制度经度在前纬度在后、原始资料保留、存储/交换/渲染分离、零新增服务费用及迁移能力已确认。GeoPackage 为可选候选；PostGIS、MVT/PMTiles、Topology、地图引擎和云服务具体选型留待相应 Q 项。此前探索记录保留。D02 继续探索 Q02–Q04 及相关主题；未运行转换、容量或性能测试。
