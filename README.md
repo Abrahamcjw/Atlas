@@ -38,6 +38,8 @@ npm run dev
 | [TASKS.md](TASKS.md) | 阶段任务与检查结果 |
 | [glossary.md](glossary.md) | 术语 |
 | [business-experience.md](business-experience.md) | 已识别的业务知识和设计经验 |
+| [discovery/](discovery/README.md) | 产品、历史研究与技术探索 |
+| [engineering/](engineering/README.md) | 开发流程与工程规范 |
 | [adr/](adr/README.md) | 重要决策 |
 | [specs/](specs/README.md) | 具体需求与验收条件 |
 | [design/](design/README.md) | 界面、制图及技术设计 |
@@ -54,6 +56,21 @@ README.md
 TASKS.md
 glossary.md
 business-experience.md
+discovery/
+  README.md
+  inbox.md
+  index.md
+  topics/
+  archive/
+engineering/
+  README.md
+  workflow.md
+  coding-standards.md
+  module-design.md
+  review.md
+  testing.md
+  risk-management.md
+  retrospective.md
 adr/
 specs/
 design/
@@ -92,6 +109,10 @@ tests/
 .gitattributes
 package.json
 ```
+
+### 探索与工程管理（2026-12-15）
+
+依据 [ADR-0003](adr/0003-discovery-and-engineering.md)，新增 Discovery 和 Engineering。当前处于自由探索阶段；新想法记录于 Discovery，成熟问题进入 TASKS.md 的决策队列。工程规范由 Engineering 管理；具体技术选型和实施仍须确认。原有 ADR 持续有效。
 
 ### 前端子目录分工
 
