@@ -27,3 +27,63 @@ npm run dev
 2. 新的反馈服务要建立在作者最终掌控的 Cloudflare 环境中，旧留言不导入。
 3. 作者的 GitHub 仓库是代码主仓；`606935.xyz` 子域名只作为过渡发布地址。
 4. 通过页面、历史分期路径、图层/搜索/时间筛选和反馈提交后，才进入正式 Cloudflare 发布。
+
+## 工程目录与开发管理（2026-12-14）
+
+已确认采用分模块的仓库结构，参考 [lure-journal-midterm](https://github.com/Abrahamcjw/lure-journal-midterm) 的开发管理方式。现有复刻基线继续有效。
+
+| 项目资源 | 职责 |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | 需求确认、Agent 开发规则 |
+| [TASKS.md](TASKS.md) | 阶段任务与检查结果 |
+| [glossary.md](glossary.md) | 术语 |
+| [business-experience.md](business-experience.md) | 已识别的业务知识和设计经验 |
+| [adr/](adr/README.md) | 重要决策 |
+| [specs/](specs/README.md) | 具体需求与验收条件 |
+| [design/](design/README.md) | 界面、制图及技术设计 |
+| upstream/、site/ | 原始快照记录、可运行复刻基线 |
+| [data/](data/README.md) | 历史、空间、文献及多语言资料 |
+| scripts/ | 本地服务、数据处理及检查 |
+| [tests/](tests/README.md) | 自动测试 |
+
+计划中的完整目录结构（尚未启用的代码目录随开发建立）：
+
+```text
+AGENTS.md
+README.md
+TASKS.md
+glossary.md
+business-experience.md
+adr/
+specs/
+design/
+upstream/
+site/
+data/
+  historical/
+  spatial/
+  references/
+  locales/
+src/
+  views/
+  components/
+  map/
+  ui/
+  api/
+  styles/
+shared/
+server/
+public/
+migrations/
+scripts/
+tests/
+.github/
+  workflows/
+.gitignore
+.gitattributes
+package.json
+```
+
+基线 HTML 为 [site/index.html](site/index.html)，本轮固定参考版本为 `b67eb22ed080363bb19986bfa6769d52c1e20108`。静态解析识别出 187 条路线（142 + 19 + 26）、144 个地标（87 + 31 + 26）、509 条路线节点、309 条全球同期事件、22 个边界图层地理要素及 6 个历史分期。上述为原始记录数，未作历史对象去重。提供简体中文、繁体中文、英文及俄文选项，俄文历史内容仅覆盖部分记录。
+
+空间数据遵循标准 GIS 原则；地图引擎、框架、存储及实际数据文件组织方式另行确认。当前不迁移历史数据、不改变页面及线上服务。
