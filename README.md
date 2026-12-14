@@ -66,9 +66,18 @@ data/
   locales/
 src/
   views/
+    desktop/
+    mobile/
   components/
   map/
   ui/
+    desktop/
+    mobile/
+  platform/
+    viewport/
+    input/
+    capabilities/
+  state/
   api/
   styles/
 shared/
@@ -83,6 +92,26 @@ tests/
 .gitattributes
 package.json
 ```
+
+### 前端子目录分工
+
+依据 [ADR-0002](adr/0002-adaptive-multi-layout.md)，同一 Web 应用采用 PC 与移动端两套布局，共用数据和业务模块。
+
+| 目录 | 职责 |
+| --- | --- |
+| `src/views/desktop/` | PC 页面布局、导航及视图组合 |
+| `src/views/mobile/` | 移动端页面布局、导航及视图组合 |
+| `src/ui/desktop/` | PC 专用交互组件 |
+| `src/ui/mobile/` | 移动端专用交互组件 |
+| `src/ui/`、`src/components/` | 公共界面基础组件及可复用业务组件 |
+| `src/map/` | 地图引擎封装、图层及制图逻辑 |
+| `src/platform/viewport/` | 可用视口、安全区域、屏幕方向及虚拟键盘适配 |
+| `src/platform/input/` | 鼠标、键盘、触控与滚动兼容 |
+| `src/platform/capabilities/` | 浏览器能力检测及兼容处理 |
+| `src/state/` | 共享应用状态及视图联动 |
+| `src/api/` | 统一业务接口及数据访问 |
+
+上述目录为规划，随实际开发建立。Android 与 iOS 拟共用移动端界面；具体兼容范围待确认。布局切换条件、地图引擎、前端框架及组件库尚未确定。
 
 基线 HTML 为 [site/index.html](site/index.html)，本轮固定参考版本为 `b67eb22ed080363bb19986bfa6769d52c1e20108`。静态解析识别出 187 条路线（142 + 19 + 26）、144 个地标（87 + 31 + 26）、509 条路线节点、309 条全球同期事件、22 个边界图层地理要素及 6 个历史分期。上述为原始记录数，未作历史对象去重。提供简体中文、繁体中文、英文及俄文选项，俄文历史内容仅覆盖部分记录。
 
