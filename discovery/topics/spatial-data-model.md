@@ -61,3 +61,11 @@
 其他成本：开源工具不另收软件订阅费；瓦片构建使用本地或符合 GitHub Actions 免费条件的标准 runner，私有资料须隔离并核查配额；PostgreSQL 可先承担搜索（多语言分词另评估），不预设外部搜索服务。底图可自托管 Protomaps/OSM 派生数据并遵守许可及署名，或 MapTiler Free（适用条件与限额）/Flex 30 USD/月起，后者另计超额。来源：https://docs.github.com/en/actions/concepts/billing-and-usage 、https://docs.protomaps.com/basemaps/downloads 、https://www.maptiler.com/cloud/pricing/ 。
 
 示例：Neon Launch 0.25 CU×60小时+5 GB=3.34 USD/月；0.5 CU×120小时+20 GB=13.36 USD/月，仅计算与数据库存储。若使用 Workers Paid 5 USD/月、R2 50 GB 采用新费率且请求未超免费额度为 0.74 USD/月，则第二种数据库用量下合计 19.10 USD/月；Supabase Pro 基础额度内对应 30.74 USD/月。另计域名、独立备份超额、付费底图、任务计算超额、监控、税及工程人力；不得视为完整账单或性能承诺。R2 新订阅自 2027-01-01 使用新费率，已有按量订阅自 2027-03-15 调整；来源 https://developers.cloudflare.com/r2/pricing/ 、https://developers.cloudflare.com/workers/platform/pricing/ 。数据库托管版本、PostGIS 扩展兼容、真实数据体积、发布计算量、访问地网络、研究预算及维护者能力待核查。Q01 未选型。
+
+## 零新增服务费用与质量保障（2026-12-15）
+
+用户明确初期预算为零，不购买服务，优先采用开源及本地方案；后续有研究经费再迁移。此要求替代此前每月 0–30 USD 的候选预算。研究与发布分离的已确认方向继续有效。现有设备、电力及工程人力不计入新增服务订阅费用，但不代表无实际成本。
+
+候选：本地 PostgreSQL/PostGIS 为完整研究数据库；本地管理界面、QGIS/GDAL、Tippecanoe 等开源工具完成维护和发布构建。Cloudflare Pages Free 发布静态界面、按需读取的历史资料索引及区域/时期分组的地图文件。MapLibre、Protomaps/OSM 派生底图按许可使用。D1 Free 仅作为必要时的公开查询投影，Workers Free 仅按需提供接口；不以 D1 替代 PostGIS。R2 是对象存储，免费额度不等于零账单保障：Standard 每月 10 GB-month、100 万 Class A、1000 万 Class B，超额收费，官方账户费用限制未覆盖 R2。严格零新增费用时默认不启用 R2 按量订阅，先用 Pages 静态文件；如用户另行接受计费风险再评估 R2。Pages Free 单文件 25 MiB、站点 20000 文件、每月 500 次构建；PMTiles 在具体托管环境的范围读取须测试，可用独立区域归档或预生成静态瓦片，不能任意切割归档。D1 Free 单库 500 MB、账户 5 GB、每天读取 500 万行、写入 10 万行，超限请求失败；Workers Free 每日 10 万请求。公开静态资源请求免费；免费服务不承诺无限可用性。免费 pages.dev 地址无需购买域名，已有域名续费另计。来源：https://developers.cloudflare.com/pages/platform/limits/ 、https://developers.cloudflare.com/pages/functions/pricing/ 、https://developers.cloudflare.com/r2/pricing/ 、https://developers.cloudflare.com/billing/understand/faq/ 、https://developers.cloudflare.com/d1/platform/limits/ 、https://developers.cloudflare.com/d1/platform/pricing/ 、https://developers.cloudflare.com/workers/platform/limits/ 。
+
+质量候选要求：原始资料、空间精度、关联与研究版本保持独立；结构、几何、外键及版本一致性检查通过后发布；本地自动测试及发布预览，PC/Android/iOS 实机检查；备份到已有独立介质并测试恢复；发布包不含未公开资料、凭据；保留可复现构建、版本清单及校验值；新版本检查失败继续保留上一可用版本；监控免费额度、超限停止发布或降级，不自动购买服务；保持 PostGIS/标准导出与公开查询接口独立，以便有经费后迁移。备份介质、实际性能、发布文件规模、网络效果、免费额度与具体实施尚待核查。Q01 保留探索中，技术未正式接受。关联 D01、D04、Q10–Q12、Q15。
