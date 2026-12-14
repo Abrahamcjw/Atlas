@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "verify": "node scripts/verify.mjs",
-    "verify:upstream": "node scripts/verify-upstream.mjs"
+    "verify:upstream": "node scripts/verify-upstream.mjs",
+    "extract:baseline": "node scripts/extract-baseline.mjs",
+    "test:baseline": "node --test tests/baseline-data.test.mjs"
   }
 }
