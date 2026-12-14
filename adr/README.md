@@ -84,7 +84,8 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | [0002-adaptive-multi-layout.md](0002-adaptive-multi-layout.md) | Accepted | PC 与移动端独立布局，共用 Web 应用及业务模块 |
 
 | [0003-discovery-and-engineering.md](0003-discovery-and-engineering.md) | Accepted | 自由探索与工程管理目录及工作流程 |
+| [0004-gis-data-standards.md](0004-gis-data-standards.md) | Accepted | Q01 空间数据标准与职责分离 |
 
 原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
 
-后续分别记录 GIS 数据规范、历史数据组织、地图引擎、应用架构、存储及部署决策；尚未确定的选型不作为实施要求。
+后续分别记录历史数据组织、地图引擎、应用架构、存储及部署决策；尚未确定的选型不作为实施要求。
