@@ -53,3 +53,11 @@
 候选架构：研究数据库服务维护、预览及发布生成；公开版本以对象存储/CDN 分发地图瓦片及可缓存资料，必要时使用查询 API。避免将全部公众请求直接引向研究数据库。初期无需部署独立数据库集群、多个服务或复杂拓扑；按数据规模、访问压力及测量结果扩展。PMTiles 支持范围读取但归档只读，适合按研究版本发布；发布构建成本、缓存及撤回处理、资料查询和公开版本一致性需后续评估。来源：https://docs.protomaps.com/pmtiles/ 。
 
 成本示例（非选型、非预算）：Cloudflare R2 Standard 免费存储额度每月 10 GB-month，直接出站流量免费；2027-01-01 起超额存储单价 0.0185 USD/GB-month。假设仅标准存储且享有全部免费额度，50/100/1000 GB 的月存储费分别约 0.74/1.67/18.32 USD，不含请求、数据库、备份、域名、底图授权等。来源：https://developers.cloudflare.com/r2/pricing/ 、https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/ 。实际费用、维护者预算、容量及负载指标未确认。中国大陆访问效果需独立评估，不预设任何供应商。Q01 仍为讨论中，具体技术未接受。
+
+## 全系统成本候选比较（2026-12-15）
+
+用户要求补充 Cloudflare 之外的服务费用。公开报价（USD，未含税，非选型或预算承诺）：Neon Free 每项目 1 GB、100 CU-hours/月；Launch 计算 0.106 USD/CU-hour、数据库存储 0.35 USD/GB-month；Supabase Pro 单 Micro 项目 25 USD/月，8 GB 磁盘及保留 7 天的每日备份；DigitalOcean Basic 2 GiB/1 vCPU/50 GiB 12 USD/月，自维护；按周系统备份加 20% 为 14.40 USD/月。作者已有计算机本地运行不新增云数据库订阅，但有设备、电力、备份和维护成本。来源：https://neon.com/pricing 、https://supabase.com/kb/faqs/platform/database-only-cost 、https://www.digitalocean.com/pricing/droplets 、https://docs.digitalocean.com/products/backups/details/pricing/ 。
+
+其他成本：开源工具不另收软件订阅费；瓦片构建使用本地或符合 GitHub Actions 免费条件的标准 runner，私有资料须隔离并核查配额；PostgreSQL 可先承担搜索（多语言分词另评估），不预设外部搜索服务。底图可自托管 Protomaps/OSM 派生数据并遵守许可及署名，或 MapTiler Free（适用条件与限额）/Flex 30 USD/月起，后者另计超额。来源：https://docs.github.com/en/actions/concepts/billing-and-usage 、https://docs.protomaps.com/basemaps/downloads 、https://www.maptiler.com/cloud/pricing/ 。
+
+示例：Neon Launch 0.25 CU×60小时+5 GB=3.34 USD/月；0.5 CU×120小时+20 GB=13.36 USD/月，仅计算与数据库存储。若使用 Workers Paid 5 USD/月、R2 50 GB 采用新费率且请求未超免费额度为 0.74 USD/月，则第二种数据库用量下合计 19.10 USD/月；Supabase Pro 基础额度内对应 30.74 USD/月。另计域名、独立备份超额、付费底图、任务计算超额、监控、税及工程人力；不得视为完整账单或性能承诺。R2 新订阅自 2027-01-01 使用新费率，已有按量订阅自 2027-03-15 调整；来源 https://developers.cloudflare.com/r2/pricing/ 、https://developers.cloudflare.com/workers/platform/pricing/ 。数据库托管版本、PostGIS 扩展兼容、真实数据体积、发布计算量、访问地网络、研究预算及维护者能力待核查。Q01 未选型。
