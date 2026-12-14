@@ -95,3 +95,7 @@ Palladio 专题暂缓，回到 Q01。候选：采用开放 GIS 标准，原始�
 ### 原版对象 ID 复核（Q02，2026-12-15）
 
 用户询问原版 HTML 是否已做好对象 ID。复查固定基线 b67eb22ed080363bb19986bfa6769d52c1e20108：ROUTES、TRADE_ROUTES、CULTURE_ROUTES、MARKERS、PERIOD_OVERVIEWS 已有可读 ID，WAYPOINTS 按路线 ID 分组，syncPairs 按路线 ID 配对；抽查节点、GLOBAL_EVENTS 无独立 ID，events、figures、references 为文字数组。详见 business-experience.md。已有 ID 具有迁移价值，建议保留原值及来源映射，新增独立对象时按已确认的身份原则管理；原 ID 全局唯一性、跨语言一致性和长期稳定性尚未逐项核查，不要求全部重建 ID。具体编码及映射细则待 Specs。
+
+### Q02.03 历史对象分类扩展与 CIDOC CRM
+
+用户答复：「认可大也确实不错他的优点个机会」，并关注初期过度建模风险。按上下文记录为认可基础分类、受控扩展并参考 CIDOC CRM 的总体方向；不视为确认完整标准实现或全部概念映射。候选实施：初期仅采用实际研究需要的基础对象及关系，研究范围扩展时再增加类型；保留未来标准映射及跨机构交换的能力。CIDOC CRM 的语义统一、学术互操作性和长期合作价值予以保留；避免把标准内部术语及复杂关系直接作为作者日常录入要求。具体标准版本、类与属性映射、扩展词表及符合性检查待 Specs；完整映射尚未执行。参考 https://cidoc-crm.org/ 。
