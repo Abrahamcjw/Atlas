@@ -36,3 +36,22 @@
 | Valid Time（有效时间） | 历史状态、属性或关系适用的期间，与修订和发布时间分开 |
 | Periodization（历史分期） | 组织历史资料及叙事的分期方案，与对象实际时间分开 |
 | Temporal Match（时间匹配） | 确定匹配、可能匹配、不匹配、时间未知四类；具体判断算法待设计 |
+
+## 文献与研究术语（Q04）
+
+依据 [ADR-0007](adr/0007-historical-source-model.md)；以下为总体语义，具体字段、词表及标准映射待 Specs。
+
+| 术语 | 项目含义 |
+| --- | --- |
+| Bibliographic Resource（书目资源） | 独立管理的文献身份及描述，与地图数据源术语区分 |
+| Work / Expression / Manifestation / Item（作品 / 内容表达 / 出版载体 / 具体副本） | 参考 IFLA LRM 区分文献身份层次，按实际研究需求逐步表达 |
+| Passage（文献片段） | 关联具体文献版本的可定位局部内容 |
+| Assertion（历史记载） | 可与来源及历史对象关联的具体历史陈述 |
+| Interpretation（研究观点） | 对历史事件、关系或范围的学术解释 |
+| Belief（研究判断） | 参考 CRMinf，记录研究者对具体命题的判断及理由 |
+| Source Criticism（史料批判） | 检查史料来源、形成背景及内容的学术研究方法 |
+| Corroboration（史料互证） | 比较不同史料记载 |
+| Locator（引文位置） | 具体引用的页、卷、章、段或档案位置，与书目页码范围区分 |
+| CSL（Citation Style Language，引用样式语言） | 参考的学术引文及参考文献生成标准 |
+| IIIF（International Image Interoperability Framework，国际图像互操作框架） | 数字资料定位和展示的扩展接口参考 |
+| Access Rights / License（访问权限 / 使用许可） | 分别记录资源访问限制和合法使用条件 |
