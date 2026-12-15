@@ -157,3 +157,13 @@ MapLibre GL JS 可通过 raster-dem 数据源和 setTerrain 构建三维地形�
 参考：Visual Variables（视觉变量）、Visual Hierarchy（视觉层次）、Cartographic Generalization（地图综合）、Scale-dependent Rendering（比例尺相关渲染）；MapLibre Style Specification https://maplibre.org/maplibre-style-spec/ ；OGC SLD https://www.ogc.org/standard/sld/ 及 Symbology Encoding https://www.ogc.org/standard/se/ 作为开放样式规范参考；WCAG 2.2 https://www.w3.org/TR/WCAG22/ 的 1.4.1 Use of Color 与 1.4.11 Non-text Contrast 作为适用范围内的无障碍设计参考，不直接等同历史地图专业制图规范。
 
 后续归属：阶段02/04、Q05/Q06/Q08/Q09/Q14/Q15、D04。独立编写历史专题制图 Specs，检查与 Q05.01–04、ADR-0002/0004–0007 的一致性；Q06 承接筛选、选中及多视图联动，Q09 承接设备与语言适配，Q14/Q15 验收原研究数据与功能保持、新视觉规范及实际地图。当前仅确认重新设计方向、规范范围和任务归属；具体制图参数、标准映射、真实地图验证、业务代码及部署均未完成。
+
+### Q05.06 路线动态推演与历史时间重建
+
+状态：总体方向已确认。用户答复「C」。
+
+原版检查：固定基线 site/index.html（b67eb22ed080363bb19986bfa6769d52c1e20108）64121–64165 行，animateRoute 按相邻坐标距离计算插值步数（每段至少8步，约15km一步），经纬度线性插值，stepAnimation 以 Math.round(500/animSpeed) 毫秒间隔推进，支持多实例播放，不读取历史时间。32826–32848 行 trade_bombay_bushire 记录1763–1828年及孟买、布什尔两个坐标，未记录单次航行日期和完整航迹；路线范围不能当作单次航行持续时间。此前交互为原坐标插值示意，未加载真实海岸线、未运行原版动画。
+
+候选 A：保留空间推演。B：强制历史时间驱动。C（用户确认）：保留空间演示与多路线播放；在历史资料足够时支持独立的历史时间推演及多路线共同时间基准。空间进度同步属于演示，不等同历史同时发生；历史时间沿用 ADR-0006/EDTF、节点独立时间及不确定性规则，未知日期保持未知，不为动画补造日期、速度、实际轨迹或地点。贸易路线有效期间不解释为一次旅行。区分已知位置、插值及未知状态；不以动画插值改写原始几何。二维与三维共用业务状态，适配渲染。具体插值算法、暂停、速度、播放控件及时间轴联动交 Q06，Q08/Q09 组件及终端适配，Q14/Q15 原版功能及验收。参考 OGC Moving Features JSON（https://www.ogc.org/standard/movingfeatures/）、Temporal Interpolation、Trajectory；具体交换规范适用性待 Specs。
+
+后续归属：阶段02/04、Q03/Q05/Q06/Q08/Q09/Q14/Q15、D04。定义空间与时间两种推演的模式标识、数据条件、同步规则、估算/未知显示、路线和节点身份、插值和多实例资源管理；检查贸易路线范围、未知及不确定日期、独立节点时间、多路线同一历史时刻、二维三维切换、原始几何保持、暂停/停止、筛选状态、移动端及性能。未实现业务代码、未完成运行测试。
