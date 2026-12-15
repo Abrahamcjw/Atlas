@@ -34,3 +34,13 @@
 ## 历史关系的维护方式（Q02.02，2026-12-15）
 
 用户选择 C：采用可扩展的结构化关系类型，允许补充文字说明。维护界面提供常用关系类型及受控扩展能力，支持查询和分析；具体类型词表、扩展权限及界面规则留待 Specs。关联 [D02](spatial-data-model.md#q0202-历史关系的表达方式)。
+
+## Palladio 导入与数据维护参考（2026-12-15，PALL-01/PALL-06）
+
+来源与固定版本见 [D03](spatiotemporal-interaction.md#palladio-九仓库源码复查与参考计划2026-12-15)。应用 [files.html](https://github.com/humanitiesplusdesign/palladio-app/blob/b074d5b3815baebe66f962801e6978b6b1ca3b9b/html/files.html#L52-L76) 接收表格、文件及 SPARQL（beta）；[refine.html](https://github.com/humanitiesplusdesign/palladio-app/blob/b074d5b3815baebe66f962801e6978b6b1ca3b9b/html/refine.html#L71-L214) 展示字段类型错误、唯一值、分隔符和关联匹配。核心 [calcLinkMetadata](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/data.js#L321-L369) 统计源字段的不同值匹配数，对多值先取第一段；不是每条记录或每个多值关系的完整检查。
+
+候选流程：上传原文件（保存来源、版本和原行位置）→ 临时解析和字段建议 → 作者选择映射、ID、关系、日期/坐标格式 → 展示逐行错误、重复、缺失目标、歧义、关联匹配分母和未匹配清单 → 预览新增/修改/删除影响及转换前后差异 → 作者确认写入研究草稿 → 沿 D01 已确认研究修订及发布流程处理。无历史资料自动确认或发布。可选导出错误清单及可修改模板，支持修改后重新检查；具体导入格式、事务、权限、恢复、失败处理和验收由 D01、阶段01/03、Q10/Q11/Q15 确认。
+
+限制：[cleanDateFields](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/data.js#L719-L762) 将分析副本内无法解析的日期置空；[validationService](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/validation.js#L16-L39) 仅检查纬度范围，URL 分支未实现校验；[generateUnique](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/data.js#L19-L39) 按行号生成临时键。不得将这些方法用于正式资料的永久 ID、未知值、GIS 校验或学术确认。错误原值及来源需保留，是否清理遵循 D01 原已确认原则。
+
+[SPARQL 导入](https://github.com/humanitiesplusdesign/palladio-app/blob/b074d5b3815baebe66f962801e6978b6b1ca3b9b/js/directives/yasgui.js#L47-L67) 需要查询返回 CSV；可作为未来开放学术数据输入候选，记录查询、来源地址、提取时间、固定结果及作者确认状态；首期不要求接入或构建 RDF 服务。可变远程 URL 及本地分析会话不代替公开研究版本。

@@ -25,3 +25,69 @@
 候选复用：D01 的导入预览、字段映射、关联匹配统计；D03 的共享筛选状态、视图注册、研究会话恢复及跨视图高亮；D02 的独立关系数据与按需生成分析投影。Crossfilter2 可以作为有限数据集客户端筛选候选，长期规模需评估浏览器内存、数据展开及统计正确性；不作为唯一查询引擎，不以 Palladio 文件替代正式研究数据库。优先复用交互设计与算法思路，是否直接复用代码另行检查许可、依赖及维护成本。
 
 限制：七个独立组件仓库的猜测源码路径及构建配置请求均返回 404，公开网页工具也无法打开地图、关系图及时间轴仓库首页；尚未读取独立组件内部实现，不能推断仓库不存在。未运行官方应用交互、未本地构建、未进行性能测试。后续有必要时取得固定版本组件源码及公开样例，在独立环境评估；不改变现有架构或部署。关联 D01、D02、Q06、Q08。
+
+## Palladio 九仓库源码复查与参考计划（2026-12-15）
+
+状态：已完成静态遍历及参考规划；各新增功能、具体实现、首期范围和选型仍待对应 Q 项确认。用户要求遍历、给出新结论、规划可学习事项、检查冲突并更新项目文件。此次修正上文独立组件源码访问失败的状态。
+
+### 固定检查范围
+
+读取九个默认分支的完整文件树（均未截断），逐文件取得第一方 JS/HTML 全文并扫描职责、函数、模型及相关关键词，共 82 个文件：核心正式源码 32、核心测试 6、未完成组件 14、应用 12、七个独立组件及其测试页面 18。另读取九份 LICENSE 和九份 package.json。重点函数按源码行复查。排除生成的 dist、第三方 vendor/lib、测试中 vendored/bower_components、构建配置、CSS、图片及样例数据文件；不是逐行人工复核全部代码。版本为本次默认分支快照，不保证与线上部署或 app 指定的分支/tag 依赖完全一致。未运行构建、浏览器、测试、容量或依赖安全检查。
+
+| 仓库 | 固定快照 | package.json 版本 |
+| --- | --- | --- |
+| palladio | [2973f870e2d89be5578c310eee6c9ecd13ffe6d8](https://github.com/humanitiesplusdesign/palladio/tree/2973f870e2d89be5578c310eee6c9ecd13ffe6d8) | 1.3.0 |
+| palladio-app | [b074d5b3815baebe66f962801e6978b6b1ca3b9b](https://github.com/humanitiesplusdesign/palladio-app/tree/b074d5b3815baebe66f962801e6978b6b1ca3b9b) | 未声明 |
+| palladio-map-component | [3aaf224d120de1466bda9c649afa3a285c799024](https://github.com/humanitiesplusdesign/palladio-map-component/tree/3aaf224d120de1466bda9c649afa3a285c799024) | 1.3.0 |
+| palladio-graph-component | [303e2363d85286f9fdfb4a5d6773bc82aab46ea8](https://github.com/humanitiesplusdesign/palladio-graph-component/tree/303e2363d85286f9fdfb4a5d6773bc82aab46ea8) | 1.2.1 |
+| palladio-timeline-component | [f977954cbcf27b4f1235e1b2112c054e1fddbc42](https://github.com/humanitiesplusdesign/palladio-timeline-component/tree/f977954cbcf27b4f1235e1b2112c054e1fddbc42) | 1.1.0 |
+| palladio-timespan-component | [8bac1c8870b113c5c02a33aa4b0fd1da35f5432b](https://github.com/humanitiesplusdesign/palladio-timespan-component/tree/8bac1c8870b113c5c02a33aa4b0fd1da35f5432b) | 1.2.0 |
+| palladio-table-component | [e276567a1d56be9a2689c8d9d85e8dfca73b9c8b](https://github.com/humanitiesplusdesign/palladio-table-component/tree/e276567a1d56be9a2689c8d9d85e8dfca73b9c8b) | 1.2.0 |
+| palladio-cards-component | [ca064974a827c0adcbea3ee082bed78840e8a272](https://github.com/humanitiesplusdesign/palladio-cards-component/tree/ca064974a827c0adcbea3ee082bed78840e8a272) | 1.1.0 |
+| palladio-facet-component | [863af0f0f261f980810ecee10e24e7ce87f4c251](https://github.com/humanitiesplusdesign/palladio-facet-component/tree/863af0f0f261f980810ecee10e24e7ce87f4c251) | 1.2.0 |
+
+### 全部正式视图的观察
+
+| 组件 | 实际行为与源码 | 候选参考及限制 |
+| --- | --- | --- |
+| Map | [点/线生成](https://github.com/humanitiesplusdesign/palladio-map-component/blob/3aaf224d120de1466bda9c649afa3a285c799024/palladio-map-view.js#L98-L143)、[两点连线](https://github.com/humanitiesplusdesign/palladio-map-component/blob/3aaf224d120de1466bda9c649afa3a285c799024/palladio-map-view.js#L397-L412)、[不同坐标投影](https://github.com/humanitiesplusdesign/palladio-map-component/blob/3aaf224d120de1466bda9c649afa3a285c799024/palladio-map-view.js#L885-L900)、[GeoJSON 图层](https://github.com/humanitiesplusdesign/palladio-map-component/blob/3aaf224d120de1466bda9c649afa3a285c799024/palladio-map-view.js#L1787-L1810)、[底图](https://github.com/humanitiesplusdesign/palladio-map-component/blob/3aaf224d120de1466bda9c649afa3a285c799024/palladio-map-view.js#L1115-L1140) | 图层排序、点与关系连线、底图配置；保留原版多节点路线和独立历史几何，连线不得冒充实际路线；正式交换须遵循 ADR-0004 |
+| Graph | [中心性计算](https://github.com/humanitiesplusdesign/palladio-graph-component/blob/303e2363d85286f9fdfb4a5d6773bc82aab46ea8/palladio-graph-view.js#L115-L150)、[视图状态](https://github.com/humanitiesplusdesign/palladio-graph-component/blob/303e2363d85286f9fdfb4a5d6773bc82aab46ea8/palladio-graph-view.js#L497-L529) | 关系探索、节点筛选及度数、中介中心性、特征向量中心性；指标不代表历史因果、人物重要性或资料可靠性 |
+| Timeline | [多段 brush](https://github.com/humanitiesplusdesign/palladio-timeline-component/blob/f977954cbcf27b4f1235e1b2112c054e1fddbc42/palladio-timeline-filter.js#L727-L742)、[状态保存](https://github.com/humanitiesplusdesign/palladio-timeline-component/blob/f977954cbcf27b4f1235e1b2112c054e1fddbc42/palladio-timeline-filter.js#L1345-L1382) | 多个不连续时间区间、聚合与时间粒度显示；查询使用 ADR-0006 的四类匹配语义，禁止以补齐的日期改变历史精度 |
+| TimeSpan | [开始/结束/持续期间选择](https://github.com/humanitiesplusdesign/palladio-timespan-component/blob/8bac1c8870b113c5c02a33aa4b0fd1da35f5432b/palladio-partime-filter.js#L322-L365)、[状态保存](https://github.com/humanitiesplusdesign/palladio-timespan-component/blob/8bac1c8870b113c5c02a33aa4b0fd1da35f5432b/palladio-partime-filter.js#L704-L751) | 独立时间角色和区间查询；实际持续与可能发生范围分别显示 |
+| Table | [CSV、排序、搜索](https://github.com/humanitiesplusdesign/palladio-table-component/blob/e276567a1d56be9a2689c8d9d85e8dfca73b9c8b/palladio-table-view.js#L78-L174)、[状态](https://github.com/humanitiesplusdesign/palladio-table-component/blob/e276567a1d56be9a2689c8d9d85e8dfca73b9c8b/palladio-table-view.js#L364-L384) | 研究结果表、按对象计数、筛选结果导出；保留来源、版本、ID 与导出条件，界面表不等于正式数据存储 |
+| Cards | [字段映射](https://github.com/humanitiesplusdesign/palladio-cards-component/blob/ca064974a827c0adcbea3ee082bed78840e8a272/palladio-list-view.js#L129-L170)、[状态](https://github.com/humanitiesplusdesign/palladio-cards-component/blob/ca064974a827c0adcbea3ee082bed78840e8a272/palladio-list-view.js#L422-L446) | 人物、文献、地图资料卡片、链接与图像；遵循 Q04 文献模型和 Q14 原版内容；外部图像许可与移动端加载另行确认 |
+| Facet | [初始和当前计数](https://github.com/humanitiesplusdesign/palladio-facet-component/blob/863af0f0f261f980810ecee10e24e7ce87f4c251/elastic-lists.js#L156-L227)、[状态](https://github.com/humanitiesplusdesign/palladio-facet-component/blob/863af0f0f261f980810ecee10e24e7ce87f4c251/palladio-facet-filter.js#L619-L687) | 分面筛选、当前/总数对比、可撤销筛选；定义统计对象、去重和未知分类 |
+
+七个独立正式视图均有 importState/exportState 及 registerStateFunctions。核心 [注册机制](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/palladio.js#L174-L203)、[筛选服务](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/filter.js#L1-L61) 和选择视图连接多组件。组件仓库独立，但依赖 AngularJS、D3、Crossfilter、核心服务等共享环境。未完成目录包含 idiograph、duration、histogram、palette、parduration、timespan 及 component template；无新增正式历史模型，不能按正式组件能力计入规划。
+
+### 新增候选规划及验收方向
+
+PALL-01 至 PALL-08 是参考事项编号，不是新 Q 编号。对应 TASKS 中有跟踪项；完整实现范围需用户确认。
+
+| 编号 | 候选方向 | 责任 | 检查方向 |
+| --- | --- | --- | --- |
+| PALL-01 | 数据导入及质量预览 | D01、阶段01/03、Q10/Q11/Q15 | 原文不变、字段映射、重复、关联缺失、导入确认、失败不进入正式研究资料；详见 D01 |
+| PALL-02 | 正式对象与分析数据分离 | D02、Q02-S10、Q04/Q10/Q15 | 多值和跨表关联不构造虚假关系；原对象 ID、版本、来源、数量可追溯；详见 D02 |
+| PALL-03 | 共享筛选状态和分面统计 | Q06/Q08、D03、Q15 | 图层、表格、图和时间筛选结果一致；清除单项或全部筛选；对象去重、未知值、初始/当前计数；视图切换不丢业务筛选 |
+| PALL-04 | 时间区间与关系探索 | Q05/Q06/Q08/Q15 | 多区间组合、开始/结束/期间、四类时间匹配、独立路线节点、关系方向及来源；PC/移动端分别设计 |
+| PALL-05 | 可复现研究会话及状态接口 | Q02-S10、Q06/Q07/Q08/Q10/Q15 | 稳定视图标识、数据发布/修订版本、过滤条件、视图配置、模式版本；恢复相同研究结果；旧配置兼容、缺组件提示、历史资料不被覆盖 |
+| PALL-06 | 研究结果及外部工具交换 | Q01/Q04/Q08/Q10/Q14/Q15 | 评估 CSV/TSV、GeoJSON、SVG 与独立 Palladio 分析文件；导出带来源与筛选条件，发布版本可复查；外部数据导入不自动变成作者确认资料 |
+| PALL-07 | 组件复用及本地运行评估 | Q02-S10、Q05/Q07/Q08/Q09/Q12/Q15 | 独立环境公开样例与基线脱敏数据；依赖、许可证、浏览器、触控和可维护性；默认不引入旧框架；独立工具对接与自研方案比较 |
+| PALL-08 | 数据展开、筛选与性能风险 | D04、Q10–Q12/Q15 | 记录量、关系展开倍数、内存、筛选延迟、快速连续筛选、网络失败和恢复；不以内部处理批次当容量指标 |
+
+研究会话设计参考核心 [项目导出](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/components/palladio-data-download/palladio-data-download.js#L20-L83) 与 [恢复](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/load.js#L9-L105)。Palladio 将 files、links、layout、metadata、vis 和 version 写进同一 JSON，URL 来源可只保存地址、恢复时重新下载；视图恢复按 type 和注册顺序。应学习数据与视图状态分项及恢复机制，但本项目候选方案将研究数据和会话分别管理，会话引用确定的数据版本，视图按稳定实例标识恢复，不按注册顺序猜测，不把变化中的 URL 当作可复现快照。历史记录、发布版本、会话配置是不同对象。
+
+### 冲突核对及选型限制
+
+- ADR-0001/0003：参考结果归现有 D01/D02/D03/D04 和 TASKS，未新增正式需求、ADR 或代码目录。正式选型仍逐项确认。
+- ADR-0002：公共业务筛选可共用，PC 和移动端布局独立；Palladio 原桌面布局、鼠标 brush 和旧 AngularJS 依赖不直接继承。
+- ADR-0004：GeoJSON 标准交换、坐标参考系及原始几何保持；Palladio 的纬经度输入、内部点线表示及有限坐标检查须经适配，外部底图费用与联网需求另行验证。
+- ADR-0005：独立历史对象、永久对象 ID、关系类型及来源保留；序号生成 ID、表连接复制行和笛卡尔积只可作为分析实现参考。
+- ADR-0006：EDTF、历法、时间精度、四类匹配、分期及关系有效期间继续生效。Palladio 日期转换及视觉筛选不得替代历史时间模型。
+- Q04.01：保留独立文献、版本、片段、记载与观点；本轮未发现专用来源及学术争议模型，SPARQL/表格/链接只作为输入与展示渠道。Q04 继续讨论。
+- D01：研究维护、修订、发布及撤回分别管理。Palladio 项目文件、视图状态及数据清理并不提供这些完整业务流程。
+- Q14：原版内容、分期路径、图层及交互保留范围仍按 Q14 确认；参考组件不替代原作者设计。首期零新增服务费用及当前专题范围保持不变。
+
+九份固定版本 LICENSE 均为 BSD 3-Clause License（Stanford University 2019）；后续实际复制代码或分发时保留版权、许可条件、免责声明并核查第三方依赖及数据/地图素材许可。开源许可不代表无运行费用或无维护成本。应用依赖 [package.json](https://github.com/humanitiesplusdesign/palladio-app/blob/b074d5b3815baebe66f962801e6978b6b1ca3b9b/package.json#L11-L22) 与核心 package.json 所列 AngularJS 1.5.x、D3 3.5.x、Leaflet 0.7.x、Crossfilter2 1.4.x，均未在本项目选型。优先参考设计及独立本地分析工具交换，直接集成只在 Q07/Q08 测试和比较后决定。
+
+结论：采用 Palladio 的研究工具思路作为候选参考，无需修改 Q01–Q03 已确认方向或 Q04.01。所有新增规划均待相关 Q 项确认；无已执行的运行测试，无集成或线上变更。详细数据限制见 D01/D02，性能见 D04。

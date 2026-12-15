@@ -26,3 +26,18 @@
 ## 原版对象标识复核（2026-12-15）
 
 固定基线 `b67eb22ed080363bb19986bfa6769d52c1e20108`。抽查 ROUTES（530 行起，`morier_persia`）、MARKERS（26727 行起，`nushki`、`isfahan`）、TRADE_ROUTES（32781 行起，`trade_orenburg_bukhara`）、CULTURE_ROUTES（35619 行起，`culture_travel_writing`）及 PERIOD_OVERVIEWS（64058 行附近，`P0`–`P5`）有独立 ID。WAYPOINTS（43705 行起）以 `elphinstone_mission` 等路线 ID 为键，所抽查节点包含名称、坐标、事件、文献，未见独立 ID；syncPairs（64053 行）保存路线 ID 配对。抽查 GLOBAL_EVENTS（62961 行）记录包含 y、r、e、loc/locs，未见独立 ID；路线/地标的 events、figures、references 抽查为文字数组。现有标识可用于迁移和关联核对；尚未全量检查 ID 唯一性、跨语言对应及引用完整性。原有标识与正式对象 ID 的映射为待设计事项。
+
+## 外部研究工具观察：Palladio（2026-12-15）
+
+来源、固定快照及完整限制见 [D03 Palladio 复查](discovery/topics/spatiotemporal-interaction.md#palladio-九仓库源码复查与参考计划2026-12-15)。以下为外部源码观察及候选复用知识，与原版 HTML 观察区分；不是已确认的新功能要求。
+
+| 可复用知识 | 实际观察 | 本项目归属 |
+| --- | --- | --- |
+| 导入后检查及映射 | 字段类型、唯一值、分隔符、匹配率和错误提示 | D01/PALL-01 |
+| 分析数据与历史对象分离 | lookup、展开和聚合生成分析记录；多值组合可能增加行数 | D02/PALL-02 |
+| 分面与跨视图筛选 | 初始/当前计数、公共更新事件、筛选清除 | D03/PALL-03 |
+| 研究时间及关系探索 | 多区间 brush、起止时间、关系图、网络中心性 | D03/PALL-04 |
+| 研究会话恢复 | 数据、链接、布局与组件状态分项保存；需改进版本绑定和实例标识 | D03/PALL-05 |
+| 研究工具交换 | CSV、SVG、项目 JSON、GeoJSON 图层和 SPARQL 输入 | D03/PALL-06 |
+
+统计行数、关联匹配率及网络中心性不表示历史事实的正确性。长期研究保留独立历史 ID、来源、时间精度、修订和发布版本；从研究资料生成的分析结果须保留关联及统计条件。未选择具体技术。

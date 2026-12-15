@@ -278,3 +278,14 @@ Q02.03 状态：已确认（2026-12-15）。用户在重新明确 A/B/C 选项�
 标准参考：CIDOC CRM E31/P70（https://cidoc-crm.org/html/cidoc_crm_v7.3.2.html），CRMinf（https://cidoc-crm.org/crminf/），W3C Web Annotation Data Model（https://www.w3.org/TR/annotation-model/），CSL 1.0.2（https://docs.citationstyles.org/en/stable/specification.html）。参考标准语义及扩展方向，不在此确定完整映射、数据格式、数据库、具体引用格式或版本管理实现。
 
 后续归属：阶段01/03、D01、Q02、Q03、Q04、Q06、Q10、Q11、Q14、Q15。定义文献及版本身份、原始文献字符串及链接映射、片段定位、记载及观点与稳定对象 ID 的关联、缺项与作者确认状态、导入补充修订查询导出接口；核对原始文献无遗漏、数组长度差异不造成错误关联、重复候选由作者确认、同一文献可跨对象复用、具体引用缺失不被自动补造、未转换资料仍可查询、后续补充不改变既有对象身份。不同来源的冲突、研究者判断、可靠性评价及具体引用规则由 Q04 后续讨论及 Specs 承接。未执行全量文献清查、链接测试、数据转换或业务实现。对话图示及示例中的两条结构化事件仅为方案说明。
+
+## Palladio Q01–Q04 源码比较补充（2026-12-15，PALL-02）
+
+固定源码范围、七组件观察及总体规划见 [D03](spatiotemporal-interaction.md#palladio-九仓库源码复查与参考计划2026-12-15)。
+
+- Q01：支持点、两端连线、外部 GeoJSON 图层及底图；内部输入纬度在前，GeoJSON 形状与正式 RFC 7946 交换须区分。坐标范围检查不完整。未发现历史几何版本、精度、坐标参考系或多节点历史路线的专用研究模型。沿用 ADR-0004。
+- Q02：支持表字段类型、唯一键、多值、层级、lookup 和关系图；[performLookups](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/data.js#L468-L553) 将关联字段复制到分析记录，缺失时置空，[explodeMultiValueFields](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/data.js#L918-L997) 将多个字段的值按笛卡尔积展开。例：同一事件有两个人物、三个地点，展开会产生六行；只有明确的到访记录或关系才可认定某人到某地点。分析投影不得新增历史事实，正式对象保留永久 ID、关系类型、方向、来源及版本；统计明确对象/事件/关系/记录粒度，按稳定 ID 去重。允许按需派生表格和图数据，保持未定位对象与未转换叙事。沿用 ADR-0005 和 Q02-S01–S10。
+- Q03：[normalizeDateString](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/date.js#L43-L72) 将单独年份补为 1 月 1 日；日期验证及分析清理无法表达全部历史时间语义。Timeline/TimeSpan 的筛选交互与本项目的时间模型互补。未发现 EDTF、原历法转换、相对时间关系、多分期方案及四类时间匹配专用模型。沿用 ADR-0006 和 Q03-S01–S12。
+- Q04：自定义文献字段、独立表、图像链接和 SPARQL 查询导入支持资料展示及分析。遍历范围内未发现独立文献版本、片段、历史记载、争议观点、作者判断、可靠性评价和学术修订的专用模型。Q04.01 已确认 C 的独立对象及逐步结构化原则继续有效；不要求首期全量结构化。Q04 后续问题照常讨论。
+
+候选验收：同名不同人、同一地点多次到访、跨语言 ID、无位置对象、未知日期、冲突记载、两人物三地点但仅部分已知对应关系、多源引用和修订后投影重算。分析数据按稳定历史对象及关系 ID 回溯到来源和指定发布/修订版本；统计结果须说明计数单位和过滤规则。关联阶段02/03、Q02-S10、Q04/Q06/Q08/Q10/Q15。具体字段、存储及分析算法仍待 Specs。未修改已确认 Q 项或原始数据。
