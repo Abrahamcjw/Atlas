@@ -91,3 +91,17 @@ PALL-01 至 PALL-08 是参考事项编号，不是新 Q 编号。对应 TASKS �
 九份固定版本 LICENSE 均为 BSD 3-Clause License（Stanford University 2019）；后续实际复制代码或分发时保留版权、许可条件、免责声明并核查第三方依赖及数据/地图素材许可。开源许可不代表无运行费用或无维护成本。应用依赖 [package.json](https://github.com/humanitiesplusdesign/palladio-app/blob/b074d5b3815baebe66f962801e6978b6b1ca3b9b/package.json#L11-L22) 与核心 package.json 所列 AngularJS 1.5.x、D3 3.5.x、Leaflet 0.7.x、Crossfilter2 1.4.x，均未在本项目选型。优先参考设计及独立本地分析工具交换，直接集成只在 Q07/Q08 测试和比较后决定。
 
 结论：采用 Palladio 的研究工具思路作为候选参考，无需修改 Q01–Q03 已确认方向或 Q04.01。所有新增规划均待相关 Q 项确认；无已执行的运行测试，无集成或线上变更。详细数据限制见 D01/D02，性能见 D04。
+
+## Q05 地图引擎与图层功能
+
+### Q05.01 地图引擎选型：Leaflet 与 MapLibre GL JS
+
+状态：总体方向已确认（2026-12-15）。用户答复「C」。正式引擎替换仍以专项测试通过为条件。
+
+原版检查：固定基线 site/index.html（b67eb22ed080363bb19986bfa6769d52c1e20108）开头内嵌 Leaflet 1.9.4 CSS；63500–63575 行布哈拉保护国边界使用 GeoJSON LineString、经纬度轴序；63955–64020 行使用 L.geoJSON、L.circleMarker、L.divIcon、L.marker 及图层组加载边界、节点、箭头和地标；64065–64105 行按年份和分期添加/移除图层对象。上述为源码观察，未验证实际浏览器行为或历史几何准确性。
+
+候选 A：延续 Leaflet，优先复用原版地图代码。B：直接采用 MapLibre GL JS 重建地图功能。C（用户确认）：优先选择 MapLibre GL JS，使用同一份原版实际数据与 Leaflet 进行专项对比测试，满足已确认需求及验收条件后正式替换；公共历史模型、业务筛选与地图渲染分离，保留地图引擎独立接口。不要求长期维护双引擎，不预先认定 MapLibre GL JS 在全部场景性能更高。未确认具体引擎版本、底图服务或付费资源。沿用 ADR-0002、0004–0007、Q01 零新增费用约束；PALL-07 参考规划继续独立跟踪。
+
+参考：RFC 7946（https://www.rfc-editor.org/rfc/rfc7946.html）、Leaflet API（https://leafletjs.com/reference.html）、MapLibre GL JS 文档（https://maplibre.org/maplibre-gl-js/docs/）及 MapLibre Style Specification（https://maplibre.org/maplibre-style-spec/）。两者可读取 GeoJSON；MapLibre GL JS 原生支持矢量瓦片和样式表达式，Leaflet 原生支持 SVG/Canvas 及栅格瓦片。实际设备兼容、资源费用、渲染正确性和性能待测试。
+
+后续归属：阶段02/04、Q05–Q09、Q10–Q12、Q14/Q15、D04、PALL-07。以同一数据版本、范围、底图条件及设备进行比较，核对路线、边界、方向箭头、节点、标记、弹窗、时间筛选、四种语言、图层切换和移动端；记录加载时间、内存、交互帧率及显示正确性。具体测试环境、设备、数据规模、验收阈值及失败处理待 Specs。测试未通过时保留 Leaflet 候选并复查原因，正式替换及发布另行确认。当前未执行运行测试、迁移、业务实现或部署。
