@@ -105,3 +105,15 @@ PALL-01 至 PALL-08 是参考事项编号，不是新 Q 编号。对应 TASKS �
 参考：RFC 7946（https://www.rfc-editor.org/rfc/rfc7946.html）、Leaflet API（https://leafletjs.com/reference.html）、MapLibre GL JS 文档（https://maplibre.org/maplibre-gl-js/docs/）及 MapLibre Style Specification（https://maplibre.org/maplibre-style-spec/）。两者可读取 GeoJSON；MapLibre GL JS 原生支持矢量瓦片和样式表达式，Leaflet 原生支持 SVG/Canvas 及栅格瓦片。实际设备兼容、资源费用、渲染正确性和性能待测试。
 
 后续归属：阶段02/04、Q05–Q09、Q10–Q12、Q14/Q15、D04、PALL-07。以同一数据版本、范围、底图条件及设备进行比较，核对路线、边界、方向箭头、节点、标记、弹窗、时间筛选、四种语言、图层切换和移动端；记录加载时间、内存、交互帧率及显示正确性。具体测试环境、设备、数据规模、验收阈值及失败处理待 Specs。测试未通过时保留 Leaflet 候选并复查原因，正式替换及发布另行确认。当前未执行运行测试、迁移、业务实现或部署。
+
+### Q05.02 图层组织与专题扩展
+
+状态：总体方向已确认（2026-12-15）。用户答复「C」。
+
+原版检查：固定基线 site/index.html（b67eb22ed080363bb19986bfa6769d52c1e20108）63995–64065 行，presetLayers 定义12个图层 britL、rusL、planL、antL、tradeL、cultL、markerLayer、periodLayer、ncLayer、nodeLayer、arrowLayer、boundaryL，以及 all、none、military、economic、cultural 预设。军事9层、经济2层、文化5层。toggleLayer 和 presetLayers 直接控制 Leaflet 图层及复选框。该观察仅对应代码中的预设，不代表节点已按专题严格过滤；原版 addWaypointsForRoutes 将普通及贸易路线节点加入共同 nodeLayer（63955–64020 行）。实际筛选和显示效果仍须核对。
+
+候选 A：保留原图层与固定代码预设。B：首期建立用户自由配置的可视化专题编辑器。C（用户确认）：保留原版12个逻辑图层及专题预设，将图层、专题配置与具体引擎及正式历史对象分离；通过受控配置扩展新专题和图层组合，多个专题可引用同一历史对象，不重复创建对象。首期服务原作者研究，不要求可视化专题编辑器或通用研究平台；逻辑图层不强制与 MapLibre 样式图层一一对应。Q05.01 引擎专项测试条件不变。具体制图样式另行讨论；专题与历史时间筛选的组合规则交 Q06，原版功能保留验收交 Q14/Q15。
+
+参考：Source（数据源）、Layer（图层）、Layer Group（图层组）、Thematic Mapping（专题制图）；MapLibre Style Specification 的 sources、layers、filter、layout.visibility、minzoom/maxzoom（https://maplibre.org/maplibre-style-spec/）。专题预设是本项目配置能力，不视为该规范定义的原生图层组。
+
+后续归属：阶段02/04、Q05/Q06/Q08/Q10/Q11/Q14/Q15、Q02-S10、PALL-03/07。定义稳定逻辑图层标识、专题配置、数据来源、样式映射、图层顺序、可见性及共享筛选接口；检查12个逻辑图层、全部/关闭及三种预设、单层切换、节点/箭头与路线的关联、多个专题共享对象、统计去重、语言切换与配置扩展；检查原版经济预设共享节点可能显示其他路线节点的问题，具体预期由 Q06/Q14 确认。未确定配置文件格式、引擎样式层数量、专题编辑器或最终显示规则，未执行运行测试或修改业务代码。
