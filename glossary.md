@@ -19,3 +19,20 @@
 | Specs（需求规范） | 具体业务、数据、交互规则及验收条件 | specs/ |
 
 原有路线类型 actual、planned_uncompleted、antecedent、trade、cultural，以及地标类型等保留原值；完整分类及定义待确认。
+
+## 历史时间术语（Q03）
+
+依据 [ADR-0006](adr/0006-historical-time-model.md)；以下为总体语义，具体字段、映射及算法留待 Specs。
+
+| 术语 | 项目含义 |
+| --- | --- |
+| EDTF（Extended Date/Time Format，扩展日期与时间格式） | 统一时间记录及交换标准，首期覆盖 Level 0/1，按需扩展 Level 2 |
+| Time-Span（时间区间） | 参考 CIDOC CRM E52，区分持续时间与可能发生范围 |
+| Temporal Precision / Granularity（时间精度 / 粒度） | 年、月、日等记载精度或时间单位；不任意补充更细日期 |
+| Temporal Uncertainty（时间不确定性） | 记载日期的可能性或近似程度，与日期精度分别表达 |
+| Relative Chronology（相对年代学） | 通过事件间时间关系表达先后等顺序，参考 OWL-Time |
+| Absolute Chronology（绝对年代学） | 以日期或时间区间表达历史事件或状态的时间 |
+| Gregorian Calendar（格里高利历） | 统一时间基准；保留原历法、日期及转换依据 |
+| Valid Time（有效时间） | 历史状态、属性或关系适用的期间，与修订和发布时间分开 |
+| Periodization（历史分期） | 组织历史资料及叙事的分期方案，与对象实际时间分开 |
+| Temporal Match（时间匹配） | 确定匹配、可能匹配、不匹配、时间未知四类；具体判断算法待设计 |
