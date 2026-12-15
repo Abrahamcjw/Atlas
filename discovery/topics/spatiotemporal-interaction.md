@@ -58,7 +58,7 @@
 | Cards | [字段映射](https://github.com/humanitiesplusdesign/palladio-cards-component/blob/ca064974a827c0adcbea3ee082bed78840e8a272/palladio-list-view.js#L129-L170)、[状态](https://github.com/humanitiesplusdesign/palladio-cards-component/blob/ca064974a827c0adcbea3ee082bed78840e8a272/palladio-list-view.js#L422-L446) | 人物、文献、地图资料卡片、链接与图像；遵循 Q04 文献模型和 Q14 原版内容；外部图像许可与移动端加载另行确认 |
 | Facet | [初始和当前计数](https://github.com/humanitiesplusdesign/palladio-facet-component/blob/863af0f0f261f980810ecee10e24e7ce87f4c251/elastic-lists.js#L156-L227)、[状态](https://github.com/humanitiesplusdesign/palladio-facet-component/blob/863af0f0f261f980810ecee10e24e7ce87f4c251/palladio-facet-filter.js#L619-L687) | 分面筛选、当前/总数对比、可撤销筛选；定义统计对象、去重和未知分类 |
 
-七个独立正式视图均有 importState/exportState 及 registerStateFunctions。核心 [注册机制](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/palladio.js#L174-L203)、[筛选服务](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/filter.js#L1-L61) 和选择视图连接多组件。组件仓库独立，但依赖 AngularJS、D3、Crossfilter、核心服务等共享环境。未完成目录包含 idiograph、duration、histogram、palette、parduration、timespan 及 component template；无新增正式历史模型，不能按正式组件能力计入规划。
+七个独立正式视图均有 importState/exportState 及 registerStateFunctions。核心 [注册机制](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/palladio.js#L174-L203)、[筛选服务](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/filter.js#L1-L61) 和选择视图连接多组件。组件仓库独立，但依赖 AngularJS、D3、Crossfilter、核心服务等共享环境。未完成目录包含 idiograph、duration、histogram、palette、parduration、timespan 及 component template；未发现新增正式历史模型，未完成组件不计入正式组件能力。
 
 ### 新增候选规划及验收方向
 
