@@ -1,6 +1,6 @@
 # 项目术语
 
-状态：初始术语，依据基线 HTML。具体业务定义随 Specs 确认。
+状态：依据基线 HTML、已确认 ADR 和 Discovery 持续维护。具体业务定义、字段及算法随 Specs 确认；参考技术不因进入术语表而成为正式选型。
 
 | 术语 | 当前含义 | 源码 |
 | --- | --- | --- |
@@ -55,3 +55,69 @@
 | CSL（Citation Style Language，引用样式语言） | 参考的学术引文及参考文献生成标准 |
 | IIIF（International Image Interoperability Framework，国际图像互操作框架） | 数字资料定位和展示的扩展接口参考 |
 | Access Rights / License（访问权限 / 使用许可） | 分别记录资源访问限制和合法使用条件 |
+
+## GIS 空间数据术语（Q01）
+
+依据 [ADR-0004](adr/0004-gis-data-standards.md)。具体格式、精度及转换要求待 Specs。
+
+| 术语 | 项目含义 |
+| --- | --- |
+| GeoJSON（地理 JSON） | RFC 7946 规定的默认空间交换格式；不限定正式存储或渲染格式 |
+| CRS（Coordinate Reference System，坐标参考系） | 定义坐标位置所依赖的参考系统；原始参考系未知时保留未知 |
+| WGS 84 / OGC CRS84 | 默认 GeoJSON 地理坐标基准及经度在前、纬度在后的轴序 |
+| Bounding Box（外包矩形，bbox） | 表达空间范围；不等于对象实际边界 |
+| Derived Geometry（派生几何） | 转换、简化或渲染生成的几何，与原始研究几何分开 |
+| GeoPackage（地理数据包） | 可选离线空间交换候选，尚未选定 |
+| MVT（Mapbox Vector Tile，矢量瓦片） / PMTiles（单文件瓦片归档格式） | 显示数据组织与传输候选，不替代正式历史数据；尚未选定 |
+
+## 历史对象与关联术语（Q02）
+
+依据 [ADR-0005](adr/0005-historical-object-model.md)。正式类型、关系词表及标准映射待 Specs。
+
+| 术语 | 项目含义 |
+| --- | --- |
+| Historical Object（历史对象） | 独立管理的人物、事件、路线、地点、组织等研究对象 |
+| Persistent Identifier（永久标识符） | 对象身份不变时保持稳定的 ID；与原版 ID 建立映射 |
+| Revision ID（修订标识） / Release ID（发布版本标识） | 区分对象内容修订与对外发布版本，不替代对象 ID |
+| Relationship（关系） | 独立对象间的明确关联，使用受控类型并允许扩展 |
+| Part–Whole Relation（整体与组成关系） | 表达对象与组成部分，保留各自身份及适用条件 |
+| Controlled Vocabulary（受控词表） | 统一分类与关系名称、含义及扩展规则 |
+| CIDOC CRM（概念参考模型） | 历史及文化遗产对象和关系的语义参考；不要求首期完整实现 |
+| Unlocated Object（无定位对象） | 允许空间位置未知的独立研究对象，不补造位置 |
+
+## 地图与历史专题制图术语（Q05）
+
+依据 [D03 的 Q05.01–Q05.09](discovery/topics/spatiotemporal-interaction.md#q05-地图引擎与图层功能)。以下为已讨论的业务含义、方法和参考技术；不代表全部候选技术已选定。
+
+| 术语 | 项目含义 | 对应事项 |
+| --- | --- | --- |
+| Map Engine（地图引擎） | 地图渲染和相机操作模块；优先 MapLibre GL JS，正式替换须通过比较测试 | Q05.01 |
+| Logical Layer（逻辑图层） / Style Layer（样式图层） | 业务要素分组与具体引擎绘制规则分别管理 | Q05.02 |
+| Layer Group（图层组） / Thematic Preset（专题预设） | 可配置的图层组合；预设为项目能力，不视为 MapLibre 原生图层组 | Q05.02 |
+| Basemap（底图） / Thematic Layer（专题图层） | 地理背景与历史研究内容独立管理 | Q05.03 |
+| Raster Tile（栅格瓦片） / Vector Tile（矢量瓦片） | 已绘制像素瓦片与编码矢量要素的瓦片，分别适用不同数据和渲染流程 | Q05.03 |
+| WMTS（Web Map Tile Service，网络地图瓦片服务） / TileJSON（瓦片元数据格式） | 瓦片服务及来源描述参考，未选定具体供应方案 | Q05.03 |
+| DEM（Digital Elevation Model，数字高程模型） | 地形高度数据；现代采样结果与历史实测高程分开管理 | Q05.04 |
+| DSM（Digital Surface Model，数字表面模型） | 表达地表及其覆盖物的高度；Copernicus DEM 候选数据属于此类 | Q05.04 |
+| Vertical Datum（垂直基准） | 高程所依赖的参考基准；转换规则待设计 | Q05.04 |
+| Terrain Rendering（三维地形渲染，2.5D） | 使用高程数据构建地表，历史数据与二维共用；不等同完整三维场景重建 | Q05.04 |
+| Terrain Exaggeration（地形夸张） | 地形显示高度的缩放参数，不改变真实高程记录 | Q05.04 |
+| Visual Variables（视觉变量） | 用颜色、线型、大小、形状等表达分类或属性 | Q05.05 |
+| Visual Hierarchy（视觉层次） | 区分底图、历史要素和选中对象的视觉优先级 | Q05.05 |
+| Thematic Mapping（专题制图） | 以研究主题和明确业务含义组织地图表达 | Q05.02/05 |
+| Cartographic Generalization（地图综合） | 根据比例尺与研究用途简化显示，原始几何保持 | Q05.05 |
+| Scale-dependent Rendering（比例尺相关渲染） | 根据显示级别决定图层、符号和标注的显示规则 | Q05.05 |
+| Legend（图例） | 说明地图符号含义，与制图样式同源 | Q05.05 |
+| Trajectory（运动轨迹） / Temporal Interpolation（时间插值） | 随时间变化的空间路径及中间状态估算；估算与已知记录分开 | Q05.06 |
+| Spatial Playback（空间演示） / Historical-time Playback（历史时间推演） | 按空间进度演示与依据历史时间推进的两种独立模式 | Q05.06 |
+| Georeferencing（地理配准） | 建立原图像素位置与地理坐标之间的转换关系 | Q05.07 |
+| Ground Control Point（地面控制点，GCP） | 配准时使用的图像与参考空间坐标对应点 | Q05.07 |
+| Residual（残差） | 配准转换后的控制点位置差；不等于历史地图整体准确性 | Q05.07 |
+| Raster Overlay（栅格叠加） | 将配准后的历史地图作为独立图层显示和对照 | Q05.07 |
+| GeoTIFF（地理标记 TIFF） | 带地理定位信息的栅格交换格式参考，具体导入格式待选 | Q05.07 |
+| Viewport（地图视野） / Camera（地图相机） | 当前地图可见区域及中心、缩放、方向、倾斜等显示状态 | Q05.08 |
+| Event Group（事件组） | 研究资料中归于同组的事件集合，不自动推定成员间因果、传播或移动关系 | Q05.09 |
+| Auxiliary Layer（辅助图层） | 临时定位、高亮等显示图形，与正式历史几何分离 | Q05.09 |
+| Point / MultiPoint / LineString / Polygon / MultiPolygon（点 / 多点 / 线 / 多边形 / 多多边形） | GeoJSON 几何类型，依据已确认的空间语义表达，不以几何类型推定历史关系 | Q05.09 |
+
+地图相关正式标准、实现规范及适用范围统一从 D03 及后续 Specs 引用；术语表不代替标准正文。
