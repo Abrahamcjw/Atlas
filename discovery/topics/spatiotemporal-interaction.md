@@ -229,3 +229,17 @@ Q05.09 交互衔接补充：用户询问三个地点如何关联以及关联信�
 ### Q05 总体方向已确认（2026-12-16）
 
 用户回复「确认」，接受 Q05.01–10 总体方向及阶段回顾，建立 [ADR-0008](../../adr/0008-map-engine-and-cartography.md)，进入 Q06。此前覆盖核对、各项原始答复、标准引用及未执行任务全部保留。Q05 总体讨论结束不表示正式引擎选型、详细 Specs、迁移、测试或部署完成。Q06 继续逐项讨论时空及关联视图联动。
+
+## Q06 时空与关联视图联动
+
+### Q06.01 多视图联动机制
+
+状态：总体方向已确认（2026-12-16）。用户答复「C」。
+
+原版检查：固定基线 site/index.html（b67eb22ed080363bb19986bfa6769d52c1e20108）64073–64088 行 applyFilter 读取年份输入，分别筛选路线、贸易、文化、地标、节点和箭头，更新计数及全球事件面板；64072 行 togglePeriod 调用 syncYearInputs、applyFilter、renderOverview、filterLegend。原版具备部分联动，具体筛选逻辑与各界面和 Leaflet 对象直接结合。未执行运行测试。
+
+候选 A：各组件独立筛选、局部联动。B：全部共享且强制同步。C（用户确认）：公共筛选及关联规则统一管理，各视图依据业务关系响应，允许局部筛选和独立研究对照，明确全局与局部作用范围；公共查询与视图组件分离，统一扩展接口。沿用 ADR-0004–0008 的空间、对象、时间、文献及地图规则，不把所有对象强制按同一日期字段判断；不因显示关系产生新历史事实。具体筛选优先级、时间角色、选择与高亮、状态保存和交互方式待后续 Q06/Specs；Q07 确定技术及状态管理实现，Q08/Q09 确定组件及设备适配。
+
+参考：Coordinated Multiple Views（CMV，协调多视图），Jonathan C. Roberts (2007), State of the Art: Coordinated & Multiple Views in Exploratory Visualization, https://kar.kent.ac.uk/14569/ ；Brushing and Linking（刷选与联动）；Shared Filter State（共享筛选状态）；Palladio 官方 Timeline/Timespan/Facet 示例 https://hdlab.stanford.edu/palladio/tutorials/timeline/ 、https://hdlab.stanford.edu/palladio/tutorials/timespan/ 、https://hdlab.stanford.edu/palladio/tutorials/table/ 。CMV 为学术方法，Palladio 为实现参考，非强制技术标准；本项目全局/局部规则需独立设计，PALL-03/05/07 继续跟踪。
+
+后续归属：阶段02/04、Q03–Q09/Q14/Q15、D04、PALL-03/05/07。定义公共筛选与关联查询接口、全局和局部状态及作用范围、对象身份、各视图映射、结果计数及空状态、选择与筛选区分、独立对照、终端适配；用真实原版数据检查各视图一致性、局部筛选不意外改变其他视图、无定位对象可读、不同时间角色及未知状态、语言切换、扩展与性能。未确定状态管理框架、详细界面或算法，未实施或运行测试。
