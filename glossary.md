@@ -191,9 +191,14 @@
 | HMR（Hot Module Replacement，模块热替换） | 开发时更新变更模块，尽量保留页面状态 |
 | Transpilation（代码转换） | 将 TypeScript 等源代码转换为目标 JavaScript，不等同类型检查 |
 | Static Build（静态构建） | 生成可由静态托管服务提供的前端文件 |
-
 | Zustand | Q07.04 已确认的状态管理库，支持独立 store；版本待选 |
 | Store（状态容器） | 保存指定作用范围的应用状态并提供受约束更新接口 |
 | Selector（状态选择器） | 读取状态中组件或计算所需的部分 |
 | Selective Subscription（选择性订阅） | 按选择器结果订阅状态变化，减少无关更新；不等同付费订阅 |
 | Store Instance（状态实例） | 独立状态容器实例，用于隔离研究会话等明确作用范围 |
+
+| JSON Schema Draft 2020-12 | Q07.05 已确认的数据结构描述及校验规范；具体 Schema 待 Specs |
+| Ajv | Q07.05 已确认的 JSON Schema 运行时校验库；版本待选 |
+| Schema Validation（数据结构校验） | 检查输入结构、类型、必填条件及可表达的数值范围等 |
+| Referential Integrity（引用完整性） | 检查对象引用的目标、类型及适用关系约束 |
+| Business Rule Validation（业务规则校验） | 检查历史时间、空间、关联等具体业务规则，与结构校验分别管理 |
