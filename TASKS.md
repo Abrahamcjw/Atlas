@@ -85,10 +85,10 @@
 | Q11 | 后端需要哪些服务及 API？反馈、权限、搜索和更新如何处理？ | Codex 受托确认总体方向：公开查询客户端优先、反馈与维护严格分权、反馈默认仅作者可读且旧留言不导入、服务端校验独立于前端；收费、绑卡、账号开通与具体云厂商选型均未授权、仅列候选；[ADR-0014](adr/0014-backend-services-and-access-isolation.md)；[D01](discovery/topics/historical-data-management.md#q10q11-数据存储发布隔离与后端边界确认2026-12-16codex-受托确认) | 已确认 |
 | Q12 | 如何部署、发布和迁移？ | Codex 受托确认总体方向：延续 README 主仓、作者掌控 Cloudflare 环境方向、过渡子域与历史路径兼容，基线交付与重构分开，实际上线另行授权；明确历史页面白名单 SPA 兼容与缺失/已撤回数据文件强制 `404/410` 隔离及验证；[ADR-0015](adr/0015-deployment-routing-and-migration.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认) | 已确认 |
 | Q13 | 是否需要 PWA、离线使用或 Android/iOS 原生应用？ | Codex 受托确认总体方向：首期网页优先，原生应用及完整离线地图不纳入，后续轻量增强待验证并须兼容版本撤回规则；[ADR-0016](adr/0016-web-first-and-offline-boundaries.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认) | 已确认 |
-| Q14 | 原版功能、历史分期路径、四种语言、地区版本及底图哪些须保留或调整？ | Codex 受托确认总体方向：保留原始资料及功能含义、四语与缺译标识、地区网络适配能力与原图查阅（公开依许可）；重构版星级仅内部迁移核对；欢迎流程与地区控件交 Specs，访问权限/口令变更须作者确认；核清 187 记录/185 折线/186 筛选/184 筛选折线口径差异；[ADR-0017](adr/0017-baseline-parity-and-content-boundaries.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认) | 已确认 |
-| Q15 | PC、移动端、制图及历史资料展示的具体验收条件是什么？ | 分终端及共享功能编写 Specs | 待确认 |
+| Q14 | 原版功能、历史分期路径、四种语言、地区版本及底图哪些须保留或调整？ | Codex 受托确认总体方向：保留原始资料及功能含义、四语与缺译标识、地区网络适配能力与原图查阅（公开依许可）；重构版星级仅内部迁移核对；欢迎流程与地区控件交 Specs，访问权限/口令变更须作者确认；已纠正核清原版 `showAll()` 初始化（L64090–64109，187 记录/185 折线）与手工 `applyFilter(1797,1921)`（L64073–64088，186 记录/184 折线）差异且不作新版必须复刻行为；[ADR-0017](adr/0017-baseline-parity-and-content-boundaries.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认) | 已确认 |
+| Q15 | PC、移动端、制图及历史资料展示的具体验收条件是什么？ | Codex 受托确认总体方向：建立基线交付、重构实施、预发布演练、正式发布后烟测四阶段可执行验收体系，追溯 Q01–Q14，每项注明前提/动作/预期/方式/未执行状态，缺设备或未定指标不得标通过；纳入原版 `showAll`/`applyFilter` 差异核对、Q06-S13 共同交集实证用例与 6 条实查历史路径隔离验证；[ADR-0018](adr/0018-acceptance-and-verification-framework.md)；[验收检查表](specs/acceptance-checklist.md) | 已确认 |
 
-当前工作模式：自由探索（Discovery），成熟问题经用户明确确认后进入正式决策。Q01–Q14 总体方向已确认（ADR-0004–ADR-0017），当前进入最终决策项 Q15（可执行验收方案）复核阶段。具体 GIS、历史对象、时间、文献、地图、终端、数据发布及交互 Specs 与实现仍待完成。
+当前工作模式：自由探索（Discovery）正式队列 Q01–Q15 总体方向已全部确认（15/15，ADR-0004–ADR-0018）；**该比例仅表示 Discovery 总体方向决策完成，不代表详细 Specs、数据迁移、代码开发或验收测试已完成**。不自动启动开发，等待复核后按阶段推进。
 
 待探索主题见 [Discovery 索引](discovery/index.md)，包括非技术人员维护历史数据、极端运行场景及工程约束。具体功能和技术方案尚未确认。
 
@@ -110,7 +110,8 @@
 | 2026-12-16 | Q11 | Codex 受用户授权代为确认：公开查询客户端优先、反馈与维护分权、反馈默认仅作者可读且旧留言不导入；收费、绑卡、账号开通与具体厂商选型均未授权 | [ADR-0014](adr/0014-backend-services-and-access-isolation.md) |
 | 2026-12-16 | Q12 | Codex 受用户授权代为确认：延续 README 主仓/Cloudflare 方向/过渡子域与历史路径，基线与重构交付分开，上线另行授权；明确历史页面白名单与缺失/已撤回数据 `404/410` 隔离验证 | [ADR-0015](adr/0015-deployment-routing-and-migration.md) |
 | 2026-12-16 | Q13 | Codex 受用户授权代为确认：首期网页优先，原生应用与完整离线地图不纳入，后续增强待验证 | [ADR-0016](adr/0016-web-first-and-offline-boundaries.md) |
-| 2026-12-16 | Q14 | Codex 受用户授权代为确认：保留原始资料与功能含义、四语缺译标识、地区网络适配及依许可原图查阅，星级仅内部核对，欢迎/地区控件交 Specs，访问权限变更须作者确认，核清 187/185/186/184 路线口径 | [ADR-0017](adr/0017-baseline-parity-and-content-boundaries.md) |
+| 2026-12-16 | Q14 | Codex 受用户授权代为确认：保留原始资料与功能含义、四语缺译标识、地区网络适配及依许可原图查阅，星级仅内部核对，欢迎/地区控件交 Specs，访问权限变更须作者确认；勘误区分原版 `showAll`（187/185）与手工 `applyFilter`（186/184） | [ADR-0017](adr/0017-baseline-parity-and-content-boundaries.md) |
+| 2026-12-16 | Q15 | Codex 受用户授权代为确认：四阶段分离可执行验收体系，追溯 Q01–Q14，缺设备或未定性能阈值不得标通过，纳入 Q06-S13 共同交集实证用例与 6 条实查历史路径隔离验证 | [ADR-0018](adr/0018-acceptance-and-verification-framework.md)、[验收检查表](specs/acceptance-checklist.md) |
 
 ## Q02 覆盖与后续任务
 
@@ -241,7 +242,7 @@ PALL 编号为参考规划的稳定跟踪编号，关联既有 Q 项，不替代
 - [x] Q06.12：用户答复「C」，确认独立状态及按作用范围清除、项目级默认配置及必要状态恢复；仅涉及研究视图，不修改历史资料。[D03](discovery/topics/spatiotemporal-interaction.md#q0612-筛选清除显示清除与状态重置)。
 - [ ] Q06.12：阶段02/04、Q05/Q06/Q07–Q09/Q14/Q15、D04、PALL-03/05 定义状态类别、操作作用范围、默认配置、恢复及临时资源清理；验证清除筛选、隐藏图层、取消选择、恢复默认、局部操作隔离及已保存视图保护；具体控件、恢复深度与验收待 Specs。
 - [x] Q06 阶段性覆盖核对：十二项确认、十二项后续任务和 Specs 索引、术语及跨主题归属已核对。[D03](discovery/topics/spatiotemporal-interaction.md#q06-阶段性覆盖核对待用户总体确认)。未执行全量源码、标准符合性或运行检查。
-- [ ] Q06-S13（既有原则的专项检查，阶段02/04、Q03-S12/Q06/Q10/Q14/Q15）：手工范围与不连续分期按共同交集校验、跨期对象及共享端点、未知与空结果、事件组及图例的视图范围、临时显示与统计区分；对应规则纳入 Specs，使用实际及边界测试数据验证，尚未执行。
+- [ ] Q06-S13（既有原则的专项检查，阶段02/04、Q03-S12/Q06/Q10/Q14/Q15）：手工范围与不连续分期按共同交集校验（含 `trade_bukhara_herat_persia` 1700–1828 在 P1 `1828–1842` + 手工 `1800` 下共同交集为空、共享端点 `1828` 及不连续分期组合实证用例，已登记于 [验收检查表 AC-B08](specs/acceptance-checklist.md)）、跨期对象及共享端点、未知与空结果、事件组及图例的视图范围、临时显示与统计区分；对应规则纳入 Specs，尚未执行。
 - [x] Q06 总体确认：用户回复「确认」，接受阶段回顾及十二项方向；建立 [ADR-0009](adr/0009-coordinated-research-views.md) 并更新索引，进入 Q07；所有未实施任务和 Q06-S13 继续跟踪。
 
 ## Q07 覆盖与后续任务
@@ -290,6 +291,12 @@ PALL 编号为参考规划的稳定跟踪编号，关联既有 Q 项，不替代
 ## Q12–Q14 覆盖与后续任务
 
 - [x] Q12–Q14 总体确认（Codex 受用户授权代为确认）：建立 [ADR-0015](adr/0015-deployment-routing-and-migration.md)（Q12 部署与路由隔离）、[ADR-0016](adr/0016-web-first-and-offline-boundaries.md)（Q13 网页优先与离线边界）、[ADR-0017](adr/0017-baseline-parity-and-content-boundaries.md)（Q14 原版保留边界、口令用途核查及 187/185/186/184 路线口径核对）。[D03 记录](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认)。
-- [ ] Q12-S01：阶段 04/08/09、Q15、Specs 梳理完整原版历史页面白名单路径，配置托管路由隔离规则并执行三类路径自动化测试与部署烟测（合法历史页面返回 `200 text/html`、不存在/已撤回数据文件及资产返回 `404/410` 非 HTML、下线后 CDN Purge 直链复测）；基线与重构上线均须作者单独授权。
+- [ ] Q12-S01：阶段 04/08/09、Q15、Specs 基于源码实查的 6 条原版实际历史路径（`/map_data_period0/period0_map`–`/map_data_period5/period5_map`，L235）配置托管路由白名单，执行三类路径自动化测试与部署烟测（合法历史页面返回 `200 text/html`、不存在/已撤回数据文件及资产与接口返回 `404/410` 非 HTML、下线后 CDN Purge 直链复测）；基线与重构上线均须作者单独授权。
 - [ ] Q13-S01：阶段 04/08、Q15、Specs 维护首期排除原生与完整离线地图的范围检查；若未来评估 Web App Manifest 或受控缓存增强，须先行验证与 ADR-0013 版本一致性及撤回失效规则兼容。
-- [ ] Q14-S01：阶段 01/03/04/08、Q15、Specs 全量核对原版功能含义与四语缺译标识；妥善建模两条单点文化路线（`culture_sikh_empire_fall`、`culture_churchill_malakand`）与前史路线（`bekovich`），按 Q06.10 区分记录数（187）/ 筛选数（186）/ 折线绘制数（185/184）验收；确认原图公开许可台账、大陆/海外开放底图可达性实测方案；设计欢迎流程与地区控件 Specs；任何访问准入/口令变更须先获作者明确确认。
+- [ ] Q14-S01：阶段 01/03/04/08、Q15、Specs 全量核对原版功能含义与四语缺译标识；妥善建模两条单点文化路线（`culture_sikh_empire_fall`、`culture_churchill_malakand`）与前史路线（`bekovich`），按 Q06.10 区分原版 `showAll()`（187 记录 / 185 折线）与手工 `applyFilter(1797,1921)`（186 记录 / 184 折线）口径且不作新版必须复刻行为；确认原图公开许可台账、大陆/海外开放底图可达性实测方案；设计欢迎流程与地区控件 Specs；任何访问准入/口令变更须先获作者明确确认。
+
+## Q15 覆盖与后续任务
+
+- [x] Q15 总体确认（Codex 受用户授权代为确认）：建立 [ADR-0018](adr/0018-acceptance-and-verification-framework.md) 与可执行验收检查表 [specs/acceptance-checklist.md](specs/acceptance-checklist.md)，覆盖基线交付（AC-A01–A04）、重构实施（AC-B01–B13）、预发布演练（AC-P01–P04）与正式发布后烟测（AC-L01–L03），全部追溯 Q01–Q14 且当前状态均为「未执行」。[D03 记录](discovery/topics/spatiotemporal-interaction.md#q15-可执行验收体系确认2026-12-16codex-受托确认)。
+- [ ] Q15-S01：阶段 01–09、Specs、Engineering 在各业务/数据/交互/制图/终端 Specs 定稿后，将量化阈值、具体真机矩阵与自动化脚本命令回填至 [specs/acceptance-checklist.md](specs/acceptance-checklist.md)；每轮执行记录命令、环境、实际输出与未测项，缺设备或未定指标项严禁标为通过。
+- [ ] Q15-S02：逐项获取作者对欢迎/访问口令、新版初始时间范围、原图许可、上线时机与外部厂商/绑卡边界的确认，完成阶段 01 真实数据质量检查后再由作者/受托人指令启动后续 Specs 细化或实施。

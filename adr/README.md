@@ -101,6 +101,7 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | [0015-deployment-routing-and-migration.md](0015-deployment-routing-and-migration.md) | Accepted | Q12 部署发布、路由隔离与分阶段迁移（Codex 受托确认） |
 | [0016-web-first-and-offline-boundaries.md](0016-web-first-and-offline-boundaries.md) | Accepted | Q13 网页优先与离线能力边界（Codex 受托确认） |
 | [0017-baseline-parity-and-content-boundaries.md](0017-baseline-parity-and-content-boundaries.md) | Accepted | Q14 原版资料、多语言、权限与功能保留边界（Codex 受托确认） |
+| [0018-acceptance-and-verification-framework.md](0018-acceptance-and-verification-framework.md) | Accepted | Q15 分阶段可执行验收体系（Codex 受托确认） |
 
 原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
 

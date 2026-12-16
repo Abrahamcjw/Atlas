@@ -1,6 +1,14 @@
 # 功能与数据规范
 
-状态：尚未建立具体 Specs。本索引仅记录候选领域。
+状态：已建立 Q15 总验收检查表框架（[acceptance-checklist.md](acceptance-checklist.md)）；各业务、数据、制图与交互详细 Specs 仍待编写。
+
+## 已建立规范文件
+
+| 文件 | 范围 | 状态 |
+| --- | --- | --- |
+| [acceptance-checklist.md](acceptance-checklist.md) | Q15 四阶段可执行验收检查表（追溯 Q01–Q14，承接 ADR-0018） | 框架已建，全部条目未执行；具体阈值随详细 Specs 补充 |
+
+## 候选规范领域
 
 - GIS 空间数据与历史时间
 - 历史内容、对象关联及文献资料
@@ -75,4 +83,6 @@
 
 - [Q10–Q11 数据存储、公开版本发布一致性与权限隔离规范](../discovery/topics/historical-data-management.md#q10q11-数据存储发布隔离与后端边界确认2026-12-16codex-受托确认)：依据 [ADR-0013](../adr/0013-data-storage-and-release-isolation.md) 与 [ADR-0014](../adr/0014-backend-services-and-access-isolation.md)（Codex 受托确认），定义私有研究资料与公开版本隔离、本地可视化维护工具（在线维护与具体数据库待验证）、白名单分包发布与客户端查询优先、未获许可副本与可公开书目分离、受限引用阻断提示（禁止自动改写史料）、旧版下线直链物理撤除与 CDN 失效、基于永久撤回清单的回退防复活与前向重建、两阶段发布与单会话版本锁定、以及反馈与维护分权（反馈默认仅作者可读）。收费、绑卡、外部账号开通及具体云厂商选型均未授权，待后续专项确认与实测。
 
-- [Q12–Q14 部署路由隔离、网页优先与原版保留边界规范](../discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认)：依据 [ADR-0015](../adr/0015-deployment-routing-and-migration.md)、[ADR-0016](../adr/0016-web-first-and-offline-boundaries.md) 与 [ADR-0017](../adr/0017-baseline-parity-and-content-boundaries.md)（Codex 受托确认），定义基线与重构分离交付、历史页面白名单 SPA 兼容与缺失/已撤回数据文件强制 `404/410` 隔离验证、首期排除原生与完整离线地图的网页优先边界、原版资料与功能保留（含 187 记录 / 185 折线 / 186 筛选 / 184 筛选折线及两条单点文化路线核对）、四语缺译标识、地区网络适配、原图许可过滤、星级仅内部迁移核对，以及原欢迎流程与地区控件交互规范；任何涉及访问权限/口令或线上发布的变更须作者单独确认。
+- [Q12–Q14 部署路由隔离、网页优先与原版保留边界规范](../discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认)：依据 [ADR-0015](../adr/0015-deployment-routing-and-migration.md)、[ADR-0016](../adr/0016-web-first-and-offline-boundaries.md) 与 [ADR-0017](../adr/0017-baseline-parity-and-content-boundaries.md)（Codex 受托确认），定义基线与重构分离交付、原版 6 条实查历史路径（`/map_data_period0/period0_map`–`/map_data_period5/period5_map`）白名单 SPA 兼容与缺失/已撤回数据文件强制 `404/410` 隔离验证、首期排除原生与完整离线地图的网页优先边界、原版资料与功能保留（区分原版 `showAll()` 初始化 187 记录/185 折线与手工 `applyFilter(1797,1921)` 186 记录/184 折线且不作新版必须复刻行为，保留 2 条单点文化路线）、四语缺译标识、地区网络适配、原图许可过滤、星级仅内部迁移核对，以及原欢迎流程与地区控件交互规范；任何涉及访问权限/口令或线上发布的变更须作者单独确认。
+
+- [Q15 分阶段可执行验收规范](../discovery/topics/spatiotemporal-interaction.md#q15-可执行验收体系确认2026-12-16codex-受托确认)：依据 [ADR-0018](../adr/0018-acceptance-and-verification-framework.md)（Codex 受托确认），由 [acceptance-checklist.md](acceptance-checklist.md) 统一跟踪基线交付、重构实施、预发布演练与正式发布后烟测四阶段检查，覆盖 Q01–Q14 与 Q06-S13 共同交集实证用例；未执行、缺真机或未定量化阈值项严禁标通过。

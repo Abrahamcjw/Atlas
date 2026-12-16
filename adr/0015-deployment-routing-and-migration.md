@@ -26,7 +26,7 @@
    - **基线交付（阶段 A）**：保持 `site/index.html` 复刻内容原状，仅在完成页面、历史分期路径、筛选及新反馈接口验证并获单独授权后独立发布。
    - **重构交付（阶段 B）**：基于 React + MapLibre 等新架构，通过全部 Specs 与 Q15 验收并获单独授权后切换发布；两阶段互不阻塞、可独立回退。
 3. **历史页面路径兼容与数据/资产路径的严格隔离（禁止全局通配回退）**：
-   - **显式历史页面路径白名单**：仅对根路径 `/`、已核对的原版历史分期页面路径清单及已声明的前端视图路由（且不带静态文件扩展名）执行 SPA 回退至 `index.html`。
+   - **显式历史页面路径白名单**：仅对根路径 `/`、原版实查的 6 条历史分期路径（`/map_data_period0/period0_map` 至 `/map_data_period5/period5_map`，见 [site/index.html#L235](../site/index.html#L235) 与 [scripts/verify.mjs#L31](../scripts/verify.mjs#L31)）及后续正式声明的前端视图路由（且不带静态文件扩展名）执行 SPA 回退至 `index.html`。
    - **数据、静态资产与 API 命名空间严格禁回退**：对公开数据快照路径（如 `/releases/*`、`/data/*`）、构建静态资产路径（如 `/assets/*` 及带 `.json`/`.geojson`/`.pmtiles`/`.js`/`.css`/`.png`/`.webp` 等扩展名的路径）以及后端接口路径（如 `/api/*`、`/rest/*`），**绝不得重写为 `index.html` 返回 `200 OK`**；文件不存在或版本已下线/撤回时，必须直接返回 `404 Not Found` 或 `410 Gone`（且 `Content-Type` 不得为 `text/html`）。
    - **路由与缓存验收要求**：在本地预检与部署后烟测中强制校验三类路径断言——(a) 合法历史页面路径返回 `200 text/html`；(b) 不存在及已撤回的 `/releases/<id>/*` 数据文件返回 `404/410` 且不含 HTML 壳；(c) 未知 `/assets/*`、`/data/*`、`/api/*` 返回 `404`；下线旧版本后叠加 CDN Purge 复测直链不残留旧缓存。
 
@@ -54,3 +54,4 @@
 | 日期 | 原状态 | 新状态 | 原因 |
 | --- | --- | --- | --- |
 | 2026-12-16 | Proposed | Accepted | Codex 受用户授权代为确认 Q12 总体方向，明确基线与重构分离、上线另行授权及历史路径与缺失/已撤回数据文件的路由隔离与验证规则 |
+| 2026-12-16 | Accepted | Accepted | 补充源码实查的 6 条原版实际历史分期路径（`/map_data_period0/period0_map`–`/map_data_period5/period5_map`，不改变决策方向） |
