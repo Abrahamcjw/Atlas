@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.05](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.06](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -147,3 +147,6 @@
 | Search Scope（搜索范围） | 当前筛选范围或全部可访问研究资料；具体默认范围待 Specs |
 | Filter Context（筛选上下文） | 当前研究的时间、专题等筛选条件及作用范围 |
 | Out-of-scope Result（范围外结果） | 搜索匹配但不满足当前筛选的对象；明确提示，保持原筛选 |
+| Comparative Visualization（比较可视化） | 对多个历史对象或研究范围进行对照，临时比较与正式历史关系分离 |
+| Juxtaposition（并列比较） | 将对象或研究视图分别展示以供对照 |
+| Superposition（叠加比较） | 将多个对象在同一参考空间或视图中叠加以供对照 |
