@@ -444,3 +444,15 @@ A：Parcel（自动配置优先）；B：Rsbuild（工程配置）；C（用户�
 参考：[Vite Features](https://vite.dev/guide/features)、[Static Deployment](https://vite.dev/guide/static-deploy)（已核实）；Build Tool、HMR（Hot Module Replacement）、Transpilation（代码转换）、Static Build（静态构建），为工程术语，无新增强制技术标准。推荐基于已确认 React/TypeScript、独立模块及静态部署方向，未进行候选性能对比。
 
 后续归属：阶段04/08/09、Q07/Q09/Q12/Q14/Q15、D04。设计开发/构建/类型检查命令、资源路径及输出、依赖和锁定版本、环境配置、按需加载及兼容目标；保留原版运行与检查命令，验证历史分期路径、地图资源、语言资源、构建失败处理及部署产物。具体配置及验收待 Specs。
+
+### Q07.04 共享状态管理方案
+
+状态：已确认（2026-12-16）。用户实际答复「哦哦那就是C」。用户此前询问软件费用及 React 组件按需订阅状态的含义，明确后确认。
+
+原版检查：固定基线 [site/index.html 64058–64065 行](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/b67eb22ed080363bb19986bfa6769d52c1e20108/site/index.html#L64058-L64065) 使用 activePeriods 全局对象，clearAll 同时修改分期、图层、年份输入和事件面板。当前 package.json 未声明状态管理库。沿用 ADR-0002/0009、Q06.01–12 与 Q07.01 的公共模块独立原则。
+
+候选 A：React Context + Reducer；B：Redux Toolkit；C（用户确认）：Zustand + 独立状态模块。使用可独立于 React 创建的 store，按研究会话实例隔离状态，React 通过 selector 订阅所需状态；订阅值不变时该项订阅不触发重新渲染，但组件仍可能因其他 React 更新重新渲染。统一状态类型和允许的更新操作，分别管理筛选、选择、比较、地图视野、播放及会话；地图引擎对象与可保存状态分离，高频地图及动画更新按需处理；公共历史数据及业务计算不依赖 Zustand。示意中的年份与语言切换仅说明选择性订阅，不代表实际实现或性能测试。
+
+参考：[Zustand createStore](https://zustand.docs.pmnd.rs/reference/apis/create-store)、[useStore](https://zustand.docs.pmnd.rs/reference/hooks/use-store)、[MIT License](https://github.com/pmndrs/zustand/blob/main/LICENSE)；[React Context + Reducer](https://react.dev/learn/scaling-up-with-reducer-and-context)、[Redux Toolkit](https://redux-toolkit.js.org/) 为候选参考。Store、Selector、Selective Subscription 为工程术语，无新增强制技术标准。Zustand 软件许可无使用、用户量或请求量收费，不要求云服务，分发保留许可及版权声明；未来云端存储/同步费用由 Q10/Q12 评估。具体版本、许可与依赖在实施时核对。
+
+后续归属：阶段04/08、Q06/Q07/Q08/Q09/Q10/Q12/Q14/Q15、D04、PALL-03/05。定义状态实例生命周期、状态类别及作用范围、更新接口、订阅粒度、派生结果、地图及播放资源管理、序列化及版本恢复接口；验证独立研究会话隔离、双布局切换、全局/局部筛选、重置及保存恢复、历史数据与统计保持；测量高频交互及组件更新开销。具体持久化格式、性能阈值、版本及实现待 Specs；未安装依赖或执行测试。
