@@ -181,3 +181,9 @@
 | Unidirectional Data Flow（单向数据流） | 状态和操作按明确路径传递；具体实现待 Q07 |
 | Framework Independence（框架独立性） | 公共历史业务模型与规则不依赖 React 或其他界面框架 |
 | React | Q07.01 已确认的前端框架方向；具体版本及依赖待选 |
+
+| TypeScript | Q07.02 已确认的新业务代码开发语言，具体版本待定 |
+| Static Type Checking（静态类型检查） | 开发及构建检查程序的类型与接口，不代替实际数据校验 |
+| TypeScript strict（严格类型检查） | 启用严格类型检查选项，与 ECMAScript 运行时 strict mode 区分 |
+| Runtime Validation（运行时数据校验） | 对实际输入执行结构、数值范围及业务规则检查，保留原始资料及未知状态 |
+| Type Inference（类型推导） | TypeScript 根据表达式及上下文推导类型 |
