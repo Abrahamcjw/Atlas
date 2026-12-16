@@ -91,6 +91,8 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 
 | [0008-map-engine-and-cartography.md](0008-map-engine-and-cartography.md) | Accepted | Q05 地图引擎与历史专题制图总体方向（正式替换须专项测试） |
 
+| [0009-coordinated-research-views.md](0009-coordinated-research-views.md) | Accepted | Q06 时空与关联研究视图联动总体方向 |
+
 原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
 
 后续分别记录应用架构、存储及部署决策；尚未确定的选型不作为实施要求。
