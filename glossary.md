@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.03](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.04](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -141,3 +141,6 @@
 | Entity Selection（实体选择） | 按独立历史对象身份选择当前研究对象，与筛选条件分别管理 |
 | Linked Highlighting（关联高亮） | 根据明确关系突出关联对象，区分当前对象、关联对象及辅助显示 |
 | Focus + Context（焦点与上下文） | 突出当前研究对象并保留相关背景，具体显示规则待 Specs |
+| Progressive Disclosure（渐进式信息展开） | 默认呈现核心信息，按研究需要展开详情；具体界面待 Specs |
+| Overview + Detail（总览与详情） | 研究总览与具体对象详情之间的协调展示 |
+| Details-on-demand（按需查看详情） | 由用户操作访问进一步资料，保留原始信息的完整访问路径 |
