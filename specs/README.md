@@ -52,3 +52,5 @@
 - [Q06 阶段性覆盖核对](../discovery/topics/spatiotemporal-interaction.md#q06-阶段性覆盖核对待用户总体确认)：Q06.01–12 已逐项确认，具体 Specs、实现与测试均待完成。承接 Q03-S12 的共同时间交集、事件组及图例范围、未知与空结果等专项检查（Q06-S13）；外部标准版本和条款按适用范围核实。总体方向已确认，依据 [ADR-0009](../adr/0009-coordinated-research-views.md)；十二项后续任务及 Q06-S13 全部保留。
 
 - [Q07.01 前端框架选型](../discovery/topics/spatiotemporal-interaction.md#q0701-前端框架选型)：React 方向已确认，公共历史业务模块独立于框架，PC/移动端共用业务与独立地图接口。后续定义模块依赖、接口、地图生命周期、状态及终端切换、独立测试、依赖许可和性能验收；版本、语言、构建工具及组件待后续确认。Q07 总体 ADR 待阶段回顾。
+
+- [Q07.02 开发语言与类型检查](../discovery/topics/spatiotemporal-interaction.md#q0702-开发语言与类型检查)：严格 TypeScript 和独立运行时数据校验已确认；保留原版 HTML 与提取脚本。后续定义公共类型、输入检查、未知状态、错误报告、自动检查及真实/异常数据验收；具体字段规则由相应业务 Specs 规定，校验库与版本待选。
