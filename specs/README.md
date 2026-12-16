@@ -68,3 +68,7 @@
 - [Q07 阶段性覆盖核对](../discovery/topics/spatiotemporal-interaction.md#q07-阶段性覆盖核对待用户总体确认)：七项及总体方向已确认，依据 [ADR-0010](../adr/0010-frontend-architecture.md)；Q07-S08 跟踪版本兼容、可重复构建、依赖与工程检查及资源专项设计，具体规范、实施和验收尚未完成。
 
 - [Q08.01 历史时间轴组件与双端交互规范](../discovery/topics/spatiotemporal-interaction.md#q0801-用户确认组件技术选型-c2026-12-16)：已确认技术路线 C（React 双端独立组件 + 轻量 D3 纯数学原语，公共时间模型独立于框架）；**用户明确要求具体交互须在 Specs 阶段重新专门设计**，前期原型不作为正式交互或视觉定稿。后续规范须覆盖地图为主视图的紧凑嵌入形态、PC/移动端独立交互与手势、前史/长尾/混合精度/不连续分期与时间未知对象的呈现、无障碍及 MapLibre 联调验收。
+
+- [Q08.02–Q08.04 关系图、文献对照与 Palladio 交换规范](../discovery/topics/spatiotemporal-interaction.md#q0802q0804-与-q08-总体确认2026-12-16codex-受托确认)：依据 [ADR-0011](../adr/0011-research-visualization-components.md)（Codex 受托确认），关系图采用 `Cytoscape.js`（Canvas 2D + 独立适配层，按需懒加载，移动端首期以关联卡片为主），文献对照由 React 实现（虚拟列表、Radix UI 与 Tailwind CSS 列为候选按实际需求验证），Palladio 仅通过标准 CSV/GeoJSON 数据交换对接。具体交互、视觉编码、版本及性能验收待 Specs。
+
+- [Q09 终端兼容、双布局切换与分层降级规范](../discovery/topics/spatiotemporal-interaction.md#q09-总体确认与技术核实2026-12-16codex-受托确认)：依据 [ADR-0012](../adr/0012-device-compatibility-and-layout.md)（Codex 受托确认），采用视口尺寸与交互媒体特性（`pointer`/`hover`/`any-pointer`）联合判断布局，切换布局保留研究状态，内置浏览器以基础浏览为目标；严格区分 3D 地形失败（MapLibre 内回退 2D）与 WebGL 完全不可用（提示 + 非 WebGL 视图保持可用，禁止承诺同引擎 2D，按需评估独立地图回退）；明确 `< 768px`、`768–1023px` 及宽屏触控策略，所有尺寸断点与浏览器最低版本均为待验证目标，须结合真实设备矩阵在 Specs/Q15 固化。

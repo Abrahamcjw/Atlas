@@ -224,3 +224,15 @@
 | --- | --- |
 | D3 Math Primitives（D3 纯数学原语） | 仅使用 `d3-scale`、`d3-array` 等无 DOM 耦合子包完成比例尺与分箱计算，视图渲染由 React 独立控制（Q08.01 已确认方向） |
 | Compact Map-Integrated Timeline（地图嵌入紧凑时间轴） | 以地图为主研究视口、时间轴作为紧凑辅助层按需展开的设计约束；具体交互及视觉形态待 Specs 重新设计 |
+| Cytoscape.js | Q08.02 已确认的历史关系图 Canvas 2D 渲染库，通过独立适配层接入，具体版本待实施核对 |
+| Property Graph（属性图） | 节点与有向边均可携带类型与属性的图模型，支持同对节点间多条平行历史关系 |
+| Ego Network（自我中心局部关系网） | 以单个选中历史对象为中心展开 1–2 跳关联对象的局部关系视图，用于避免全图过密 |
+| Network Centrality（网络中心性） | 度、中介中心性等图拓扑指标；本项目仅作探索辅助，不代表历史因果、人物重要性或史料可靠性 |
+
+## 终端兼容与布局切换术语（Q09）
+
+| 术语 | 项目含义 |
+| --- | --- |
+| Interaction Media Features（交互媒体特性） | CSS Media Queries Level 4 的 `pointer`/`hover`/`any-pointer`/`any-hover`，用于联合视口判断主输入与多输入能力 |
+| Touch-Enhanced Desktop Layout（触控增强桌面布局） | 宽屏纯触控设备沿用 PC 空间信息架构并放大触控热区、去除纯悬停依赖的布局策略 |
+| Layered Degradation（分层降级） | 严格区分「WebGL 可用但 3D 地形失败→同引擎回退 2D」与「WebGL 不可用→错误提示 + 非 WebGL 视图保持可用」的两层容错机制 |

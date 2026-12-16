@@ -532,3 +532,33 @@ Q08.01 时间轴组件选型待确认；承接 ADR-0006/0009/0010。关系图、
 - **对照源码与真实数据**：原版 [site/index.html#L136-L153](../../site/index.html#L136-L153) 与 [L64058-L64088](../../site/index.html#L64058-L64088)（基线 `b67eb22ed080363bb19986bfa6769d52c1e20108`）仅有年份数字输入与六段按钮，无可视化时间轴；实测原版数据包含前史（`bekovich` 1717、`trade_orenburg_bukhara` 1743–1828）、长尾（`culture_geok_tepe_muqam` 1881–2025）、日/月精细精度地标（`lake_victoria_wood_1838` `1838-02-19`、`simonich_mcneill_1838` `1838-04`–`1838-09`）及 22 个无独立起止年份的历史边界要素。
 - **标准与术语**：沿用 ISO 8601-2 / EDTF（ADR-0006）、Brushing and Linking 与 Progressive Disclosure（glossary 既有定义）、WCAG 2.2 触控与键盘无障碍参考（ADR-0008）；新增组件术语登记于 [glossary.md](../../glossary.md#研究可视化组件术语q08)。
 - **后续任务与验收归属**：阶段 04/06/08、Q08/Q09/Q15、Specs 承接重新设计双端时间轴交互规范、选定 D3 子包具体版本及打包体积检查、键盘与触控无障碍验收、以及与 MapLibre GL JS 联调实测。本次不安装依赖、不修改业务代码或基线 HTML。
+
+### Q08.02–Q08.04 与 Q08 总体确认（2026-12-16，Codex 受托确认）
+
+- **确认主体与原答复**：本次由 **Codex 受用户授权代为确认**，并明确以下修订生效：
+  - **Q08.01 时间轴**：维持用户原决定（React 双端独立组件 + 轻量 D3 纯数学原语，具体交互须在 Specs 重新设计）。
+  - **Q08.02 关系图**：采用 **`Cytoscape.js`（Canvas 2D）+ 独立图谱适配层**。对照基线 [site/index.html#L64053](../../site/index.html#L64053) `syncPairs`（4 组）、[L64310–L64318](../../site/index.html#L64310-L64318) 及 160 条路线 288 条人物记载（如阿列克谢·布塔科夫跨 4 条路线、多斯特·穆罕默德汗跨 4 条路线），原生支持有向多边、平行关系弧线与中文标签，且不与 MapLibre 抢占 WebGL 上下文；按需懒加载，移动端首期以关联卡片/局部关系为主。网络中心性等指标仅作探索辅助，不代表历史因果或史料可靠性。
+  - **Q08.03 文献对照与基础 UI（修订生效）**：文献、史料原译文及观点对照由 **React** 实现（对照原版 [site/index.html#L62838](../../site/index.html#L62838) 弹窗折行文献）；**虚拟列表（如 `@tanstack/react-virtual`）、Radix UI（或同类 Headless 无障碍原语）与 Tailwind CSS 仅列为候选，不作为本批已锁定依赖，按实际开发与数据规模需求验证后再选定**。
+  - **Q08.04 Stanford Palladio**：仅走**标准数据交换**（CSV/GeoJSON 导出，承接 PALL-06/PALL-07），不集成旧版 AngularJS/D3 v3 源码。
+- **总体产出**：建立 [ADR-0011](../../adr/0011-research-visualization-components.md)（Accepted），保留 Q08.01–Q08.04 全部后续规范与验收任务。
+
+## Q09 终端兼容、双布局切换与降级策略
+
+### Q09 总体确认与技术核实（2026-12-16，Codex 受托确认）
+
+- **确认主体**：本次由 **Codex 受用户授权代为确认**，并补充以下两项技术核实与决策边界，正式写入 [ADR-0012](../../adr/0012-device-compatibility-and-layout.md)。
+- **原版源码现状**：固定基线 [site/index.html#L5](../../site/index.html#L5) 仅有 `<meta name="viewport" content="width=device-width, initial-scale=1.0">`，无移动端 `@media` 适配规则。
+- **已确认原则**：
+  1. 同一 Web 应用采用**视口尺寸与输入能力联合判断**切换 PC/移动端布局；布局切换、窗口缩放及横竖屏旋转时**保留 Zustand 共享研究状态**，并允许会话内手动切换布局偏好。
+  2. App 内置浏览器（微信、飞书等 WebView）以**基础浏览可用**为目标，不做专有平台 SDK 特化。
+  3. 具体浏览器最低版本（目标：近两年主流 PC 浏览器、iOS Safari 16+、近两年主流 Android Chrome/Edge）与像素断点（目标：`768px`、`1024px`）均**列为待验证目标**，在阶段 04/08 与 Q15 实机验证后固化至 Specs。
+- **专项核实 1：地形失败与 WebGL 完全不可用的分层处理**
+  - **引擎运行条件核实**：经查阅 [MapLibre GL JS 官方文档](https://maplibre.org/maplibre-gl-js/docs/)，MapLibre GL JS 无论是 3D 地形还是 2D 矢量地图均强依赖 WebGL（现代主版本已移除 WebGL1 支持，严格要求 **WebGL2**；不支持或被阻断时构造函数抛出 `GPUInitializationError`，内部不存在非 WebGL 的二维回退路径）。因此**禁止承诺无 WebGL 时仍能使用同一引擎（MapLibre GL JS）显示二维地图**。
+  - **场景 A（WebGL 可用，但 3D 地形失败或受限）**：如 DEM 加载失败、移动端 GPU 内存/帧率受限或 WebView 禁地形扩展，则在 **MapLibre GL JS 内关闭 `terrain` 回退至 2D 平面矢量地图**，保留全部筛选与选中状态（承接 ADR-0008 Q05.04）。
+  - **场景 B（WebGL 完全不可用或上下文持续丢失无法恢复）**：捕获初始化/上下文错误，防止白屏崩溃；明确提示原因与切换系统浏览器/开启硬件加速指引，同时**保持所有非 WebGL 研究视图（时间轴、筛选、搜索、事件列表、对象详情、文献对照及 Canvas 2D 关系图）完整可用**；是否需要独立的极简非 WebGL 地图回退（如静态/Canvas 2D 概览图或独立按需懒加载 Leaflet 栅格兜底，不承诺长期双引擎维护）留待 Q05.01、Specs 与 Q15 评估决定。
+- **专项核实 2：768–1023 像素及宽屏触控设备的布局选择规则（尺寸与版本均列待验证目标）**
+  - 依据 W3C [Media Queries Level 4](https://www.w3.org/TR/mediaqueries-4/) 区分主输入（`pointer`/`hover`）与多输入（`any-pointer`/`any-hover`）：
+    - **窄视口（待验证目标 `< 768px`）**：无论输入设备（含手机竖屏、折叠屏外屏、PC 窄分屏窗），统一走 **移动端布局**；
+    - **中间视口（待验证目标 `768–1023px`）**：主输入为粗指针（`pointer: coarse`）或竖屏（`height > width`）时默认采用 **移动端布局（宽屏抽屉适配）**；主输入为精细指针（`pointer: fine`）且横屏（如 PC 半屏窗或外接键鼠平板）时默认采用 **PC 紧凑态布局**（辅助面板默认收起）；
+    - **宽视口（待验证目标 `>= 1024px`）**：主输入为鼠标/键盘（`pointer: fine`，含带触屏的 Windows/Surface 笔记本）走 **PC 桌面端布局**（检测到 `any-pointer: coarse` 时兼顾触控目标尺寸）；**纯宽屏触控设备**（如大尺寸 iPad / 安卓平板横屏，`pointer: coarse` 且宽 `>= 1024px`）采用 **PC 空间布局结构 + 触控交互增强模式**（放大触控热区、去除纯 `hover` 触发依赖），避免将单列手机布局硬拉伸到大屏。
+- **总体产出**：建立 [ADR-0012](../../adr/0012-device-compatibility-and-layout.md)（Accepted），保留 Q09 全部真机、WebView、WebGL 分层降级与断点验收任务。本次不安装依赖、不修改业务代码或基线 HTML。

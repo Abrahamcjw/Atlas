@@ -94,6 +94,8 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | [0009-coordinated-research-views.md](0009-coordinated-research-views.md) | Accepted | Q06 时空与关联研究视图联动总体方向 |
 
 | [0010-frontend-architecture.md](0010-frontend-architecture.md) | Accepted | Q07 前端技术架构与自动化测试 |
+| [0011-research-visualization-components.md](0011-research-visualization-components.md) | Accepted | Q08 研究可视化组件选型（Codex 受托确认） |
+| [0012-device-compatibility-and-layout.md](0012-device-compatibility-and-layout.md) | Accepted | Q09 终端兼容、双布局切换与降级策略（Codex 受托确认） |
 
 原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
 
