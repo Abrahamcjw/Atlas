@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.07](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.08](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -152,3 +152,6 @@
 | Superposition（叠加比较） | 将多个对象在同一参考空间或视图中叠加以供对照 |
 | Semantic Zoom（语义缩放） | 随显示级别及研究状态调整信息表达；常规资料无需新增必填字段，不改变历史数据及筛选结果 |
 | LOD（Level of Detail，细节级别） | 按显示条件自动提供适当细节；具体级别和可选调整待 Specs |
+| Playback Control（播放控制） | 分别管理空间演示与历史时间推演的启动、暂停、速度、进度及停止 |
+| Playback Progress（播放进度） | 空间模式的演示进度或历史时间模式的当前时间状态，两者含义独立 |
+| Temporal Synchronization（时间同步） | 在时间资料允许时按共同历史时间协调多个对象；空间进度同步不代表历史同时发生 |
