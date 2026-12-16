@@ -35,5 +35,5 @@
 | 日期 | 原状态 | 新状态 | 原因 |
 | --- | --- | --- | --- |
 | 2026-12-16 | Proposed | Accepted | 用户在 D06.04 答复「b」，确认项目负责人按成员授予编辑权限 |
-| 2026-12-16 | Accepted | Superseded | 用户同意合并 0021–0023，原决策内容完整并入 [ADR-0024](0024-account-and-project-permissions.md) |
 | 2026-12-16 | Accepted | Accepted | 说明邀请和编辑授权已确定，其他成员管理权限待讨论。原决策不变 |
+| 2026-12-16 | Accepted | Superseded | 用户同意合并 0021–0023，原决策内容完整并入 [ADR-0024](0024-account-and-project-permissions.md) |
