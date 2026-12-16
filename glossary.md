@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.02](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -135,3 +135,6 @@
 | Brushing and Linking（刷选与联动） | 在一个视图选择对象或范围，关联视图按规则响应；选择不必等同筛选 |
 | Shared Filter State（共享筛选状态） | 公共筛选条件及其作用范围，与具体组件实现分离 |
 | Global Filter / Local Filter（全局筛选 / 局部筛选） | 分别作用于共享研究范围或指定视图；具体组合和优先级待设计 |
+| Faceted Filtering（分面筛选） | 按专题、时间、人物等维度组合筛选，具体维度与组合规则待 Specs |
+| Predicate（筛选谓词） | 对象是否满足某项查询条件的判断规则 |
+| Set Intersection / Set Union（集合交集 / 集合并集） | 组合查询结果的数学操作；具体同维度及跨维度逻辑待 Specs |
