@@ -62,3 +62,7 @@
 - [Q07.05 运行时数据校验方案](../discovery/topics/spatiotemporal-interaction.md#q0705-运行时数据校验方案)：JSON Schema Draft 2020-12 + Ajv 及独立业务规则检查已确认；后续定义 Schema 版本、公共类型一致性、校验入口、错误报告、原始输入和未知状态处理、跨语言及批量验收；服务端写入和数据库约束由 Q10/Q11 承接。
 
 - [Q07.06 数据读取与缓存方案](../discovery/topics/spatiotemporal-interaction.md#q0706-数据读取与缓存方案)：TanStack Query 与独立数据访问接口已确认，操作状态与异步读取分离；后续定义查询标识、版本、缓存有效期及失效、错误、取消、权限隔离及实际资料验收，保护研究会话指定版本；存储与服务由 Q10/Q11、离线由 Q13 承接。
+
+- [Q07.07 前端自动化测试方案](../discovery/topics/spatiotemporal-interaction.md#q0707-前端自动化测试方案)：Vitest + Playwright 已确认，保留 node:test；业务规则、组件、集成及完整浏览器流程分别检查。具体测试案例、覆盖、设备、性能及通过条件由相关业务 Specs、Q09/Q15 与 Engineering 定义。
+
+- [Q07 阶段性覆盖核对](../discovery/topics/spatiotemporal-interaction.md#q07-阶段性覆盖核对待用户总体确认)：七项已逐项确认，总体 ADR 待用户确认；Q07-S08 跟踪版本兼容、可重复构建、依赖与工程检查及资源专项设计，具体规范、实施和验收尚未完成。
