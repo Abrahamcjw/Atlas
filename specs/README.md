@@ -66,3 +66,5 @@
 - [Q07.07 前端自动化测试方案](../discovery/topics/spatiotemporal-interaction.md#q0707-前端自动化测试方案)：Vitest + Playwright 已确认，保留 node:test；业务规则、组件、集成及完整浏览器流程分别检查。具体测试案例、覆盖、设备、性能及通过条件由相关业务 Specs、Q09/Q15 与 Engineering 定义。
 
 - [Q07 阶段性覆盖核对](../discovery/topics/spatiotemporal-interaction.md#q07-阶段性覆盖核对待用户总体确认)：七项及总体方向已确认，依据 [ADR-0010](../adr/0010-frontend-architecture.md)；Q07-S08 跟踪版本兼容、可重复构建、依赖与工程检查及资源专项设计，具体规范、实施和验收尚未完成。
+
+- [Q08.01 历史时间轴组件与双端交互规范](../discovery/topics/spatiotemporal-interaction.md#q0801-用户确认组件技术选型-c2026-12-16)：已确认技术路线 C（React 双端独立组件 + 轻量 D3 纯数学原语，公共时间模型独立于框架）；**用户明确要求具体交互须在 Specs 阶段重新专门设计**，前期原型不作为正式交互或视觉定稿。后续规范须覆盖地图为主视图的紧凑嵌入形态、PC/移动端独立交互与手势、前史/长尾/混合精度/不连续分期与时间未知对象的呈现、无障碍及 MapLibre 联调验收。
