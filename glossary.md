@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.09](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.10](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -159,3 +159,7 @@
 | Session Persistence（会话持久化） | 保存并恢复研究会话状态，首期本地优先 |
 | Reproducibility（可复现性） | 在对应数据及配置版本可用时重现研究条件与结果；缺失版本明确提示 |
 | Permalink（永久链接） | 指向指定资源或研究视图的稳定链接，其可用性受版本、资源和访问权限约束 |
+| Result Set（结果集） | 满足明确研究查询条件的对象集合，记录作用范围、时间匹配类别及数据版本 |
+| Visible Set（可见集合） | 当前视图实际显示的对象集合，与业务查询结果分别计算 |
+| Distinct Count（去重计数） | 按已确认的统计单位及稳定身份计数；不以未确认的同名或重复候选自动合并 |
+| Unit of Analysis（分析单位） | 研究统计所采用的对象或关系粒度，例如路线、地点、到访、作品、出版版本、引用关联 |
