@@ -406,3 +406,17 @@ Q06.01–12 逐项确认完成，待用户总体确认后建立 Accepted ADR 并
 ### Q06 总体方向已确认（2026-12-16）
 
 用户回复「确认」，接受 Q06.01–12 及阶段性覆盖回顾，建立 [ADR-0009](../../adr/0009-coordinated-research-views.md)，进入 Q07。十二项未执行后续任务及 Q06-S13 全部保留。具体 Specs、技术选型、数据迁移、测试与发布仍待相应阶段；不授权修改原版或业务代码。
+
+## Q07 前端技术架构
+
+### Q07.01 前端框架选型
+
+状态：已确认（2026-12-16）。用户答复「C」。
+
+原版检查：固定基线 [site/index.html 64072–64088 行](../../site/index.html#L64072-L64088)（b67eb22ed080363bb19986bfa6769d52c1e20108）applyFilter 同时读取 DOM 年份、执行筛选、增删 Leaflet 图层、更新统计及全球事件面板。当前 package.json 未声明 React、Vue 或 Svelte 依赖。未运行框架性能测试。
+
+A：Vue（单文件组件与响应式 API）；B：Svelte（编译式组件与 Runes）；C：React（函数组件、Hooks 及独立状态模块）。用户确认 C：采用 React 作为前端框架，公共历史对象、时间、空间、文献关联、统计及查询规则保持框架独立；共用业务接口与状态，PC/移动端独立布局，地图引擎独立接口。沿用 ADR-0002/0005/0008/0009、Q02-S10，首期仍服务原作者研究，零新增服务费用。候选比较主要考虑 GIS 与研究组件集成、长期维护扩展、复杂状态与多视图管理、性能、初期效率；讨论中的 30/25/20/15/10 权重为 Agent 判断，非实测评分或验收指标。Vue/Svelte 均可实现现有需求，不认定 React 性能优于其他框架。
+
+参考：Component-based Architecture、Separation of Concerns、Declarative UI、Unidirectional Data Flow（设计方法，非强制框架标准）。[React TypeScript 文档](https://react.dev/learn/typescript)、[react-map-gl](https://visgl.github.io/react-map-gl/docs)、[deck.gl MapLibre 集成](https://deck.gl/docs/developer-guide/base-maps/using-with-maplibre)、[MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) 已查阅；TanStack Table、React Flow、useSyncExternalStore 等为候选实现参考，不纳入正式依赖；具体适用性及版本待核实。Palladio 继续按 PALL-05/07 独立评估。无新增强制技术标准。
+
+后续归属：阶段04、Q07/Q08/Q09/Q10/Q11/Q14/Q15、D04、PALL-05/07。定义公共业务与框架接口、地图实例生命周期、共享及独立状态、布局切换、依赖许可及版本策略；以基线实际数据验证查询与统计一致性、多个研究视图、布局切换状态保持、地图集成及公共模块独立测试；性能与资源消耗待专项测试，具体验收阈值待 Specs。TypeScript、构建工具、状态库、具体版本及组件另行确认；未实施代码或运行测试。Q07 总体 ADR 在主要事项确认及阶段回顾后建立。
