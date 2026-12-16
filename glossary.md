@@ -170,3 +170,14 @@
 | State Reset（状态重置） | 按明确作用范围恢复状态，不修改正式历史资料 |
 | Undo / Redo（撤销与重做） | 研究视图操作的必要恢复机制参考，具体支持范围及深度待 Specs |
 | Default State（默认状态） | 由受约束项目级配置确定的初始或重置状态 |
+
+## 前端技术架构术语（Q07）
+
+| 术语 | 项目含义 |
+| --- | --- |
+| Component-based Architecture（组件化架构） | 按独立职责组织可复用界面组件 |
+| Separation of Concerns（职责分离） | 分别管理界面、历史业务计算、状态及外部接口 |
+| Declarative UI（声明式界面） | 根据数据及状态描述界面输出 |
+| Unidirectional Data Flow（单向数据流） | 状态和操作按明确路径传递；具体实现待 Q07 |
+| Framework Independence（框架独立性） | 公共历史业务模型与规则不依赖 React 或其他界面框架 |
+| React | Q07.01 已确认的前端框架方向；具体版本及依赖待选 |
