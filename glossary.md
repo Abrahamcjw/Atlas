@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.12](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [ADR-0009](adr/0009-coordinated-research-views.md) 及 [D03 Q06.01–Q06.12](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
