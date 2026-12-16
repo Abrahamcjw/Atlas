@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.06](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.07](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -150,3 +150,5 @@
 | Comparative Visualization（比较可视化） | 对多个历史对象或研究范围进行对照，临时比较与正式历史关系分离 |
 | Juxtaposition（并列比较） | 将对象或研究视图分别展示以供对照 |
 | Superposition（叠加比较） | 将多个对象在同一参考空间或视图中叠加以供对照 |
+| Semantic Zoom（语义缩放） | 随显示级别及研究状态调整信息表达；常规资料无需新增必填字段，不改变历史数据及筛选结果 |
+| LOD（Level of Detail，细节级别） | 按显示条件自动提供适当细节；具体级别和可选调整待 Specs |
