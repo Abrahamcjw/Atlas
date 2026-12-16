@@ -468,3 +468,15 @@ A：Parcel（自动配置优先）；B：Rsbuild（工程配置）；C（用户�
 参考：[JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/)、[Ajv JSON Schema 支持](https://ajv.js.org/json-schema)、[Ajv MIT License](https://ajv.js.org/license.html)。Ajv 支持 Draft 2020-12，与旧草案需按适用版本分别配置；软件无许可使用费。Schema Validation、Referential Integrity、Business Rule Validation 为工程术语。具体版本、字段约束与跨语言校验一致性待 Specs 核对。
 
 后续归属：阶段01–04/08、Q01–Q04/Q07/Q10/Q11/Q14/Q15、D01/D04、PALL-01。定义规范目录、版本、校验入口、结构与业务规则分工、错误位置、原始输入保留、未知状态、类型一致性及批量处理；验证实际与异常数据、导入及修改、跨语言复用、服务端重复检查和性能。未安装依赖、修改业务代码或运行测试。具体校验规则及验收待 Specs。
+
+### Q07.06 数据读取与缓存方案
+
+状态：已确认（2026-12-16）。用户答复「C」，此前要求演示实际案例。
+
+原版检查：[固定基线 63966–63969 行](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/b67eb22ed080363bb19986bfa6769d52c1e20108/site/index.html#L63966-L63969) 直接遍历 ROUTES、TRADE_ROUTES、CULTURE_ROUTES 数组生成图层；当前 package.json 未声明异步查询管理库。案例为 [32826–32848 行](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/b67eb22ed080363bb19986bfa6769d52c1e20108/site/index.html#L32826-L32848) trade_bombay_bushire，孟买—布什尔海上贸易线，1763–1828 年。演示按相同资源及有效缓存共享读取结果，V1/V2 为假设版本，不代表实际历史修订或性能测试。
+
+A：原生 Fetch 并自行实现缓存；B：SWR；C（用户确认）：TanStack Query + 独立数据访问接口。Zustand 管理研究操作状态，TanStack Query 管理异步数据读取及缓存、加载与失败状态、重新读取；公共业务计算不依赖两库。查询标识按实际资源身份、数据版本、查询条件及适用访问范围区分；同一有效缓存可供多个视图共用。恢复研究会话须按已保存版本读取，缺失版本明确提示，不自动切换其他版本；缓存不是原始数据或版本保存机制。首期按实际异步需求启用，不新增云服务；静态资料及未来服务通过独立数据接口适配，具体存储与服务由 Q10/Q11 确认。
+
+参考：[TanStack Query Query Keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys)、[Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults)、[QueryClient](https://tanstack.com/query/latest/docs/framework/react/reference/classes/QueryClient)（本次核实）。Data Fetching、Query Cache、Query Key、Cache Invalidation、Client State、Server State 为工程术语，无新增强制行业标准。默认缓存可能过期并重新读取，需明确有效期、回收及刷新策略；不保证读取次数或性能改善。具体版本及许可在实施前核对。
+
+后续归属：阶段04/08、Q04/Q06/Q07/Q10/Q11/Q12/Q13/Q14/Q15、D04、PALL-05。定义数据访问接口、查询标识与版本、缓存有效期、失效、回收、错误与取消、并行请求合并及权限隔离规则；验证实际历史资料共享读取、版本隔离、保存视图恢复、旧版本缺失、数据更新、网络异常和资源消耗。离线持久化另由 Q13 确认。未安装依赖、修改业务代码或运行测试。
