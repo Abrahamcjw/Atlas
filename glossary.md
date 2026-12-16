@@ -87,7 +87,7 @@
 
 ## 地图与历史专题制图术语（Q05）
 
-依据 [D03 的 Q05.01–Q05.10](discovery/topics/spatiotemporal-interaction.md#q05-地图引擎与图层功能)。以下为已讨论的业务含义、方法和参考技术；不代表全部候选技术已选定。
+依据 [ADR-0008](adr/0008-map-engine-and-cartography.md) 及 [D03 的 Q05.01–Q05.10](discovery/topics/spatiotemporal-interaction.md#q05-地图引擎与图层功能)。以下为已讨论的业务含义、方法和参考技术；不代表全部候选技术已选定。
 
 | 术语 | 项目含义 | 对应事项 |
 | --- | --- | --- |
