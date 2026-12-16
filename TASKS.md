@@ -83,10 +83,10 @@
 | Q09 | PC、Android、iOS、平板、折叠屏支持哪些浏览器及版本？如何切换布局？是否支持 WebView？ | Codex 受托确认总体方向：视口与输入能力联合判断切换双布局并保留研究状态、区分 3D 地形失败（MapLibre 内回退 2D）与 WebGL 完全不可用（不承诺同引擎 2D，保留非地图视图并按需评估独立回退）、明确 768–1023px 及宽屏触控规则、内置浏览器以基础浏览为目标；像素断点与浏览器最低版本均列为待验证目标；[ADR-0012](adr/0012-device-compatibility-and-layout.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q09-终端兼容双布局切换与降级策略) | 已确认 |
 | Q10 | 数据如何存储、查询及更新？ | Codex 受托确认总体方向：私有研究资料与公开版本隔离、可视化工具维护（首期优先本地，在线维护与具体数据库待验证）、按允许公开字段和关联生成分包快照、客户端查询优先且首期不要求在线空间库、未获许可副本与公开书目分开、受限引用先提示作者且禁止自动改写史料、旧版公开由作者决定、明确下线直链清除/回退防复活/防混包机制；收费/绑卡/账号/厂商未授权；[ADR-0013](adr/0013-data-storage-and-release-isolation.md)；[D01](discovery/topics/historical-data-management.md#q10q11-数据存储发布隔离与后端边界确认2026-12-16codex-受托确认) | 已确认 |
 | Q11 | 后端需要哪些服务及 API？反馈、权限、搜索和更新如何处理？ | Codex 受托确认总体方向：公开查询客户端优先、反馈与维护严格分权、反馈默认仅作者可读且旧留言不导入、服务端校验独立于前端；收费、绑卡、账号开通与具体云厂商选型均未授权、仅列候选；[ADR-0014](adr/0014-backend-services-and-access-isolation.md)；[D01](discovery/topics/historical-data-management.md#q10q11-数据存储发布隔离与后端边界确认2026-12-16codex-受托确认) | 已确认 |
-| Q12 | 如何部署、发布和迁移？ | Codex 受托确认总体方向：延续 README 主仓、作者掌控 Cloudflare 环境方向、过渡子域与历史路径兼容，基线交付与重构分开，实际上线另行授权；明确历史页面白名单 SPA 兼容与缺失/已撤回数据文件强制 `404/410` 隔离及验证；[ADR-0015](adr/0015-deployment-routing-and-migration.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认) | 已确认 |
+| Q12 | 如何部署、发布和迁移？ | Codex 受托确认总体方向：延续 README 主仓、作者掌控 Cloudflare 环境方向、过渡子域与历史路径兼容，基线交付与重构分开，实际上线另行授权；明确 6 个分期 × 2 种形式（无后缀与 `.html` 共 12 条）精确历史页面白名单（不放开任意 `.html` 或嵌套错误路径）、区分原版繁/英/俄相对路径嵌套缺陷与重构版防嵌套目标，及缺失/已撤回数据文件强制 `404/410` 隔离验证；[ADR-0015](adr/0015-deployment-routing-and-migration.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认) | 已确认 |
 | Q13 | 是否需要 PWA、离线使用或 Android/iOS 原生应用？ | Codex 受托确认总体方向：首期网页优先，原生应用及完整离线地图不纳入，后续轻量增强待验证并须兼容版本撤回规则；[ADR-0016](adr/0016-web-first-and-offline-boundaries.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认) | 已确认 |
 | Q14 | 原版功能、历史分期路径、四种语言、地区版本及底图哪些须保留或调整？ | Codex 受托确认总体方向：保留原始资料及功能含义、四语与缺译标识、地区网络适配能力与原图查阅（公开依许可）；重构版星级仅内部迁移核对；欢迎流程与地区控件交 Specs，访问权限/口令变更须作者确认；已纠正核清原版 `showAll()` 初始化（L64090–64109，187 记录/185 折线）与手工 `applyFilter(1797,1921)`（L64073–64088，186 记录/184 折线）差异且不作新版必须复刻行为；[ADR-0017](adr/0017-baseline-parity-and-content-boundaries.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认) | 已确认 |
-| Q15 | PC、移动端、制图及历史资料展示的具体验收条件是什么？ | Codex 受托确认总体方向：建立基线交付、重构实施、预发布演练、正式发布后烟测四阶段可执行验收体系，追溯 Q01–Q14，每项注明前提/动作/预期/方式/未执行状态，缺设备或未定指标不得标通过；纳入原版 `showAll`/`applyFilter` 差异核对、Q06-S13 共同交集实证用例与 6 条实查历史路径隔离验证；[ADR-0018](adr/0018-acceptance-and-verification-framework.md)；[验收检查表](specs/acceptance-checklist.md) | 已确认 |
+| Q15 | PC、移动端、制图及历史资料展示的具体验收条件是什么？ | Codex 受托确认总体方向：建立基线交付、重构实施、预发布演练、正式发布后烟测四阶段可执行验收体系，追溯 Q01–Q14，每项注明前提/动作/预期/方式/未执行状态，缺设备或未定指标不得标通过；纳入原版 `showAll`/`applyFilter` 差异核对、Q06-S13 共同交集实证用例与 6 个分期 × 2 种形式（12 条白名单）四语导航及防嵌套隔离验证；[ADR-0018](adr/0018-acceptance-and-verification-framework.md)；[验收检查表](specs/acceptance-checklist.md) | 已确认 |
 
 当前工作模式：自由探索（Discovery）正式队列 Q01–Q15 总体方向已全部确认（15/15，ADR-0004–ADR-0018）；**该比例仅表示 Discovery 总体方向决策完成，不代表详细 Specs、数据迁移、代码开发或验收测试已完成**。不自动启动开发，等待复核后按阶段推进。
 
@@ -111,7 +111,7 @@
 | 2026-12-16 | Q12 | Codex 受用户授权代为确认：延续 README 主仓/Cloudflare 方向/过渡子域与历史路径，基线与重构交付分开，上线另行授权；明确历史页面白名单与缺失/已撤回数据 `404/410` 隔离验证 | [ADR-0015](adr/0015-deployment-routing-and-migration.md) |
 | 2026-12-16 | Q13 | Codex 受用户授权代为确认：首期网页优先，原生应用与完整离线地图不纳入，后续增强待验证 | [ADR-0016](adr/0016-web-first-and-offline-boundaries.md) |
 | 2026-12-16 | Q14 | Codex 受用户授权代为确认：保留原始资料与功能含义、四语缺译标识、地区网络适配及依许可原图查阅，星级仅内部核对，欢迎/地区控件交 Specs，访问权限变更须作者确认；勘误区分原版 `showAll`（187/185）与手工 `applyFilter`（186/184） | [ADR-0017](adr/0017-baseline-parity-and-content-boundaries.md) |
-| 2026-12-16 | Q15 | Codex 受用户授权代为确认：四阶段分离可执行验收体系，追溯 Q01–Q14，缺设备或未定性能阈值不得标通过，纳入 Q06-S13 共同交集实证用例与 6 条实查历史路径隔离验证 | [ADR-0018](adr/0018-acceptance-and-verification-framework.md)、[验收检查表](specs/acceptance-checklist.md) |
+| 2026-12-16 | Q15 | Codex 受用户授权代为确认：四阶段分离可执行验收体系，追溯 Q01–Q14，缺设备或未定性能阈值不得标通过，纳入 Q06-S13 共同交集实证用例与 6 分期 × 2 形式（12 条白名单）四语防嵌套及隔离验证 | [ADR-0018](adr/0018-acceptance-and-verification-framework.md)、[验收检查表](specs/acceptance-checklist.md) |
 
 ## Q02 覆盖与后续任务
 
@@ -291,7 +291,7 @@ PALL 编号为参考规划的稳定跟踪编号，关联既有 Q 项，不替代
 ## Q12–Q14 覆盖与后续任务
 
 - [x] Q12–Q14 总体确认（Codex 受用户授权代为确认）：建立 [ADR-0015](adr/0015-deployment-routing-and-migration.md)（Q12 部署与路由隔离）、[ADR-0016](adr/0016-web-first-and-offline-boundaries.md)（Q13 网页优先与离线边界）、[ADR-0017](adr/0017-baseline-parity-and-content-boundaries.md)（Q14 原版保留边界、口令用途核查及 187/185/186/184 路线口径核对）。[D03 记录](discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认)。
-- [ ] Q12-S01：阶段 04/08/09、Q15、Specs 基于源码实查的 6 条原版实际历史路径（`/map_data_period0/period0_map`–`/map_data_period5/period5_map`，L235）配置托管路由白名单，执行三类路径自动化测试与部署烟测（合法历史页面返回 `200 text/html`、不存在/已撤回数据文件及资产与接口返回 `404/410` 非 HTML、下线后 CDN Purge 直链复测）；基线与重构上线均须作者单独授权。
+- [ ] Q12-S01：阶段 04/08/09、Q15、Specs 基于源码实查的 6 个分期 × 2 种形式共 12 条原版精确历史路径（无后缀 `/map_data_period0/period0_map`–`period5_map` 与带后缀 `.html`，L235）配置托管路由白名单（仅此 12 条精确作 `.html` 例外，不放开任意 `.html` 或嵌套路径）；区分原版繁/英/俄无前导 `/` 相对路径二次点击嵌套缺陷与重构版四语统一根相对规范路径目标；执行四类路径自动化测试与部署烟测及下线 CDN Purge 复测；基线与重构上线均须作者单独授权。
 - [ ] Q13-S01：阶段 04/08、Q15、Specs 维护首期排除原生与完整离线地图的范围检查；若未来评估 Web App Manifest 或受控缓存增强，须先行验证与 ADR-0013 版本一致性及撤回失效规则兼容。
 - [ ] Q14-S01：阶段 01/03/04/08、Q15、Specs 全量核对原版功能含义与四语缺译标识；妥善建模两条单点文化路线（`culture_sikh_empire_fall`、`culture_churchill_malakand`）与前史路线（`bekovich`），按 Q06.10 区分原版 `showAll()`（187 记录 / 185 折线）与手工 `applyFilter(1797,1921)`（186 记录 / 184 折线）口径且不作新版必须复刻行为；确认原图公开许可台账、大陆/海外开放底图可达性实测方案；设计欢迎流程与地区控件 Specs；任何访问准入/口令变更须先获作者明确确认。
 
