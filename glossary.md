@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.08](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.09](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -155,3 +155,7 @@
 | Playback Control（播放控制） | 分别管理空间演示与历史时间推演的启动、暂停、速度、进度及停止 |
 | Playback Progress（播放进度） | 空间模式的演示进度或历史时间模式的当前时间状态，两者含义独立 |
 | Temporal Synchronization（时间同步） | 在时间资料允许时按共同历史时间协调多个对象；空间进度同步不代表历史同时发生 |
+| View State（视图状态） | 当前筛选、选择、比较、地图及其他研究视图的配置状态，与历史资料分离 |
+| Session Persistence（会话持久化） | 保存并恢复研究会话状态，首期本地优先 |
+| Reproducibility（可复现性） | 在对应数据及配置版本可用时重现研究条件与结果；缺失版本明确提示 |
+| Permalink（永久链接） | 指向指定资源或研究视图的稳定链接，其可用性受版本、资源和访问权限约束 |
