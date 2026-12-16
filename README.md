@@ -136,7 +136,7 @@ package.json
 
 基线 HTML 为 [site/index.html](site/index.html)，本轮固定参考版本为 `b67eb22ed080363bb19986bfa6769d52c1e20108`。静态解析识别出 187 条路线（142 + 19 + 26）、144 个地标（87 + 31 + 26）、509 条路线节点、309 条全球同期事件、22 个边界图层地理要素及 6 个历史分期。上述为原始记录数，未作历史对象去重。提供简体中文、繁体中文、英文及俄文选项，俄文历史内容仅覆盖部分记录。
 
-空间数据遵循 [ADR-0004](adr/0004-gis-data-standards.md)：开放 GIS 标准，GeoJSON 默认交换，WGS 84 十进制度经度在前纬度在后，保留原始空间资料，存储、交换和渲染分别管理。初期零新增服务费用。地图引擎、框架、存储及实际数据文件组织方式另行确认。当前不迁移历史数据、不改变页面及线上服务。
+空间数据遵循 [ADR-0004](adr/0004-gis-data-standards.md)：开放 GIS 标准，GeoJSON 默认交换，WGS 84 十进制度经度在前纬度在后，保留原始空间资料，存储、交换和渲染分别管理。初期零新增服务费用。地图引擎优先 MapLibre GL JS，正式替换待专项测试（ADR-0008）；存储及实际数据文件组织方式另行确认。当前不迁移历史数据、不改变页面及线上服务。
 
 ## 原始资料提取
 
@@ -146,3 +146,7 @@ npm run extract:baseline
 ```
 
 使用 Node.js 内置模块提取原始数据。结果位于 `.local-data/baseline-data.json`，包含原始数据、来源行号和文件 SHA-256。该文件用于后续模型设计与核对，不是正式应用数据。
+
+### 前端技术架构
+
+依据 [ADR-0010](adr/0010-frontend-architecture.md)，采用 React、严格 TypeScript、Vite、Zustand、JSON Schema Draft 2020-12 + Ajv、TanStack Query、Vitest + Playwright，保留现有 node:test 及基线脚本。公共历史业务独立于界面框架；版本及具体实现待设计，当前未安装依赖。
