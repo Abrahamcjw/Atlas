@@ -420,3 +420,15 @@ A：Vue（单文件组件与响应式 API）；B：Svelte（编译式组件与 R
 参考：Component-based Architecture、Separation of Concerns、Declarative UI、Unidirectional Data Flow（设计方法，非强制框架标准）。[React TypeScript 文档](https://react.dev/learn/typescript)、[react-map-gl](https://visgl.github.io/react-map-gl/docs)、[deck.gl MapLibre 集成](https://deck.gl/docs/developer-guide/base-maps/using-with-maplibre)、[MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) 已查阅；TanStack Table、React Flow、useSyncExternalStore 等为候选实现参考，不纳入正式依赖；具体适用性及版本待核实。Palladio 继续按 PALL-05/07 独立评估。无新增强制技术标准。
 
 后续归属：阶段04、Q07/Q08/Q09/Q10/Q11/Q14/Q15、D04、PALL-05/07。定义公共业务与框架接口、地图实例生命周期、共享及独立状态、布局切换、依赖许可及版本策略；以基线实际数据验证查询与统计一致性、多个研究视图、布局切换状态保持、地图集成及公共模块独立测试；性能与资源消耗待专项测试，具体验收阈值待 Specs。TypeScript、构建工具、状态库、具体版本及组件另行确认；未实施代码或运行测试。Q07 总体 ADR 在主要事项确认及阶段回顾后建立。
+
+### Q07.02 开发语言与类型检查
+
+状态：已确认（2026-12-16）。用户实际答复「c」。
+
+原版检查：固定基线 [site/index.html 63971–63980 行](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/b67eb22ed080363bb19986bfa6769d52c1e20108/site/index.html#L63971-L63980) 中 addWaypointsForRoutes 通过 WAYPOINTS[r.id] 查找节点，检查数组是否存在及非空，直接使用 wp.lat、wp.lon 创建 Leaflet 标记；这段代码无静态类型声明及显式经纬度范围检查。原版其他校验尚未全量核查。当前 package.json 未声明 TypeScript 依赖。
+
+候选 A：JavaScript；B：JavaScript + JSDoc 及类型检查；C（用户确认）：新业务代码统一采用严格 TypeScript，并对外部输入实施独立运行时数据校验。静态检查覆盖开发时可知的类型及接口；运行时校验依据已经确认的历史对象、时间、GIS 与文献规范检查实际输入。缺失与不确定资料依已确认模型处理，不自动修订或删除原始历史数据，不增加无业务依据的必填字段。保留原版 HTML 与现有提取脚本，按实际迁移任务处理，不要求本轮转换。具体校验库、类型定义、配置及版本待确认。
+
+参考：[TypeScript strict](https://www.typescriptlang.org/tsconfig/strict.html)、[TypeScript Handbook: The Basics](https://www.typescriptlang.org/docs/handbook/2/basic-types.html)（已核实：类型标注不改变运行时行为）；Static Type Checking、Runtime Validation、Type Inference，属于语言工具及设计方法，无新增强制行业标准。经度 200 为数值类型但超出地理经度范围的示意仅用于说明两种检查的差异，不属于实际原版记录或运行测试。
+
+后续归属：阶段01/02/03/04、Q01–Q04/Q07/Q10/Q11/Q14/Q15、D01、D04。设计严格类型检查、公共模型、未知状态、外部输入校验、错误报告及构建/持续集成检查；验证坐标范围、经纬度次序、时间表达、对象身份、引用完整性、版本兼容及原始资料保留；使用实际数据和异常测试样本。具体规则由对应 Specs 定义；校验工具及配置另行确认。未修改业务代码、安装依赖或执行测试。
