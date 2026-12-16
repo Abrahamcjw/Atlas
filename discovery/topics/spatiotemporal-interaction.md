@@ -243,3 +243,15 @@ Q05.09 交互衔接补充：用户询问三个地点如何关联以及关联信�
 参考：Coordinated Multiple Views（CMV，协调多视图），Jonathan C. Roberts (2007), State of the Art: Coordinated & Multiple Views in Exploratory Visualization, https://kar.kent.ac.uk/14569/ ；Brushing and Linking（刷选与联动）；Shared Filter State（共享筛选状态）；Palladio 官方 Timeline/Timespan/Facet 示例 https://hdlab.stanford.edu/palladio/tutorials/timeline/ 、https://hdlab.stanford.edu/palladio/tutorials/timespan/ 、https://hdlab.stanford.edu/palladio/tutorials/table/ 。CMV 为学术方法，Palladio 为实现参考，非强制技术标准；本项目全局/局部规则需独立设计，PALL-03/05/07 继续跟踪。
 
 后续归属：阶段02/04、Q03–Q09/Q14/Q15、D04、PALL-03/05/07。定义公共筛选与关联查询接口、全局和局部状态及作用范围、对象身份、各视图映射、结果计数及空状态、选择与筛选区分、独立对照、终端适配；用真实原版数据检查各视图一致性、局部筛选不意外改变其他视图、无定位对象可读、不同时间角色及未知状态、语言切换、扩展与性能。未确定状态管理框架、详细界面或算法，未实施或运行测试。
+
+### Q06.02 专题与时间筛选的组合规则
+
+状态：总体方向已确认（2026-12-16）。用户答复「C」。
+
+原版检查：固定基线 site/index.html（b67eb22ed080363bb19986bfa6769d52c1e20108）64038–64042 行经济预设 economic:{tradeL:1,nodeLayer:1}；63972–63981 行 addWaypointsForRoutes 将各路线节点加入共享 nodeLayer，节点时间取所属路线时间；64078–64087 行按时间分别更新路线、节点、箭头及计数。由此存在经济专题显示非贸易路线节点的可能，尚未运行验证。32863–32895 行 trade_bukhara_herat_persia 为1700–1828年贸易路线；43768–43804 行 moorcroft_travels 有独立节点记载。前述演示为候选筛选效果，不认定旅行节点没有经济研究关联。
+
+候选 A：原版图层开关。B：仅按对象属性筛选，节点随路线。C（用户确认）：公共筛选规则组合历史对象属性与明确关联关系，按专题和时间自动决定对象及关联节点的显示；共享对象保持身份，统计去重；独立经济关联的地点可按实际关系显示，不因所属路线隐藏而一律排除，也不因共享图层自动纳入其他专题。避免逐个节点手工配置；沿用 Q02、Q03、Q05.02/08、Q06.01，区分业务筛选、样式图层可见性及选择高亮。时间判定使用各对象及关系适用时间，不以路线时间替代已知节点时间。具体同维度多选、跨维度组合、关联方向、独立节点条件、计数口径和未知状态待 Specs，不预先确认一律 AND/OR。
+
+参考：Faceted Filtering（分面筛选）、Predicate（筛选谓词）、Set Intersection（集合交集）、Set Union（集合并集）；Palladio 分面及时间筛选为实现参考，见 D03 Palladio 源码复查及 Q06.01。上述为方法和数学概念，不属于强制 GIS 标准；外部引用版本本次未重新联网核查。
+
+后续归属：阶段02/04、Q02/Q03/Q05/Q06/Q07–Q09/Q14/Q15、PALL-03、D04。定义专题成员及关联路径、时间角色、组合规则、图层可见性、共享对象去重及分母、未知/空结果、全局及局部作用范围；真实数据验证经济专题节点、跨专题共享、非连续分期、独立节点日期、箭头、统计及语言终端一致性。承接 Q05.02 共享节点问题，具体实现及原版功能验收仍待 Specs/Q14/Q15；未修改业务代码或运行地图测试。
