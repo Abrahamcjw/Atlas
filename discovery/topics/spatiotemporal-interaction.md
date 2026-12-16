@@ -279,3 +279,11 @@ Q05.09 交互衔接补充：用户询问三个地点如何关联以及关联信�
 参考：Progressive Disclosure（渐进式信息展开）、Overview + Detail（总览与详情）、Details-on-demand（按需查看详情）；Ben Shneiderman (1996), The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations, https://ieeexplore.ieee.org/abstract/document/545307 ，作者公开论文 https://www.cs.umd.edu/users/ben/papers/Shneiderman1996eyes.pdf 。本轮核对 IEEE 论文索引及公开搜索摘要；属于信息可视化方法，不是强制实现标准。
 
 后续归属：阶段02/04、Q02–Q09/Q14/Q15、D04。定义对象类型与展示配置、核心信息、详情与研究资料访问、原始文本、未知或未录入状态、选择和返回、PC/移动端布局、语言和可访问性；真实数据验证完整资料可查、类型配置复用及信息展开时选择和筛选保持；具体界面和验收待 Specs/Q09，未实施或运行测试。
+
+### Q06.05 搜索范围与当前筛选条件
+
+状态：讨论中，候选 C 尚待用户明确确认。用户指出「这个绝对是之前原作者的疏忽应该是技术力不够的妥协」。此为用户对原版行为原因的推断；现有源码可确认交互机制及其限制，尚不足以确定作者意图或技术能力。
+
+原版检查：固定基线 site/index.html（b67eb22ed080363bb19986bfa6769d52c1e20108）64234–64259 行 doSearch 遍历 searchIndex 并以文字子串匹配，未检查当前时间及专题条件；64260–64272 行选择结果按 routeId 定位；64274–64305 行查找路线并通过独立 glowLine.addTo(map) 绘制临时高亮，未见范围外结果提示。32863–32869 行 trade_bukhara_herat_persia 时间为1700–1828年；64058 行 P5 为1907–1921年。示例演示搜索该路线时保留当前时间范围。未运行原版浏览器测试。
+
+候选 A：全局搜索并直接定位。B：只搜索当前筛选范围。C：支持全局与当前范围搜索，明确范围外结果及定位原因；默认保持已有研究筛选，允许用户主动调整。遵循 Q06.01–03 的公共查询及独立选择原则，不将原版未区分搜索与筛选的行为作为保留要求。具体默认范围、临时显示、提示及状态转换待确认，搜索技术交 Q11，交互与验收交 Specs。Search Scope（搜索范围）、Filter Context（筛选上下文）、Out-of-scope Result（范围外结果）为本次候选交互术语；确认后同步 glossary 和 Specs 索引。
