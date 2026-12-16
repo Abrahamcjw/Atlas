@@ -432,3 +432,15 @@ A：Vue（单文件组件与响应式 API）；B：Svelte（编译式组件与 R
 参考：[TypeScript strict](https://www.typescriptlang.org/tsconfig/strict.html)、[TypeScript Handbook: The Basics](https://www.typescriptlang.org/docs/handbook/2/basic-types.html)（已核实：类型标注不改变运行时行为）；Static Type Checking、Runtime Validation、Type Inference，属于语言工具及设计方法，无新增强制行业标准。经度 200 为数值类型但超出地理经度范围的示意仅用于说明两种检查的差异，不属于实际原版记录或运行测试。
 
 后续归属：阶段01/02/03/04、Q01–Q04/Q07/Q10/Q11/Q14/Q15、D01、D04。设计严格类型检查、公共模型、未知状态、外部输入校验、错误报告及构建/持续集成检查；验证坐标范围、经纬度次序、时间表达、对象身份、引用完整性、版本兼容及原始资料保留；使用实际数据和异常测试样本。具体规则由对应 Specs 定义；校验工具及配置另行确认。未修改业务代码、安装依赖或执行测试。
+
+### Q07.03 前端构建工具选型
+
+状态：已确认（2026-12-16）。用户答复「C」。
+
+原版检查：当前 package.json 的 scripts 使用 node scripts/serve.mjs、verify.mjs、verify-upstream.mjs、extract-baseline.mjs 及 Node 测试命令；未声明前端构建依赖。原版直接运行 HTML，现有基线及提取检查命令保留。
+
+A：Parcel（自动配置优先）；B：Rsbuild（工程配置）；C（用户确认）：Vite，支持 React、TypeScript、CSS、静态资源及本地开发。保留独立类型检查（如 tsc --noEmit），不将 Vite 转换 TypeScript 视为类型检查通过；正式构建与发布须通过对应检查。首期静态产物优先，不增加构建工具线上服务，部署配置待 Q12，浏览器目标待 Q09；版本、插件及构建性能未确认。未安装依赖或修改业务代码。
+
+参考：[Vite Features](https://vite.dev/guide/features)、[Static Deployment](https://vite.dev/guide/static-deploy)（已核实）；Build Tool、HMR（Hot Module Replacement）、Transpilation（代码转换）、Static Build（静态构建），为工程术语，无新增强制技术标准。推荐基于已确认 React/TypeScript、独立模块及静态部署方向，未进行候选性能对比。
+
+后续归属：阶段04/08/09、Q07/Q09/Q12/Q14/Q15、D04。设计开发/构建/类型检查命令、资源路径及输出、依赖和锁定版本、环境配置、按需加载及兼容目标；保留原版运行与检查命令，验证历史分期路径、地图资源、语言资源、构建失败处理及部署产物。具体配置及验收待 Specs。
