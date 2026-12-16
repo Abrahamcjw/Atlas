@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.04](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.05](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -144,3 +144,6 @@
 | Progressive Disclosure（渐进式信息展开） | 默认呈现核心信息，按研究需要展开详情；具体界面待 Specs |
 | Overview + Detail（总览与详情） | 研究总览与具体对象详情之间的协调展示 |
 | Details-on-demand（按需查看详情） | 由用户操作访问进一步资料，保留原始信息的完整访问路径 |
+| Search Scope（搜索范围） | 当前筛选范围或全部可访问研究资料；具体默认范围待 Specs |
+| Filter Context（筛选上下文） | 当前研究的时间、专题等筛选条件及作用范围 |
+| Out-of-scope Result（范围外结果） | 搜索匹配但不满足当前筛选的对象；明确提示，保持原筛选 |
