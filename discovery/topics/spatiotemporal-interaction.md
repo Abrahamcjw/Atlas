@@ -456,3 +456,15 @@ A：Parcel（自动配置优先）；B：Rsbuild（工程配置）；C（用户�
 参考：[Zustand createStore](https://zustand.docs.pmnd.rs/reference/apis/create-store)、[useStore](https://zustand.docs.pmnd.rs/reference/hooks/use-store)、[MIT License](https://github.com/pmndrs/zustand/blob/main/LICENSE)；[React Context + Reducer](https://react.dev/learn/scaling-up-with-reducer-and-context)、[Redux Toolkit](https://redux-toolkit.js.org/) 为候选参考。Store、Selector、Selective Subscription 为工程术语，无新增强制技术标准。Zustand 软件许可无使用、用户量或请求量收费，不要求云服务，分发保留许可及版权声明；未来云端存储/同步费用由 Q10/Q12 评估。具体版本、许可与依赖在实施时核对。
 
 后续归属：阶段04/08、Q06/Q07/Q08/Q09/Q10/Q12/Q14/Q15、D04、PALL-03/05。定义状态实例生命周期、状态类别及作用范围、更新接口、订阅粒度、派生结果、地图及播放资源管理、序列化及版本恢复接口；验证独立研究会话隔离、双布局切换、全局/局部筛选、重置及保存恢复、历史数据与统计保持；测量高频交互及组件更新开销。具体持久化格式、性能阈值、版本及实现待 Specs；未安装依赖或执行测试。
+
+### Q07.05 运行时数据校验方案
+
+状态：已确认（2026-12-16）。用户答复「C」。
+
+原版检查：[固定基线 63971–63980 行](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/b67eb22ed080363bb19986bfa6769d52c1e20108/site/index.html#L63971-L63980) 中 addWaypointsForRoutes 检查 WAYPOINTS[r.id] 是否存在及非空，直接读取节点经纬度；该段未实施完整数据结构或数值范围校验。当前 package.json 未声明相关校验库。
+
+候选 A：手写校验；B：Zod；C（用户确认）：采用 JSON Schema Draft 2020-12 作为独立数据结构规范，以 Ajv 实施运行时结构校验。公共规范可供其他语言工具使用；复杂历史时间、空间关系及跨对象引用等独立业务规则另行检查，数据库约束及服务端写入校验由 Q10/Q11 承接。校验失败保留原始资料，报告具体问题；依据已确认模型处理缺失、不确定资料，不增加无业务依据的必填项，不自动修改史实。TypeScript 类型和 Schema 的一致性检查及生成方式待设计。校验结果不代表学术可靠性已核实。
+
+参考：[JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/)、[Ajv JSON Schema 支持](https://ajv.js.org/json-schema)、[Ajv MIT License](https://ajv.js.org/license.html)。Ajv 支持 Draft 2020-12，与旧草案需按适用版本分别配置；软件无许可使用费。Schema Validation、Referential Integrity、Business Rule Validation 为工程术语。具体版本、字段约束与跨语言校验一致性待 Specs 核对。
+
+后续归属：阶段01–04/08、Q01–Q04/Q07/Q10/Q11/Q14/Q15、D01/D04、PALL-01。定义规范目录、版本、校验入口、结构与业务规则分工、错误位置、原始输入保留、未知状态、类型一致性及批量处理；验证实际与异常数据、导入及修改、跨语言复用、服务端重复检查和性能。未安装依赖、修改业务代码或运行测试。具体校验规则及验收待 Specs。
