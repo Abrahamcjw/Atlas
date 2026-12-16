@@ -480,3 +480,23 @@ A：原生 Fetch 并自行实现缓存；B：SWR；C（用户确认）：TanStac
 参考：[TanStack Query Query Keys](https://tanstack.com/query/latest/docs/framework/react/guides/query-keys)、[Important Defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults)、[QueryClient](https://tanstack.com/query/latest/docs/framework/react/reference/classes/QueryClient)（本次核实）。Data Fetching、Query Cache、Query Key、Cache Invalidation、Client State、Server State 为工程术语，无新增强制行业标准。默认缓存可能过期并重新读取，需明确有效期、回收及刷新策略；不保证读取次数或性能改善。具体版本及许可在实施前核对。
 
 后续归属：阶段04/08、Q04/Q06/Q07/Q10/Q11/Q12/Q13/Q14/Q15、D04、PALL-05。定义数据访问接口、查询标识与版本、缓存有效期、失效、回收、错误与取消、并行请求合并及权限隔离规则；验证实际历史资料共享读取、版本隔离、保存视图恢复、旧版本缺失、数据更新、网络异常和资源消耗。离线持久化另由 Q13 确认。未安装依赖、修改业务代码或运行测试。
+
+### Q07.07 前端自动化测试方案
+
+状态：已确认（2026-12-16）。用户答复「C」，此前询问 Node.js 的常规使用情况，明确保留 node:test 后确认。
+
+当前实现：[tests/baseline-data.test.mjs](../../tests/baseline-data.test.mjs)（blob 7535a9e9beb83cce6a15fb1523e74bc8f77e04a9）第1–17行使用 node:test 和 node:assert/strict，检查数据提取中的字符串转义、拒绝重复/错误/可执行声明及原版数据数量；package.json 通过 test:baseline 执行。原版数据检查预期含187条路线、144个标记、509个节点、309条全球同期事件等；本轮未执行测试。新前端测试框架未安装。
+
+A：node:test + Playwright；B：Jest + Playwright；C（用户确认）：保留 node:test 用于现有基线及独立数据脚本，新前端使用 Vitest + Playwright。Vitest 负责公共业务规则、组件及模块集成测试，Playwright 负责完整浏览器用户流程及跨浏览器检查。Node.js 运行环境与测试框架区分。以已确认需求和公共接口为测试依据，复杂算法、异常及高风险集成增加专项测试；不要求同一行为在所有工具重复测试。自动化浏览器模拟不代替真实终端验收，工具不要求付费云服务。
+
+参考：[Node.js Test runner](https://nodejs.org/api/test.html)、[Vitest Guide](https://vitest.dev/guide/)、[Playwright Browsers](https://playwright.dev/docs/browsers)（本次查阅）；Test Pyramid、Unit Test、Integration Test、End-to-end Test 为工程方法与术语，无新增强制技术标准。具体版本及兼容要求待实施前核对；未以流行度或未实测的性能作为验收结论。
+
+后续归属：阶段04/08、Q05–Q09/Q14/Q15、D04/D05、engineering/testing.md。保留原版数据检查，建立公共类型、数据规则、模块、组件、浏览器操作的测试任务；以原版 trade_bukhara_herat_persia（1700–1828）检查1907–1921筛选、范围外搜索、选择保持筛选、双布局及指定版本恢复。定义执行命令、环境、异常用例、结果报告和 CI 检查；具体覆盖、阈值、终端及浏览器版本由 Q09/Q15、Specs 和 Engineering 承接。未安装工具、修改业务代码或运行测试。
+
+### Q07 阶段性覆盖核对（待用户总体确认）
+
+Q07.01–07 已逐项确认：React、严格 TypeScript、Vite、Zustand、JSON Schema Draft 2020-12 + Ajv、TanStack Query、Vitest + Playwright（保留 node:test）。现有目录规划及 ADR-0002/0008/0009 的双布局、独立公共业务、地图接口、查询与状态分离、版本恢复、零新增服务费用原则保持；MapLibre 仍须经同数据比较验收方可正式替换 Leaflet。当前未发现上述方向与已确认 ADR 冲突；未进行实际依赖兼容、许可证全量、性能或运行检查。
+
+常规设计与待执行事项（Q07-S08，具体工具/配置仍待相应阶段确定）：阶段04/08/09、Engineering、Q08–Q15、D04/D05 负责选择受维护的 Node.js 及依赖兼容版本、包管理与锁文件、版本更新/回退、第三方许可与依赖风险检查、类型及 Schema 一致性、模块依赖检查、代码格式和 Linter、构建与持续集成检查、失败处理、环境配置及可重复构建；不提前固定版本或增加付费服务。Q08/Q09 负责研究与界面组件及适配、多语言和可访问性实现；Q10/Q11 负责数据访问实现、计算位置与接口；D04/Q15 负责按实际规模评估主线程开销、按需加载、Web Worker 等候选优化及性能阈值；Q12/Q13 负责发布、缓存与离线资源。验收需证明依赖安装及构建可重复、检查可运行、各类失败可报告、原版命令保持、独立业务可测试、双布局与真实资料正确、无未批准费用。候选优化、具体工具和阈值不视为已确认。Q14 全量核对原版功能及四种语言，Q15 完成验收。七项后续任务均继续保留。
+
+Q07 总体 ADR 待用户确认本回顾后建立，当前仍处于 Discovery；不授权安装依赖、修改历史数据或业务代码、发布或部署。
