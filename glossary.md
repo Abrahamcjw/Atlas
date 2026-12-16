@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.11](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.12](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -166,3 +166,7 @@
 | Spatial Query / Spatial Filter（空间查询 / 空间筛选） | 按明确空间范围及关系查询历史对象，与默认地图浏览分离 |
 | Spatial Predicate（空间关系判断） | 按指定空间关系判断对象几何与查询区域是否匹配，具体未知及不确定规则待 Specs |
 | Intersects / Within（相交 / 位于内部） | 空间关系谓词参考；具体边界条件、几何及坐标参考系按 OGC 规则和 Specs 确定 |
+| State Management（状态管理） | 统一管理研究状态及各独立状态类别、作用范围和转换规则 |
+| State Reset（状态重置） | 按明确作用范围恢复状态，不修改正式历史资料 |
+| Undo / Redo（撤销与重做） | 研究视图操作的必要恢复机制参考，具体支持范围及深度待 Specs |
+| Default State（默认状态） | 由受约束项目级配置确定的初始或重置状态 |
