@@ -89,6 +89,8 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | [0006-historical-time-model.md](0006-historical-time-model.md) | Accepted | Q03 历史时间模型 |
 | [0007-historical-source-model.md](0007-historical-source-model.md) | Accepted | Q04 历史文献、记载与研究观点模型 |
 
+| [0008-map-engine-and-cartography.md](0008-map-engine-and-cartography.md) | Accepted | Q05 地图引擎与历史专题制图总体方向（正式替换须专项测试） |
+
 原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
 
-后续分别记录地图引擎、应用架构、存储及部署决策；尚未确定的选型不作为实施要求。
+后续分别记录应用架构、存储及部署决策；尚未确定的选型不作为实施要求。
