@@ -127,7 +127,7 @@
 
 ## 时空与关联视图联动术语（Q06）
 
-依据 [D03 Q06.01–Q06.10](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
+依据 [D03 Q06.01–Q06.11](discovery/topics/spatiotemporal-interaction.md#q0601-多视图联动机制)，具体行为及接口待 Specs。
 
 | 术语 | 项目含义 |
 | --- | --- |
@@ -163,3 +163,6 @@
 | Visible Set（可见集合） | 当前视图实际显示的对象集合，与业务查询结果分别计算 |
 | Distinct Count（去重计数） | 按已确认的统计单位及稳定身份计数；不以未确认的同名或重复候选自动合并 |
 | Unit of Analysis（分析单位） | 研究统计所采用的对象或关系粒度，例如路线、地点、到访、作品、出版版本、引用关联 |
+| Spatial Query / Spatial Filter（空间查询 / 空间筛选） | 按明确空间范围及关系查询历史对象，与默认地图浏览分离 |
+| Spatial Predicate（空间关系判断） | 按指定空间关系判断对象几何与查询区域是否匹配，具体未知及不确定规则待 Specs |
+| Intersects / Within（相交 / 位于内部） | 空间关系谓词参考；具体边界条件、几何及坐标参考系按 OGC 规则和 Specs 确定 |
