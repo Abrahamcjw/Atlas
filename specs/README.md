@@ -58,3 +58,5 @@
 - [Q07.03 前端构建工具选型](../discovery/topics/spatiotemporal-interaction.md#q0703-前端构建工具选型)：Vite 与独立类型检查已确认，保留基线运行及检查命令；后续定义构建命令、资源路径、版本及环境配置、兼容目标、失败处理与静态产物验收，部署待 Q12。
 
 - [Q07.04 共享状态管理方案](../discovery/topics/spatiotemporal-interaction.md#q0704-共享状态管理方案)：Zustand 与独立状态模块、选择性订阅及会话隔离已确认。承接 ADR-0009，后续定义实例生命周期、状态类别与作用范围、更新及订阅、派生结果、地图及播放资源、保存恢复接口；验证双布局、独立会话、查询与统计保持及高频交互，具体规范待设计。
+
+- [Q07.05 运行时数据校验方案](../discovery/topics/spatiotemporal-interaction.md#q0705-运行时数据校验方案)：JSON Schema Draft 2020-12 + Ajv 及独立业务规则检查已确认；后续定义 Schema 版本、公共类型一致性、校验入口、错误报告、原始输入和未知状态处理、跨语言及批量验收；服务端写入和数据库约束由 Q10/Q11 承接。
