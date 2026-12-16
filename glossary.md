@@ -186,9 +186,14 @@
 | TypeScript strict（严格类型检查） | 启用严格类型检查选项，与 ECMAScript 运行时 strict mode 区分 |
 | Runtime Validation（运行时数据校验） | 对实际输入执行结构、数值范围及业务规则检查，保留原始资料及未知状态 |
 | Type Inference（类型推导） | TypeScript 根据表达式及上下文推导类型 |
-
 | Vite | Q07.03 已确认的前端构建工具，版本及插件待选 |
 | Build Tool（构建工具） | 组织源代码转换、本地开发及发布产物生成 |
 | HMR（Hot Module Replacement，模块热替换） | 开发时更新变更模块，尽量保留页面状态 |
 | Transpilation（代码转换） | 将 TypeScript 等源代码转换为目标 JavaScript，不等同类型检查 |
 | Static Build（静态构建） | 生成可由静态托管服务提供的前端文件 |
+
+| Zustand | Q07.04 已确认的状态管理库，支持独立 store；版本待选 |
+| Store（状态容器） | 保存指定作用范围的应用状态并提供受约束更新接口 |
+| Selector（状态选择器） | 读取状态中组件或计算所需的部分 |
+| Selective Subscription（选择性订阅） | 按选择器结果订阅状态变化，减少无关更新；不等同付费订阅 |
+| Store Instance（状态实例） | 独立状态容器实例，用于隔离研究会话等明确作用范围 |
