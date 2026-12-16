@@ -181,9 +181,14 @@
 | Unidirectional Data Flow（单向数据流） | 状态和操作按明确路径传递；具体实现待 Q07 |
 | Framework Independence（框架独立性） | 公共历史业务模型与规则不依赖 React 或其他界面框架 |
 | React | Q07.01 已确认的前端框架方向；具体版本及依赖待选 |
-
 | TypeScript | Q07.02 已确认的新业务代码开发语言，具体版本待定 |
 | Static Type Checking（静态类型检查） | 开发及构建检查程序的类型与接口，不代替实际数据校验 |
 | TypeScript strict（严格类型检查） | 启用严格类型检查选项，与 ECMAScript 运行时 strict mode 区分 |
 | Runtime Validation（运行时数据校验） | 对实际输入执行结构、数值范围及业务规则检查，保留原始资料及未知状态 |
 | Type Inference（类型推导） | TypeScript 根据表达式及上下文推导类型 |
+
+| Vite | Q07.03 已确认的前端构建工具，版本及插件待选 |
+| Build Tool（构建工具） | 组织源代码转换、本地开发及发布产物生成 |
+| HMR（Hot Module Replacement，模块热替换） | 开发时更新变更模块，尽量保留页面状态 |
+| Transpilation（代码转换） | 将 TypeScript 等源代码转换为目标 JavaScript，不等同类型检查 |
+| Static Build（静态构建） | 生成可由静态托管服务提供的前端文件 |
