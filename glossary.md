@@ -196,9 +196,16 @@
 | Selector（状态选择器） | 读取状态中组件或计算所需的部分 |
 | Selective Subscription（选择性订阅） | 按选择器结果订阅状态变化，减少无关更新；不等同付费订阅 |
 | Store Instance（状态实例） | 独立状态容器实例，用于隔离研究会话等明确作用范围 |
-
 | JSON Schema Draft 2020-12 | Q07.05 已确认的数据结构描述及校验规范；具体 Schema 待 Specs |
 | Ajv | Q07.05 已确认的 JSON Schema 运行时校验库；版本待选 |
 | Schema Validation（数据结构校验） | 检查输入结构、类型、必填条件及可表达的数值范围等 |
 | Referential Integrity（引用完整性） | 检查对象引用的目标、类型及适用关系约束 |
 | Business Rule Validation（业务规则校验） | 检查历史时间、空间、关联等具体业务规则，与结构校验分别管理 |
+
+| TanStack Query | Q07.06 已确认的异步数据读取及缓存管理库，版本待选 |
+| Data Fetching（数据读取） | 通过统一数据接口获取指定资源 |
+| Query Cache（查询缓存） | 暂存读取结果以供复用，与原始资料及版本保存分离 |
+| Query Key（查询标识） | 区分资源、版本、查询条件及适用访问范围的标识 |
+| Cache Invalidation（缓存失效） | 将缓存标记为需重新确认或读取的状态 |
+| Client State（客户端状态） | 用户操作与研究会话状态，由 Zustand 等独立模块管理 |
+| Server State（服务端数据状态） | 从外部数据源读取的资料及相关加载、失败、刷新状态；首期可为静态数据源 |
