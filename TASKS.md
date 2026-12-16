@@ -263,13 +263,13 @@ PALL 编号为参考规划的稳定跟踪编号，关联既有 Q 项，不替代
 - [x] Q08.01：用户答复「组件没问题，就是交互要在specs里面重新设计」，确认方案 C（React 双端独立组件 + 轻量 D3 纯数学原语，公共时间逻辑独立于框架）；不采用 `vis-timeline`，两版交互原型均不作正式交互或视觉定稿。[D03 确认记录](discovery/topics/spatiotemporal-interaction.md#q0801-用户确认组件技术选型-c2026-12-16)。
 - [ ] Q08.01：阶段 04/06/08、Specs、Q08/Q09/Q15 重新专门设计 PC 与移动端紧凑嵌入时间轴的交互、视觉样式、手势与渐进展开层次；明确前史（1700–1796）、长尾（至 2025）、日/月/年混合精度、不连续分期及未知日期边界的表达规则；确定具体 D3 子包版本、无障碍检查及与 MapLibre 联调性能验收。
 - [x] Q08.02–Q08.04 及 Q08 总体确认（Codex 受用户授权代为确认）：关系图采用 `Cytoscape.js`（Canvas 2D + 独立适配层），文献对照由 React 实现，虚拟列表 / Radix UI / Tailwind 列为候选按实际需求验证，Palladio 仅走标准数据交换；建立 [ADR-0011](adr/0011-research-visualization-components.md)。[D03 记录](discovery/topics/spatiotemporal-interaction.md#q0802q0804-与-q08-总体确认2026-12-16codex-受托确认)。
-- [ ] Q08.02：阶段 04/06/08、Specs、Q09/Q15、PALL-04/07 定义 `Cytoscape.js` 适配层接口、按需懒加载、Ego 局部网/专题子网切换、多重平行关系与中文标签样式、移动端关联卡片边界及数千节点性能验收；核实具体版本与 MIT 许可。
-- [ ] Q08.03：阶段 04/06/08、Specs、Q04/Q09/Q15 定义 React 文献/史料原译文/学术观点双端对照规范；按实际数据量与无障碍需求实测验证虚拟列表、Headless 无障碍 UI 原语（如 Radix UI）及样式方案（如 Tailwind CSS）是否采纳。
+- [ ] Q08.02：阶段 04/06/08、Specs、Q09/Q15、PALL-04/07 定义 `Cytoscape.js` 适配层接口、按需懒加载、Ego 局部网/专题子网切换、多重平行关系与中文标签样式、移动端候选交互形态（如关联卡片列表 vs 简化视图）及数千节点性能验收；核实具体版本与 MIT 许可。
+- [ ] Q08.03：阶段 04/06/08、Specs、Q04/Q09/Q15 定义 React 文献/史料原译文/学术观点双端对照的候选交互形态（如并列、分页或折叠）及规范；按实际数据量与无障碍需求实测验证虚拟列表、Headless 无障碍 UI 原语（如 Radix UI）及样式方案（如 Tailwind CSS）是否采纳。
 - [ ] Q08.04：阶段 03/04/08、Q10/Q14/Q15、PALL-06/07 定义面向 Palladio 等外部工具的标准 CSV/GeoJSON 导出字段、版本/来源元数据保留及导出测试，不集成旧版源码。
 
 ## Q09 覆盖与后续任务
 
-- [x] Q09 总体确认（Codex 受用户授权代为确认）：采用视口与输入能力联合判断切换双布局并保留研究状态、内置浏览器以基础浏览为目标；核实 MapLibre GL JS WebGL/WebGL2 运行条件并确立地形失败（同引擎 2D 回退）与 WebGL 完全不可用（提示 + 非地图视图保持可用，不承诺同引擎 2D）的分层降级策略；明确 `768–1023px` 及宽屏触控布局策略，像素尺寸与浏览器最低版本均列为待验证目标；建立 [ADR-0012](adr/0012-device-compatibility-and-layout.md)。[D03 记录](discovery/topics/spatiotemporal-interaction.md#q09-总体确认与技术核实2026-12-16codex-受托确认)。
+- [x] Q09 总体确认（Codex 受用户授权代为确认，并经复核修订）：采用视口与输入能力联合判断切换双布局并保留研究状态、内置浏览器以基础浏览为目标；核实 MapLibre GL JS WebGL/WebGL2 运行条件并确立地形失败（同引擎 2D 回退）与 WebGL 完全不可用（提示 + 非地图视图保持可用，不承诺同引擎 2D）的分层降级策略；明确 `768–1023px`、宽屏触控及无主指针/输入未知时的布局策略（待验证方案）；像素尺寸与浏览器最低版本列为待验证目标，时间轴位置、抽屉与手动切换布局等具体交互列为候选留待 Specs；建立 [ADR-0012](adr/0012-device-compatibility-and-layout.md)。[D03 记录](discovery/topics/spatiotemporal-interaction.md#q09-总体确认与技术核实2026-12-16codex-受托确认)。
 - [ ] Q09-S01：阶段 04/08、Q05.01/Q15、Specs 结合最终选定的 MapLibre GL JS 版本实测并固化 PC/iOS/Android 浏览器最低支持版本矩阵，以及微信/飞书等主流 App 内置浏览器的基础浏览验收用例。
 - [ ] Q09-S02：阶段 04/06/08、Q05.01/Q05.04/Q15、Specs 实现并验证双层降级机制：WebGL 可用但 3D 地形受限时平滑回退 MapLibre 2D；WebGL 不可用或上下文持续丢失时捕获 `GPUInitializationError` / 上下文错误、清晰提示并保持非 WebGL 视图可用，同时评估无 WebGL 场景是否需独立轻量化地图兜底。
-- [ ] Q09-S03：阶段 04/06/08、Q15、Specs 通过真机及折叠屏/平板/触控本矩阵验证 `< 768px`、`768–1023px`、`>= 1024px` 断点目标、`pointer`/`hover`/`any-pointer` 组合判定、`dvh`/安全区适配、触控增强模式及切换布局与旋屏时 Zustand 研究状态保持。
+- [ ] Q09-S03：阶段 04/06/08、Q15、Specs 通过真机、折叠屏/平板/触控本及纯键盘/无主指针/不支持 Media Queries Level 4 的环境验证 `< 768px`、`768–1023px`、`>= 1024px` 断点目标、`pointer`/`hover`/`any-pointer` 与无主指针兜底策略、`dvh`/安全区适配、触控增强与保守兼容约束、候选手动切换入口及切换布局与旋屏时 Zustand 研究状态保持。
