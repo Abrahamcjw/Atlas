@@ -236,3 +236,13 @@
 | Interaction Media Features（交互媒体特性） | CSS Media Queries Level 4 的 `pointer`/`hover`/`any-pointer`/`any-hover`，用于联合视口判断主输入与多输入能力 |
 | Touch-Enhanced Desktop Layout（触控增强桌面布局） | 宽屏纯触控设备沿用 PC 空间信息架构并放大触控热区、去除纯悬停依赖的布局策略 |
 | Layered Degradation（分层降级） | 严格区分「WebGL 可用但 3D 地形失败→同引擎回退 2D」与「WebGL 不可用→错误提示 + 非 WebGL 视图保持可用」的两层容错机制 |
+
+## 数据存储、发布与权限隔离术语（Q10–Q11）
+
+| 术语 | 项目含义 |
+| --- | --- |
+| Public Release Snapshot（公开版本快照） | 由受信发布流程按允许公开的字段与关联白名单生成的只含公开内容的分包静态产物，物理隔离于私有研究资料 |
+| Revocation List / Tombstone（永久撤回清单） | 在私有研究侧独立持久化的不可再公开条目清单（隐私/版权等），用于回退前预检以防已撤回资料复活 |
+| Forward Rollback（前向重建回退） | 当目标旧快照包含已永久撤回资料或已物理清除时，禁止直接切指针回退，而是基于旧修订基线剔除撤回项后重新生成新版本号发布 |
+| Two-Phase Publish（两阶段发布） | 先将带 `release_id` 与内容哈希的新版本分包全部上传校验，最后一步原子更新入口指针索引，防止发布窗口期混包 |
+| Session Release Pinning（单会话版本锁定） | 客户端会话按入口指针解析出单一 `release_id` 与 `manifest` 后，会话内全部分包与缓存标识均锁定同一版本，防止新旧索引与分包混用 |

@@ -96,6 +96,8 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | [0010-frontend-architecture.md](0010-frontend-architecture.md) | Accepted | Q07 前端技术架构与自动化测试 |
 | [0011-research-visualization-components.md](0011-research-visualization-components.md) | Accepted | Q08 研究可视化组件选型（Codex 受托确认） |
 | [0012-device-compatibility-and-layout.md](0012-device-compatibility-and-layout.md) | Accepted | Q09 终端兼容、双布局切换与降级策略（Codex 受托确认） |
+| [0013-data-storage-and-release-isolation.md](0013-data-storage-and-release-isolation.md) | Accepted | Q10 数据存储、公开版本隔离与发布一致性（Codex 受托确认） |
+| [0014-backend-services-and-access-isolation.md](0014-backend-services-and-access-isolation.md) | Accepted | Q11 后端服务边界、反馈机制与权限隔离（Codex 受托确认） |
 
 原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
 

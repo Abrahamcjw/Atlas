@@ -81,14 +81,14 @@
 | Q07 | 前端采用哪个框架、语言及状态管理方案？ | Q07.01 已确认 C：React，公共历史业务模块独立于框架；承接 ADR-0002/0008/0009，Q07.02 已确认 C：严格 TypeScript 与运行时数据校验；Q07.03 已确认 C：Vite 与独立类型检查；Q07.04 已确认 C：Zustand 与独立状态模块；Q07.05 已确认 C：JSON Schema 2020-12 + Ajv，独立业务规则检查；Q07.06 已确认 C：TanStack Query 与独立数据访问接口；Q07.07 已确认 C：Vitest + Playwright，保留 node:test；总体方向已确认，具体版本待实施；[ADR-0010](adr/0010-frontend-architecture.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q0701-前端框架选型) | 已确认 |
 | Q08 | 时间轴、关系图及文献对照采用哪些组件？ | Q08.01 用户已确认 C（React 双端组件 + 轻量 D3 纯数学原语，交互须在 Specs 重设）；Q08.02–Q08.04 及总体由 Codex 受托确认：关系图用 `Cytoscape.js`（Canvas 2D）、文献对照由 React 实现（虚拟列表/Radix UI/Tailwind 列为候选按需验证）、Palladio 仅走标准数据交换；[ADR-0011](adr/0011-research-visualization-components.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q08-研究可视化组件) | 已确认 |
 | Q09 | PC、Android、iOS、平板、折叠屏支持哪些浏览器及版本？如何切换布局？是否支持 WebView？ | Codex 受托确认总体方向：视口与输入能力联合判断切换双布局并保留研究状态、区分 3D 地形失败（MapLibre 内回退 2D）与 WebGL 完全不可用（不承诺同引擎 2D，保留非地图视图并按需评估独立回退）、明确 768–1023px 及宽屏触控规则、内置浏览器以基础浏览为目标；像素断点与浏览器最低版本均列为待验证目标；[ADR-0012](adr/0012-device-compatibility-and-layout.md)；[D03](discovery/topics/spatiotemporal-interaction.md#q09-终端兼容双布局切换与降级策略) | 已确认 |
-| Q10 | 数据如何存储、查询及更新？ | 静态文件、关系数据库、空间数据库 | 待确认 |
-| Q11 | 后端需要哪些服务及 API？反馈、权限、搜索和更新如何处理？ | Cloudflare 相关服务为候选；具体服务另行确认 | 待确认 |
+| Q10 | 数据如何存储、查询及更新？ | Codex 受托确认总体方向：私有研究资料与公开版本隔离、可视化工具维护（首期优先本地，在线维护与具体数据库待验证）、按允许公开字段和关联生成分包快照、客户端查询优先且首期不要求在线空间库、未获许可副本与公开书目分开、受限引用先提示作者且禁止自动改写史料、旧版公开由作者决定、明确下线直链清除/回退防复活/防混包机制；收费/绑卡/账号/厂商未授权；[ADR-0013](adr/0013-data-storage-and-release-isolation.md)；[D01](discovery/topics/historical-data-management.md#q10q11-数据存储发布隔离与后端边界确认2026-12-16codex-受托确认) | 已确认 |
+| Q11 | 后端需要哪些服务及 API？反馈、权限、搜索和更新如何处理？ | Codex 受托确认总体方向：公开查询客户端优先、反馈与维护严格分权、反馈默认仅作者可读且旧留言不导入、服务端校验独立于前端；收费、绑卡、账号开通与具体云厂商选型均未授权、仅列候选；[ADR-0014](adr/0014-backend-services-and-access-isolation.md)；[D01](discovery/topics/historical-data-management.md#q10q11-数据存储发布隔离与后端边界确认2026-12-16codex-受托确认) | 已确认 |
 | Q12 | 如何部署、发布和迁移？ | GitHub 主仓、Cloudflare 托管方向；正式域名及发布规则待确认 | 待确认 |
 | Q13 | 是否需要 PWA、离线使用或 Android/iOS 原生应用？ | Web 优先，扩展需求待确认 | 待确认 |
 | Q14 | 原版功能、历史分期路径、四种语言、地区版本及底图哪些须保留或调整？ | 以基线 HTML 为分析基础，逐项确认 | 待确认 |
 | Q15 | PC、移动端、制图及历史资料展示的具体验收条件是什么？ | 分终端及共享功能编写 Specs | 待确认 |
 
-当前工作模式：自由探索（Discovery），成熟问题经用户明确确认后进入正式决策。Q01–Q09 总体方向已确认（ADR-0004–ADR-0012），当前进入 Q10–Q14 关键分叉点决策阶段。具体 GIS、历史对象、时间、文献、地图、终端及交互 Specs 与实现仍待完成。
+当前工作模式：自由探索（Discovery），成熟问题经用户明确确认后进入正式决策。Q01–Q11 总体方向已确认（ADR-0004–ADR-0014），当前进入 Q12–Q14 决策复核阶段。具体 GIS、历史对象、时间、文献、地图、终端、数据发布及交互 Specs 与实现仍待完成。
 
 待探索主题见 [Discovery 索引](discovery/index.md)，包括非技术人员维护历史数据、极端运行场景及工程约束。具体功能和技术方案尚未确认。
 
@@ -106,6 +106,8 @@
 | 2026-12-15 | Q04 | 用户答复「确认」：结束总体方向讨论、建立 ADR、保留全部十二项后续任务并进入 Q05 | [ADR-0007](adr/0007-historical-source-model.md) |
 | 2026-12-16 | Q08 | Q08.01 用户确认组件 C 并要求交互在 Specs 重设；Q08.02–04 及总体由 Codex 受用户授权代为确认（Cytoscape.js、React 文献对照、虚拟列表/Radix UI/Tailwind 列候选、Palladio 走数据交换） | [ADR-0011](adr/0011-research-visualization-components.md) |
 | 2026-12-16 | Q09 | Codex 受用户授权代为确认：视口与输入能力联合判断、保留研究状态、内置浏览器基础可用、严格区分地形失败与 WebGL 不可用分层降级、768–1023px 及宽屏触控规则；尺寸与版本列为待验证目标 | [ADR-0012](adr/0012-device-compatibility-and-layout.md) |
+| 2026-12-16 | Q10 | Codex 受用户授权代为确认：私研与公开隔离、首期本地可视化维护优先、白名单分包快照、客户端查询优先、受限引用提示且禁自动改写、旧版直链撤除/回退防复活/防混包机制；在线维护、具体数据库、收费/绑卡/账号/厂商未授权 | [ADR-0013](adr/0013-data-storage-and-release-isolation.md) |
+| 2026-12-16 | Q11 | Codex 受用户授权代为确认：公开查询客户端优先、反馈与维护分权、反馈默认仅作者可读且旧留言不导入；收费、绑卡、账号开通与具体厂商选型均未授权 | [ADR-0014](adr/0014-backend-services-and-access-isolation.md) |
 
 ## Q02 覆盖与后续任务
 
@@ -273,3 +275,11 @@ PALL 编号为参考规划的稳定跟踪编号，关联既有 Q 项，不替代
 - [ ] Q09-S01：阶段 04/08、Q05.01/Q15、Specs 结合最终选定的 MapLibre GL JS 版本实测并固化 PC/iOS/Android 浏览器最低支持版本矩阵，以及微信/飞书等主流 App 内置浏览器的基础浏览验收用例。
 - [ ] Q09-S02：阶段 04/06/08、Q05.01/Q05.04/Q15、Specs 实现并验证双层降级机制：WebGL 可用但 3D 地形受限时平滑回退 MapLibre 2D；WebGL 不可用或上下文持续丢失时捕获 `GPUInitializationError` / 上下文错误、清晰提示并保持非 WebGL 视图可用，同时评估无 WebGL 场景是否需独立轻量化地图兜底。
 - [ ] Q09-S03：阶段 04/06/08、Q15、Specs 通过真机、折叠屏/平板/触控本及纯键盘/无主指针/不支持 Media Queries Level 4 的环境验证 `< 768px`、`768–1023px`、`>= 1024px` 断点目标、`pointer`/`hover`/`any-pointer` 与无主指针兜底策略、`dvh`/安全区适配、触控增强与保守兼容约束、候选手动切换入口及切换布局与旋屏时 Zustand 研究状态保持。
+
+## Q10–Q11 覆盖与后续任务
+
+- [x] Q10–Q11 总体确认（Codex 受用户授权代为确认）：私有研究资料与公开版本隔离、可视化维护首期优先本地、白名单分包公开快照、客户端查询优先（首期不要求在线空间库）、未获许可副本与可公开书目分开、受限引用先提示作者且禁止自动改写史料、旧版公开由作者决定、反馈与维护分权且默认仅作者可读；补充旧版下线直链撤除、回退防复活及防混包机制；收费、绑卡、账号开通与具体厂商选型均未授权；建立 [ADR-0013](adr/0013-data-storage-and-release-isolation.md) 与 [ADR-0014](adr/0014-backend-services-and-access-isolation.md)。[D01 记录](discovery/topics/historical-data-management.md#q10q11-数据存储发布隔离与后端边界确认2026-12-16codex-受托确认)。
+- [ ] Q10-S01：阶段 03/04/08、D01、Specs 设计本地可视化维护工具数据格式、对象/修订/发布三重标识与导入预览规则（承接 PALL-01）；验证非技术人员维护与受限引用阻断提示流程（禁止自动改写史料）；在线维护与具体数据库列为待验证候选。
+- [ ] Q10-S02：阶段 04/08/09、Q12/Q15、Specs 设计并验证白名单发布管道、分包目录与内容哈希命名、两阶段发布与单会话 `manifest` 锁定、下线旧版物理清除/404-410 阻断与 CDN 失效、以及基于永久撤回清单（Tombstone）的回退防复活与前向重建（Forward Rollback）。
+- [ ] Q10-S03：阶段 04/08、D04/Q15、Specs 实测不同数据规模下客户端筛选、空间查询与搜索的内存及延迟边界，明确未来演进服务端检索或在线空间数据库的量化触发条件（不预设未测容量指标）。
+- [ ] Q11-S01：阶段 04/08/09、Q12/Q15、Specs 设计读者反馈单向写接口契约、服务端输入校验、基础限流与候选防垃圾机制、作者私有查阅分权及 `Cache-Control: no-store` 隔离验收；具体托管/云厂商选型、账号开通及任何潜在费用或绑卡须另行授权。

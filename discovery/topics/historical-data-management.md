@@ -44,3 +44,18 @@
 限制：[cleanDateFields](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/data.js#L719-L762) 将分析副本内无法解析的日期置空；[validationService](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/validation.js#L16-L39) 仅检查纬度范围，URL 分支未实现校验；[generateUnique](https://github.com/humanitiesplusdesign/palladio/blob/2973f870e2d89be5578c310eee6c9ecd13ffe6d8/src/js/services/data.js#L19-L39) 按行号生成临时键。不得将这些方法用于正式资料的永久 ID、未知值、GIS 校验或学术确认。错误原值及来源需保留，是否清理遵循 D01 原已确认原则。
 
 [SPARQL 导入](https://github.com/humanitiesplusdesign/palladio-app/blob/b074d5b3815baebe66f962801e6978b6b1ca3b9b/js/directives/yasgui.js#L47-L67) 需要查询返回 CSV；可作为未来开放学术数据输入候选，记录查询、来源地址、提取时间、固定结果及作者确认状态；首期不要求接入或构建 RDF 服务。可变远程 URL 及本地分析会话不代替公开研究版本。
+
+## Q10–Q11 数据存储、发布隔离与后端边界确认（2026-12-16，Codex 受托确认）
+
+- **确认主体**：本次由 **Codex 受用户授权代为确认** Q10、Q11 总体方向，建立 [ADR-0013](../../adr/0013-data-storage-and-release-isolation.md) 与 [ADR-0014](../../adr/0014-backend-services-and-access-isolation.md)。
+- **实测基线依据**（仅记录已核实事实，不将未来增长幅度、读写比例或回退耗时写成已知事实）：固定基线 [site/index.html](../../site/index.html)（`b67eb22ed080363bb19986bfa6769d52c1e20108`）全部四语 44 个数据集原始 JSON 为 2,353,396 字节（gzip 后 722,245 字节），简体中文 14 个数据集原始 JSON 为 799,116 字节（gzip 后 270,354 字节）；原版留言接口位于 [L64970](../../site/index.html#L64970) 及本地服务 [scripts/serve.mjs#L51-L80](../../scripts/serve.mjs#L51-L80)、[L111-L118](../../scripts/serve.mjs#L111-L118)。
+- **已确认核心原则**：
+  1. **存储与维护**：私有研究资料与公开版本物理隔离；作者使用可视化工具维护，**首期优先本地**，在线维护与具体数据库（关系型/空间数据库）列为待验证项；首期不要求在线空间数据库。
+  2. **白名单发布与许可隔离**：按允许公开的字段和关联生成分包公开快照；客户端查询优先（时间筛选、地图空间查询与常规搜索）；未获公开许可的数字副本与可公开书目分开；预检遇到受限或未公开引用先提示作者处理，**禁止自动改写史料**；旧版本是否公开由作者决定。
+  3. **后端与分权**：反馈与研究维护严格分权；读者反馈默认仅作者可读，公开端仅开放受校验的单向提交，旧留言不导入。
+  4. **未授权边界**：任何收费服务、支付绑卡、外部账号开通及具体云厂商/产品选型（含 Cloudflare 各产品、托管数据库等）**均未授权，仅列候选**。
+- **三项发布一致性与撤回保护机制（写入 ADR-0013）**：
+  1. **防下线旧文件直链残留**：旧版下线须同步执行托管/分发侧物理撤除或访问阻断（404/410）+ CDN 缓存主动失效，严禁仅改入口索引；私有归档独立保存。
+  2. **防回退致已撤回资料复活**：私有研究侧维护独立持久化的**永久撤回清单（Revocation List / Tombstone）**；回退前强制自动化门禁校验，凡目标旧版本命中永久撤回项或已被物理清除，禁止直接切指针回退，改为基于旧修订基线剔除撤回项后重新构建新发布版本号（Forward Rollback）并经作者确认发布。
+  3. **防新旧索引与分包混用**：采用**两阶段发布**（先上传带 `release_id` 隔离路径与内容哈希的新分包，全部校验通过后原子切换入口指针）+ **单会话版本锁定**（客户端锁定单一 `release_id` 与 `manifest` 哈希路径，且纳入 TanStack Query 缓存键）；过渡期外如遇 404 或校验失配立即中止拼接并提示刷新切换。
+- **待验证项归属**：具体本地可视化维护工具形态、在线维护/数据库演进条件、服务端检索触发阈值、防垃圾校验机制、CDN 失效验证及实际负载压测归入阶段 03/04/08、D04、Q12、Q15 与 Specs。本次未修改业务代码、未开通外部服务。
