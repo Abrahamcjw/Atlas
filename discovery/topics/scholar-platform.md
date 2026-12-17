@@ -140,4 +140,4 @@ D06.03 规定如何加入已有项目。新建项目的权限、首位负责人�
 
 2026-12-16 初查 Palladio，提出比较配色、时间轴、人物谱系、原文追溯及作者维护。
 
-2026-12-17 · 用户将整体前端参考限定为 Palladio 和 nodegoat，并指定 US Politics 场景 3。已完成[公开主路径及 HTML、CSS 和模块对照](palladio-nodegoat-ui.md)。[知识库检查项](../../business-experience.md#研究界面的显隐与返回)供后续 Specs 选用。场景展示与研究分析分别比较，具体布局仍待验证。登录、人物谱系、原文定位、批量维护和真机操作见 [TASKS](../../TASKS.md)。
+2026-12-17 · 用户将整体前端参考限定为 Palladio 和 nodegoat，并指定 US Politics 场景 3。第一轮为[部分公开路径与源码对照](palladio-nodegoat-ui.md)。用户指出缺少视觉与操作关系，第二轮补充[38 张实拍与逐状态走查](ui-visual-review.md)，以文末覆盖表为准。[知识库检查项](../../business-experience.md#研究界面的显隐与返回)供后续 Specs 选用。场景展示与研究分析分别比较，具体布局仍待验证。登录、人物谱系、原文定位、批量维护和真机操作见 [TASKS](../../TASKS.md)。
