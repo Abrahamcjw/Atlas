@@ -22,6 +22,7 @@
 
 - [ADR-0001](0001-repository-structure.md)
 - [ADR-0002](0002-adaptive-multi-layout.md)
+- [ADR-0025](0025-technical-prototype-evaluation.md) 补充具体技术方案的试用与确认流程。
 
 ## 状态变更记录
 

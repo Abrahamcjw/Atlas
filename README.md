@@ -118,6 +118,8 @@ package.json
 
 依据 [ADR-0003](adr/0003-discovery-and-engineering.md)，新增 Discovery 和 Engineering。当前处于自由探索阶段；新想法记录于 Discovery，成熟问题进入 TASKS.md 的决策队列。工程规范由 Engineering 管理；具体技术选型和实施仍须确认。原有 ADR 持续有效。
 
+具体技术按 [ADR-0025](adr/0025-technical-prototype-evaluation.md) 分阶段试用。早期用独立原型，正式应用具备对应功能后用其本地测试版。用户亲自操作后确认。见[技术方案试用](engineering/workflow.md#技术方案试用)。独立原型的版本保存方式已由 [ADR-0026](adr/0026-demo-version-retention.md) 确认，实施进度见[阶段 04](TASKS.md#04-应用技术架构总体方向已确认)。
+
 ### 前端子目录分工
 
 依据 [ADR-0002](adr/0002-adaptive-multi-layout.md)，同一 Web 应用采用 PC 与移动端两套布局，共用数据和业务模块。

@@ -1,13 +1,46 @@
 # 功能与数据规范
 
-状态：已建立 Q15 总验收检查表框架（[acceptance-checklist.md](acceptance-checklist.md)）；各业务、数据、制图与交互详细 Specs 仍待编写。
+状态：**2026-12-20 已收口冻结**。已建立 [Q15 验收表](acceptance-checklist.md)（24 项待正式实现后执行）。第 1–12 批产出的 25 份微规格与参考检查统一冻结为**阶段 03/04 实现参考基线**，停止按批新增碎片微规格与内存模拟测试；后续工作转入[开工前收口决策与落地清单](../TASKS.md#开工前收口决策与落地清单)。
+
+> **四条跨规范核心不变量**（贯穿以下 25 份参考规格，实施阶段直接由 Schema、领域模块与数据库约束统一落实）：
+> 1. **来源可追溯**：每条记录保留快照、语言、原表与原位标识，不按易冲突的旧 ID 或展示字符串反推身份。
+> 2. **修订防重放**：修改原值、换版或重传后生成新修订，旧核定/旧选择不得跨修订沿用。
+> 3. **权限先隔离**：查询、搜索、计数、地图候选与交换均先按项目/版本/字段授权过滤，受限内容不泄露且不静默改写史料。
+> 4. **原件不静默覆写**：未提供字段、缺译、无坐标、单点路线及待核冲突一律显式保留，不补值、不截断、不误删。
 
 正式产品以[多学者平台首期要求](scholar-platform.md)为准。原版复刻与新平台分别验收。
+
+依 [ADR-0025](../adr/0025-technical-prototype-evaluation.md)，细化具体技术涉及的交互与验收条件时，引用对应的试用记录，注明用户确认的范围。原型中的模拟行为和临时配置不自动列为正式要求。
 
 ## 已建立规范文件
 
 | 文件 | 范围 | 状态 |
 | --- | --- | --- |
+| [tabular-import.md](tabular-import.md) | Q10-S01.01–02 附加列、重传与撤权 | 隔离试验通过，待实际集成 |
+| [source-correspondence.md](source-correspondence.md) | Q02-S07.01–03、S05.02 四语来源、旧引用、导出和本语途经点 | 已核对，差异保留，作者判定待实现 |
+| [time-intersection.md](time-intersection.md) | Q15-S02.03、Q06-S13 手工年份与分期 | 状态参考通过，原型三项不符，交互设计待定 |
+| [geometry-exchange.md](geometry-exchange.md) | Q01、Q02-S05 原件、交换几何与途经点候选 | 二维参考通过，参考系待核 |
+| [object-identity.md](object-identity.md) | Q02-S01、S02.01、S03.01、S04 身份、路线分类、同步配对与计数 | 模拟身份验证通过，原型索引有冲突 |
+| [date-match.md](date-match.md) | Q03-S04、S06、S07.01 日期四态、路线关联与标题年份 | 指定时间角色下参考通过，完整历法及实际查询待验 |
+| [time-roles.md](time-roles.md) | Q03-S07.02、S08、Q04-S06 边界有效期与文献时间 | 22 个要素无独立有效期，冲突留待核定 |
+| [source-validation.md](source-validation.md) | Q07.05 书目和链接结构、顺序与原位 | 四语两字段对照通过，正式 Ajv 未验 |
+| [classification-relations.md](classification-relations.md) | Q02-S02.02、S03.02 分类、来源路线及途经记录 | 四语来源检查，原型简体换类 3 条 |
+| [import-dates.md](import-dates.md) | Q07.05、Q10-S01 日期原值、精度与未提供字段 | 已复现精度损失和结束日期遗漏造成的漏查。跨项目[资料核查](../data/quality.md)仅离线验证 |
+| [release-rollback.md](release-rollback.md) | Q10-S02 分包、下线、撤回和回退 | 仅内存模拟，正式发布和权限服务未验 |
+| [calendar-evidence.md](calendar-evidence.md) | Q03-S01、S02 历法名称、双历并记和公历对照 | 仅核原文证据，未实施转历 |
+| [import-roundtrip.md](import-roundtrip.md) | Q10-S01 补充更新、重传、原位置回查 | 87 条内存记录复验。另有[真实样表换序与未归类工作表](../data/transfer-checks.md) |
+| [session-recheck.md](session-recheck.md) | Q07.06 静止页面、跨会话撤权及恢复 | 手动触发复查，未实测清除时延 |
+| [citation-locators.md](citation-locators.md) | Q04-S01、S05 书目页段、具体引文位置和版本 | 参考检查通过，未核定真实版本和引文 |
+| [import-accounting.md](import-accounting.md) | Q10-S01 工作表、来源行、辅助资料和外部补入 | 参考检查通过，[混合表](../data/disposition-checks.md)复现未归类行无提示 |
+| [coordinate-eligibility.md](coordinate-eligibility.md) | Q01、Q05 地标核定、查询、制图与交换 | 仅隔离验证，原型地图候选仍包含无效点 |
+| [external-references.md](external-references.md) | Q04-S07.01 四语网址、正文线索和读取范围 | 已清点并模拟撤权，真实许可与公开产物未验 |
+| [reference-occurrence.md](reference-occurrence.md) | Q04-S01.01 原始书目、出现位置与链接 | 简体六表回查通过，原型书目漏查，作品及版本未核定 |
+| [reference-resolution.md](reference-resolution.md) | Q04-S04.01、S05 组合书目、作品合并和撤销 | 模拟回查通过，原型误拆和网址配文变化待处理 |
+| [legacy-rating.md](legacy-rating.md) | 业务 Q04-S03.01 旧星级、完整性及学术评价边界 | 复算通过，真实公开产物待核 |
+| [frontend-build.md](frontend-build.md) | 技术 Q07-S08.01 主仓与独立原型构建条件 | 原型复用现有依赖构建成功，正式构建未验 |
+| [frontend-boundary.md](frontend-boundary.md) | Q07-S08.02 公共查询与框架依赖 | 原型查询可单独复算，1717 年错组待处理 |
+| [query-isolation.md](query-isolation.md) | 工程 Q07.06 / Q10 返回顺序、漏通知与重连 | 内存模拟通过，真实授权、缓存和服务端未验 |
+| [release-files-and-routes.md](release-files-and-routes.md) | Q10、Q12-S01 公开文件与分期路径 | 原型带入样表，本地服务全局回退，实际撤回与托管未验 |
 | [scholar-platform.md](scholar-platform.md) | 多学者研究平台的首期范围、[账号与项目权限](scholar-platform.md#账号与项目权限) | 已确认，具体交互和验收用例待细化 |
 | [acceptance-checklist.md](acceptance-checklist.md) | Q15 四阶段可执行验收检查表（追溯 Q01–Q14，承接 ADR-0018） | 框架已建，全部条目未执行；具体阈值随详细 Specs 补充 |
 
