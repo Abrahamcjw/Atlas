@@ -447,9 +447,10 @@ PALL 编号为参考规划的稳定跟踪编号，关联既有 Q 项，不替代
 ### 开工前收口决策与落地清单
 
 1. **阶段 04 后端与存储选型（阻塞后台与权限落地）**：确认 Cloudflare 具体组件组合（如 D1 / R2 / Workers / 鉴权方案）及零新增费用边界；未授权前不开通云账号、不绑卡、不部署。
-2. **主仓工程骨架与核心领域切片（解除“0 生产代码”状态）**：经用户确认后，在主仓建立 Vite + React + 严格 TypeScript + `shared/` 骨架，将第 1–6 批已核实的真实数据规则（四语同标识隔离、分期+年份共同交集、单点文化路线与 1717 年前史保留、途经点独立建模）实现为可独立运行的正式模块，用真实单元测试替代内存模拟。
+2. **[已完成首版骨架 · 2026-12-20] 主仓工程骨架与核心领域切片**：已在主仓建立 Vite + React + 严格 TypeScript + Zustand + Ajv (JSON Schema Draft 2020-12) + Vitest 骨架（[package.json](package.json)、[tsconfig.json](tsconfig.json)、`shared/`、`src/`、`tests/shared/`），保留全部基线命令。`npm run typecheck`、`npm run test`（3 套件 15/15 通过，覆盖真实基线 1,149 条简体记录校验、AC-B01/B02/B04/B08/B12 核心规则）、`npm run build`、`npm run verify` 与 `npm run test:baseline`（3/3）均在 Windows / Node.js v25.8.1 通过。浏览器验收、真机及正式平台验收仍未执行。
+   - **[已完成 · 2026-12-20] 承接 [ADR-0027](adr/0027-place-based-route-authoring.md)**：已将 `connection`（35,764 字）、`boundaryGeoJSON.desc`（40,769 字）、`WAYPOINTS`（509 条）、`pipMaps`（29 幅，7,038 字）、`routeMapRefs`（180 条）、`figure_urls`、`PERIOD_OVERVIEWS`（6 篇，4,157 字）、`syncPairs`（4 组）及 `shared/route-builder.ts`（`Place → RouteStop → Route` 自动连线与双向反查）补入主仓 `shared/`；`npm run typecheck`、`npm run test`（4 套件 20/20 通过，含 1,171 条记录 Ajv 校验与零丢字断言）、`npm run build`、`npm run verify`、`npm run test:baseline`（3/3）全过。
 3. **地图引擎对照验收（AC-B06 / Q05.01）**：用同一批大博弈基线数据对 MapLibre GL JS 与 Leaflet 做专项对照实测，确认替换门槛。
-4. **待用户拍板的核心产品设计**：Q08.01 紧凑嵌入时间轴交互、范围外结果与空交集的地图/列表呈现、PC/移动端布局方案。
+4. **待用户拍板的核心产品设计**：Q08.01 紧凑嵌入时间轴交互（**2026-12-20 用户试用 Demo 确认：取消冗余的双年份滑块，只把滑块功能变成时间轴上的左右竖线手柄，不额外增加框选/平移/双击复位等多余手势**）；Q10/Q11 数据导入与表单交互（**2026-12-20 用户试用 Demo 确认：导入页隐藏底部时间轴、去除 ADR/EDTF/JSON 等工程黑话、表格默认精简关键列、表单严格区分「系统自动维护只读」「受控枚举中文下拉」「人工文本填写」三类控件**）；范围外结果与空交集的地图/列表呈现、PC/移动端布局方案。
 
 ### 每轮交接
 

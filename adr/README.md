@@ -107,6 +107,7 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | [0024-account-and-project-permissions.md](0024-account-and-project-permissions.md) | Accepted | D06.02–D06.04 合并：平台账号与项目权限模型（替代 0021–0023；后续同类细则集中写入 Specs） |
 | [0025-technical-prototype-evaluation.md](0025-technical-prototype-evaluation.md) | Accepted | D07.01 按开发进度选择独立原型或正式应用的本地测试版，用户亲自试用后确认具体技术 |
 | [0026-demo-version-retention.md](0026-demo-version-retention.md) | Accepted | D07.02 独立原型采用本地 Git 版本库，另存重要版本的网页文件 |
+| [0027-place-based-route-authoring.md](0027-place-based-route-authoring.md) | Accepted | 基于地点库的路线自动连线与微调、基础实体一次建档复用、学者 4 张直觉表及表单三类控件原则 |
 
 原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
 
