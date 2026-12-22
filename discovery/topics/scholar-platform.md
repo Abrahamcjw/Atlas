@@ -213,3 +213,58 @@ Antigravity 首次建议维护静态展示、暂缓原版重构，同时提出�
 本轮建议保留现有展示，暂缓扩大重构和自研范围。D06 优先请原作者用最近一条新增或修订演示从最初记录到发布的全过程，核实主文件、中间版本、重复操作、更新频率和具体困难。以 1820 年使团为例，核实多语拼写与路线端点分别在哪一步形成。若已有成熟底稿且只需发布，检查现有发布方法是否有缺口。若只有零散摘录，比较现用方法、表格配文献库和配置后的 nodegoat，确认仍有高频困难再评估局部开发。若直接编辑网页，检查一次修订需同步改动哪些位置。
 
 另一位学者的访谈单独记录，用于判断需求能否跨课题复用。个人工作方式不足以代表中文学者群体。以上为讨论建议，未改变已有决策或任务状态。
+
+## 2026-12-22 nodegoat 本地运行态实测与四路线决策推演
+
+本轮由用户授权并监督推进，起因是确定“开源整套软件优先 → 开源组件直用/二开 → 局部自研”的真实边界。用户明确本阶段不安排原作者访谈、由用户代为决策，且自动化测试由 Agent 独立完成。以下完整记录从“仅源码核查被纠偏”到“本地 Docker 全栈搭起 nodegoat 实操 5 项大博弈真实史料”的全过程及决策依据。
+
+### 一、评估过程中的关键纠偏
+
+1. **先源码后实机的口径纠偏**：首轮仅完成了 `upstream/nodegoat`（`51cfdce`）逐行源码审计与 `nodegoat.net` 公开页访问（浏览器代理因安全规范未代填演示账号停在登录页）。经用户与 Codex 指出“源码分析不等于后台真实操作”，遂停止混称，改由本机 Docker Desktop（Linux Engine 29.6.2）在独立临时目录组装完整可写环境实跑。
+2. **增补“路线 IV”对照**：除原先的路线 I（表格+文献库+自研轻前台）、路线 II（nodegoat 后台+自研前台）、路线 III（主仓开源组件拼装+局部自研）外，采纳 Codex 建议纳入 **路线 IV（nodegoat 管底层历史数据，主仓通过 REST API 提供独立中文录入界面与展示前台）**，并按 Codex 指定的 5 项真实研究任务逐项实测。
+
+### 二、本地自建部署与运维一手体验（非理论推断）
+
+在独立沙盒目录（未改动主仓与参考库）基于 `LAB1100/1100CC`（10.10）+ 本地只读上游 `nodegoat`（`51cfdce` / v8.6）+ `Apache 2.4 + PHP 8.2 (gd/mbstring/mysql/curl/zip/intl/bcmath/xml/yaml) + MariaDB 10.11 + GDAL` 手工搭建运行实例。实际排雷过程直接印证了其自建运维复杂度：
+
+- 官方无现成 Docker 镜像或 `docker-compose.yml`，需手工配置 Apache `RewriteMap alias`、端口别名、5 个 MariaDB 库（`1100CC` / `nodegoat_cms` / `nodegoat_home` / `nodegoat_content` / `nodegoat_temp`）及 12 份初始化 SQL；
+- 初始化后仍遇到 `site_directories` / `site_pages` 发布与权限位导致 `/login/data` 循环 301 跳转、以及打开详情与地图缓存时报错 `DATABASE FUNCTION nodegoat_temp.PARSE_NODEGOAT_DATE does not exist`（需额外执行 `GenerateTypeObjects::setSQLFunctionObjectSubDate()` 或手工注册存储函数）等运行期阻塞；
+- 本次尚未编译其 2 个 C++ Boost 守护服务（`graph_analysis` / `information_retrieval`），已耗时约 1 小时才跑通基础数据与地图界面。这与本项目“Cloudflare `D1 + R2 + Workers` 统一部署、初期零新增服务费用”（[ADR-0019](../../adr/0019-scholar-platform.md)、`Q18.01`）存在根本运维落差。
+
+### 三、5 项大博弈真实史料任务的本地运行态实测结果
+
+在本地实例（`http://nodegoat.localhost:8088`）中真实创建了 `Source`、`Place`（含 `Location` 子对象）、`Route`（含 `Stop` 子对象引用 `Place -> Location`，加自建文本列 `StopOrder` / `RawCoords` / `Events`）三个 Object Type 及 `Great Game Test` 项目（启用出处引用、导入与消歧），再用 Playwright 真操作浏览器完成以下实测：
+
+| 实际任务 | 真实操作与输入数据 | 本地运行态实测结论 | 区分状态 |
+|---|---|---|---|
+| **1. 1820 梅延多夫使团录入** | 录入文献 `Meyendorff 1826`（`Meyendorff, Georges de.`，1826），录入路线 `梅延多夫（Георг фон Мейендорф / Georg von Meyendorff）出使布哈拉（1820）` 并通过 `Sources` 标签页自动补全挂 1 级出处 `pp. 1-145` | **可录入且中/俄/拉丁 UTF-8 无乱码，但上手门槛极高**：全英文 UI（`cms_labels.sql` 649 条零中文）；建项目前必须先理解 Type / Sub-Object / Location Reference / Project Scope；无多语与缺译、无俄历双历原生控件 | **本地后台已实测** |
+| **2. 1834 德梅松使团录入** | 录入 `Khalfin 1974` 与德梅松使团，2 个 `Stop` 通过搜索自动补全复用同一个 `奥伦堡`（`id=4`）与 `布哈拉`（`id=5`），将原记录坐标微差 `[64.42, 39.77]` 填入文本列 `RawCoords` | **地点复用顺手，空间层互斥实证成立**：`[Stop]` 表单实测 `Location` 下拉为 `Reference / Geometry / Point` 三选一互斥（与源码 `StoreTypeObjects.php#L1561-L1609` 一致）；复用地点后无法同时存各自原始空间坐标或地形曲线，只能降级塞进文本备注 | **本地后台已实测** |
+| **3. 途经地点生成路线与反查** | 两条路线各带 2 个无单站日期的 `Stop`（奥伦堡 + 布哈拉）；打开 **Geographical 地图视图**，再打开 `布哈拉 (ngxRo0Z51)` 的 `Cross-Referenced` 标签页 | ① **反向查询表现优秀**：`布哈拉` 的 `Cross-Referenced` 准确列出 `德梅松 1834` 与 `梅延多夫 1820`；<br>② **地图对无单站日期途经点完全空白（实证）**：地图顶部提示 `2 Objects and 4 Sub-Objects from Route have been selected`、图例显示 `Route [Stop]`，但画布 0 点 0 连线，时间栏停在当前日期 `22-12-2026`（与源码 `MapGeo.js#L855-L888` 强按 `date_start` 连线一致）；且无原生 `stop_order` 列 | **本地后台已实测** |
+| **4. 仅知道地名时暂存与续录** | 先仅填名称 `赫拉特（待考坐标）`（无坐标、无日期）保存；再重新点 `edit` 展开 `Location` 子对象补录 GeoJSON Point `[62.203, 34.3529]` | **主对象暂存与二次补录均通过**（数据库 `ST_AsText` 核实落库 `POINT(62.203 34.3529)`）；但展开 `Location` 默认展示裸 `GeoJSON` 文本框，偏工程化 | **本地后台已实测** |
+| **5. 导出后重新导入** | 保持数据库梅延多夫 1 级出处 `pp. 1-145` 及布哈拉站 3 级出处 `p. 112 (Bukhara stop 3rd-level citation)`；在 Export Settings 勾选 `nodegoat ID` / `Name` / `Sources` 导出 CSV；检查 `Model -> Import` 页面 | ① 真实导出的 CSV 保留稳定 `nodegoat ID`（`ngxTg0j71` / `ngxUh0o81`）、中俄 UTF-8 字符及 1 级出处（`Source Object ID=1, "pp. 1-145"`）；<br>② **3 级途经站出处 `p. 112` 在真实 CSV 中 100% 丢失**（印证 `ExportTypesObjectsNetworkCSV.php` 未实现 2–4 级出处导出）；<br>③ 因关联 2 个 Stop，每条路线被笛卡尔积重复导出 2 行；<br>④ 重导入须在 `Import Templates` 另建映射模板 | **CSV 导出已实测；CSV 回灌重导入未实测** |
+
+**本轮明确未实测项**：① 未执行“上传导出 CSV 回灌覆盖”；② 未配置 OAuth2 令牌实调本地 REST API 读写（API 读写支持、`Pattern Pairs` 无接口、`CreateTypesObjectsPackage.php` 空值 `unset()` 连带销毁出处及 `GROUP_CONCAT` 截断风险仍属源码核查结论）；③ 未编译 C++ `graph_analysis` 实测网络图。
+
+### 四、四条路线的决策推演与当前倾向（待用户正式拍板）
+
+| 路线 | 资料管理 | 录入与展示 | 决策推演结论 |
+|---|---|---|---|
+| **I** | 现有表格 + 文献库 | 主仓轻前台 | 零 VPS 运维成本，但无地点复用、无反向查询，难以支撑多学者在线协作与长期结构化考证 |
+| **II** | nodegoat 后台 | 主仓展示前台 | **建议排除**：全英文工程化后台直接违背人文界面红线（[research-workflow.md](../../specs/research-workflow.md#L13)），无单站日期不连线、CSV 丢 3 级出处、且背负 1100CC+PHP+MariaDB+GDAL 常驻服务器运维与 AGPL v3 §13 约束 |
+| **III** | **主仓（Cloudflare D1+R2+Workers + MIT/Apache 开源组件拼装）** | **主仓中文录入 + 展示前台** | **当前推荐方向**：唯一完整契合全部已确认 ADR（零新增费用、ADR-0027 地点连线/拐点/微差、人文红线、四语缺译与俄历双历）；重型底层全部复用成熟 MIT/Apache 开源组件（MapLibre、Cytoscape、D3、开源表格、Turf、Ajv、Zustand 等），仅对现有工具确实缺失的 4 个历史业务薄层做自研 |
+| **IV** | nodegoat（经 REST API） | 主仓中文录入 + 展示前台 | **性价比低于路线 III**：套中文录入壳仍绕不开底层“地点引用与坐标/曲线互斥”“无原生站序”“无别名 API”“空值丢出处”等限制，却同时背负“自写一套中文录入前端 + 常驻运维整套 1100CC/PHP/MariaDB/GDAL 后端”两份长期维护债 |
+
+### 五、从本次实测沉淀给主仓的“4 项必学 + 4 项必避”
+
+- **吸收进主仓设计的 4 项精华**（已沉淀在 `great-game-refs/nodegoat-anatomy` 26 张原子卡中）：
+  1. 文献作为一等实体，支持多粒度（对象 / 字段 / 途经站 / 站内字段）挂接与定位去重哈希（`NG-DM-02`）；
+  2. 地点详情页的 `Cross-Referenced` 双向反向查询与改坐标多跳级联刷新（`NG-DM-06`、`NG-FE-08`）；
+  3. 模糊/区间时间的四边界索引思想（`NG-DM-03`）；
+  4. 导出带稳定编码主键 + 往返导入三模式（特别是“缺则补”保护已有精修，`NG-IN-02`、`NG-PA-02`）。
+- **主仓必须避开的 4 项硬坑**：
+  1. 严禁把“地点引用”与“原记录坐标微差 / 地形曲线覆盖”做成互斥字段；
+  2. 路线连线必须由显式 `stop_order`（站序）驱动，严禁强依赖单站日期；
+  3. 导出/API 严禁对空字段或子对象静默丢出处，4 张直觉表分 Sheet 导出以天然避免笛卡尔积行爆炸；
+  4. 版本留痕走增量字段 Diff 与滚动保留（`Q18.03`），不采用全量行复制。
+
+以上为实测记录与推荐推演，路线最终选择及下一开发切片仍待用户正式确认。
