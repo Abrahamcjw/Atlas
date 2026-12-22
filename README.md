@@ -1,6 +1,6 @@
 # 大博弈历史地图
 
-[当前状态与下一步](TASKS.md#当前状态与下一步)列出项目进度、待决问题和本轮授权范围。
+[当前状态与下一步](TASKS.md#当前状态与下一步)列出项目进度、待决问题和授权范围。[项目报告](项目报告.md)记录 2026-12-17 的情况。
 
 正式产品面向多位学者。大博弈是其中一个研究项目。[当前产品决策](adr/0019-scholar-platform.md)确定采用 Cloudflare 和 `gis.606935.xyz`，支持多用户登录和在线维护。
 
@@ -58,7 +58,7 @@ npm run dev
 
 | 项目资源 | 职责 |
 | --- | --- |
-| [AGENTS.md](AGENTS.md) | 需求确认、Agent 开发规则 |
+| [AGENTS.md](AGENTS.md) | 通用规则和各任务的必读文件 |
 | [TASKS.md](TASKS.md) | 阶段任务与检查结果 |
 | [glossary.md](glossary.md) | 术语 |
 | [business-experience.md](business-experience.md) | 已识别的业务知识和设计经验 |
@@ -136,7 +136,7 @@ package.json
 
 ### 探索与工程管理（2026-12-15）
 
-依据 [ADR-0003](adr/0003-discovery-and-engineering.md)，新想法记录于 Discovery，成熟问题进入 TASKS.md 的决策队列。工程规则由 Engineering 管理。主仓已有前端、共享模块和自动检查。实施范围见 [TASKS.md](TASKS.md)。
+依据 [ADR-0003](adr/0003-discovery-and-engineering.md)，新想法记录于 Discovery，成熟问题进入 TASKS.md 的决策队列。工程规则由 Engineering 管理。正式提问和阶段回顾按[提问规范](discovery/question-protocol.md)执行。
 
 具体技术按 [ADR-0025](adr/0025-technical-prototype-evaluation.md) 分阶段试用。早期用独立原型，正式应用具备对应功能后用其本地测试版。用户亲自操作后确认。见[技术方案试用](engineering/workflow.md#技术方案试用)。独立原型的版本保存方式已由 [ADR-0026](adr/0026-demo-version-retention.md) 确认，实施进度见[阶段 04](TASKS.md#04-应用技术架构总体方向已确认)。
 
@@ -158,13 +158,13 @@ package.json
 | `src/state/` | 共享应用状态及视图联动 |
 | `src/api/` | 统一业务接口及数据访问 |
 
-当前已有 `src/components/`、`src/map/`、`src/state/` 和 `src/styles/`。表中其余目录按需建立。电脑与移动端共用网页应用，分别设计布局。浏览器最低版本与真机兼容性待验证。见[终端兼容与布局](adr/0012-device-compatibility-and-layout.md)。
+表中目录按需建立，具体文件以所查版本为准。电脑与移动端共用网页应用，分别设计布局。浏览器最低版本与真机兼容性待验证。见[终端兼容与布局](adr/0012-device-compatibility-and-layout.md)。
 
 [前端架构](adr/0010-frontend-architecture.md)采用 React 框架和 Zustand 状态管理库。[研究组件](adr/0011-research-visualization-components.md)已确定总体方案，具体版本与通用界面组件库待选。[地图引擎](adr/0008-map-engine-and-cartography.md)优先评估 MapLibre GL JS，使用同一批原版数据与 Leaflet 对照验收，通过后再正式替换。
 
 基线 HTML 为 [site/index.html](site/index.html)，本轮固定参考版本为 `b67eb22ed080363bb19986bfa6769d52c1e20108`。静态解析识别出 187 条路线（142 + 19 + 26）、144 个地标（87 + 31 + 26）、509 条路线节点、309 条全球同期事件、22 个边界图层地理要素及 6 个历史分期。上述为原始记录数，未作历史对象去重。提供简体中文、繁体中文、英文及俄文选项，俄文历史内容仅覆盖部分记录。
 
-空间数据遵循 [ADR-0004](adr/0004-gis-data-standards.md)。默认用 GeoJSON 交换，WGS 84 十进制度经度在前、纬度在后。保留原始空间资料，分别管理存储、交换和渲染。初期零新增服务费用。[Q18.01](specs/research-workflow.md#q18-01) 已确认 D1、R2 和 Workers 的分工。服务端及数据迁移尚未实施。
+空间数据遵循 [ADR-0004](adr/0004-gis-data-standards.md)。默认用 GeoJSON 交换，WGS 84 十进制度经度在前、纬度在后。保留原始空间资料，分别管理存储、交换和渲染。初期零新增服务费用。[Q18.01](specs/research-workflow.md#q18-01) 已确认 D1、R2 和 Workers 的分工。服务端和数据迁移进度见[当前状态](TASKS.md#当前状态与下一步)。
 
 ## 原始资料提取
 

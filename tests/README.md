@@ -2,6 +2,8 @@
 
 主仓统一入口为 `npm run check`。安装方法见[本地运行](../README.md#本地运行)，检查范围见[工程测试](../engineering/testing.md)。保存原始快照的机器还可执行 `npm run verify:upstream`。
 
+正式验收状态只在[验收表](../specs/acceptance-checklist.md)维护。自动检查通过的范围以实际执行的用例为准。
+
 下方各批次为独立参考检查，保留原版本前提。统一命令不执行依赖相邻演示仓或原始快照的历史脚本。
 
 ## 原始数据提取测试
