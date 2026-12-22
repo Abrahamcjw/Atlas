@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Map as MapIcon, Route as RouteIcon, Search } from 'lucide-react';
 import {
   adaptBaselineFullBundle,
@@ -6,29 +6,62 @@ import {
   deriveRouteGeometryFromStops,
   evaluateQuery,
   type AdaptedProjectBundle,
-  type GeoGeometry,
+  type AuthoringRoute,
+  type AuthoringSnapshot,
   type GeoPosition,
   type HistoricalRecord,
-  type PlaceEntity,
   type RawBaselineDatasets,
   type RouteStop,
 } from '../shared/index.js';
+import { fetchAuthoringSnapshot } from './api/authoringClient.js';
 import { MapLibreCanvas } from './map/MapLibreCanvas.js';
 import { DetailDrawer } from './components/DetailDrawer.js';
 import { TimelineBar } from './components/TimelineBar.js';
-import { PlaceAuthoringPanel } from './components/PlaceAuthoringPanel.js';
+import { PlaceAuthoringPanel, type DraftStopInput } from './components/PlaceAuthoringPanel.js';
 
-const INITIAL_REUSABLE_PLACES: readonly PlaceEntity[] = [
-  { placeId: 'pl_tehran', projectId: 'great-game', name: '德黑兰', nameEn: 'Tehran', coordinates: [51.42, 35.69] },
-  { placeId: 'pl_tabriz', projectId: 'great-game', name: '大不里士', nameEn: 'Tabriz', coordinates: [46.3, 38.07] },
-  { placeId: 'pl_bukhara', projectId: 'great-game', name: '布哈拉', nameEn: 'Bukhara', coordinates: [64.42, 39.77] },
-  { placeId: 'pl_kabul', projectId: 'great-game', name: '喀布尔', nameEn: 'Kabul', coordinates: [69.17, 34.53] },
-  { placeId: 'pl_orenburg', projectId: 'great-game', name: '奥伦堡', nameEn: 'Orenburg', coordinates: [55.1, 51.77] },
-];
+const DEFAULT_PROJECT_ID = 'great-game';
+
+function authoringRouteToHistoricalRecord(route: AuthoringRoute, index: number): HistoricalRecord {
+  const stopNames = route.stops.map((s) => s.placeName).join(' → ');
+  return {
+    uid: route.routeUid,
+    projectId: route.projectId,
+    kind: 'route',
+    source: {
+      snapshot: 'local-d1',
+      language: 'zh',
+      table: 'D1_ROUTES',
+      index,
+    },
+    revision: route.revision,
+    readable: true,
+    name: route.name,
+    nameEn: route.nameEn,
+    actor: route.actor,
+    legacyType: route.legacyType,
+    connectionText:
+      route.connectionText ||
+      (stopNames ? `由地点库有序连线生成（途经：${stopNames}）` : '自建路线草稿'),
+    eventsText: route.eventsText,
+    figures: [],
+    figureOccurrences: [],
+    temporal: buildTemporalInterval(route.startYear, route.endYear, true),
+    geometry: route.derivedGeometry,
+    unlocatedReason: route.isDrawablePolyline ? null : 'missing_stop_coordinates',
+    isDrawablePolyline: route.isDrawablePolyline,
+    layerId: 'routes',
+    mapRefTitle: null,
+    boundaryStyle: null,
+    parentRouteLegacyId: null,
+    waypointCandidateVertexIndices: [],
+    references: [],
+  };
+}
 
 export function App() {
   const [bundle, setBundle] = useState<AdaptedProjectBundle | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [snapshot, setSnapshot] = useState<AuthoringSnapshot | null>(null);
 
   const [mode, setMode] = useState<'research' | 'author'>('research');
   const [manualYearRange, setManualYearRange] = useState<readonly [number, number] | null>([1797, 1921]);
@@ -36,12 +69,17 @@ export function App() {
   const [searchText, setSearchText] = useState('');
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
 
-  // ADR-0027 Place-to-Route authoring draft state
-  const [places, setPlaces] = useState<PlaceEntity[]>([...INITIAL_REUSABLE_PLACES]);
   const [pendingCoords, setPendingCoords] = useState<GeoPosition | null>(null);
-  const [draftStops, setDraftStops] = useState<RouteStop[]>([]);
-  const [savedDraftRoutes, setSavedDraftRoutes] = useState<HistoricalRecord[]>([]);
-  const [savedDraftStops, setSavedDraftStops] = useState<RouteStop[]>([]);
+  const [draftStops, setDraftStops] = useState<DraftStopInput[]>([]);
+
+  const refreshAuthoring = useCallback(async () => {
+    try {
+      const next = await fetchAuthoringSnapshot(DEFAULT_PROJECT_ID);
+      setSnapshot(next);
+    } catch {
+      // Keep research view operational even if local API is unavailable
+    }
+  }, []);
 
   useEffect(() => {
     fetch('/__dev/baseline.json')
@@ -53,11 +91,23 @@ export function App() {
         setBundle(adaptBaselineFullBundle(raw, 'zh', 'b67eb22'));
       })
       .catch((err) => setLoadError(err instanceof Error ? err.message : String(err)));
-  }, []);
+
+    void refreshAuthoring();
+  }, [refreshAuthoring]);
+
+  const places = snapshot?.places ?? [];
+  const sources = snapshot?.sources ?? [];
+  const persistedRoutes = snapshot?.routes ?? [];
+  const citations = snapshot?.citations ?? [];
+
+  const persistedRouteRecords = useMemo(
+    () => persistedRoutes.map((r, idx) => authoringRouteToHistoricalRecord(r, idx)),
+    [persistedRoutes],
+  );
 
   const allRecords = useMemo(
-    () => (bundle ? [...bundle.records, ...savedDraftRoutes] : []),
-    [bundle, savedDraftRoutes],
+    () => (bundle ? [...bundle.records, ...persistedRouteRecords] : []),
+    [bundle, persistedRouteRecords],
   );
 
   const queryResult = useMemo(() => {
@@ -93,9 +143,24 @@ export function App() {
   }, [bundle, selectedRecord]);
 
   const placesById = useMemo(() => new Map(places.map((p) => [p.placeId, p])), [places]);
+
+  const draftPreviewStops: RouteStop[] = useMemo(
+    () =>
+      draftStops.map((s, idx) => ({
+        routeUid: 'draft-pending',
+        stopOrder: idx + 1,
+        placeId: s.placeId,
+        placeName: s.placeName,
+        arrivalDateRaw: s.arrivalDateRaw.trim() || null,
+        eventsText: s.eventsText,
+        references: [],
+      })),
+    [draftStops],
+  );
+
   const authoringDraftGeometry = useMemo(
-    () => deriveRouteGeometryFromStops(draftStops, placesById).geometry,
-    [draftStops, placesById],
+    () => deriveRouteGeometryFromStops(draftPreviewStops, placesById).geometry,
+    [draftPreviewStops, placesById],
   );
 
   const handleTogglePeriod = (periodId: string) => {
@@ -110,61 +175,14 @@ export function App() {
     setDraftStops((prev) => [
       ...prev,
       {
-        routeUid: 'draft-pending',
-        stopOrder: prev.length + 1,
+        clientKey: `${place.placeId}_${Date.now()}_${prev.length}`,
         placeId: place.placeId,
         placeName: place.name,
-        arrivalDateRaw: null,
+        rawCoordsText: '',
+        arrivalDateRaw: '',
         eventsText: '',
-        references: [],
       },
     ]);
-  };
-
-  const handleSaveDraftRoute = (
-    name: string,
-    startYear: number,
-    endYear: number,
-    geometry: GeoGeometry,
-  ) => {
-    const uid = `draft:route:${Date.now()}`;
-    const newRoute: HistoricalRecord = {
-      uid,
-      projectId: bundle?.projectConfig.projectId ?? 'great-game',
-      kind: 'route',
-      source: {
-        snapshot: 'local-draft',
-        language: 'zh',
-        table: 'DRAFT_ROUTES',
-        index: savedDraftRoutes.length,
-      },
-      revision: 1,
-      readable: true,
-      name,
-      nameEn: null,
-      actor: 'Draft',
-      legacyType: 'actual',
-      connectionText: `由地点库有序连线自动生成（途经：${draftStops.map((s) => s.placeName).join(' → ')}）`,
-      eventsText: '',
-      figures: [],
-      figureOccurrences: [],
-      temporal: buildTemporalInterval(startYear, endYear, true),
-      geometry,
-      unlocatedReason: null,
-      isDrawablePolyline: geometry?.type === 'LineString',
-      layerId: 'routes',
-      mapRefTitle: null,
-      boundaryStyle: null,
-      parentRouteLegacyId: null,
-      waypointCandidateVertexIndices: [],
-      references: [],
-    };
-    setSavedDraftRoutes((prev) => [...prev, newRoute]);
-    setSavedDraftStops((prev) => [
-      ...prev,
-      ...draftStops.map((s) => ({ ...s, routeUid: uid })),
-    ]);
-    setSelectedUid(uid);
   };
 
   if (loadError) {
@@ -206,19 +224,21 @@ export function App() {
 
         <div style={{ display: 'flex', gap: 4 }}>
           <button
+            type="button"
             onClick={() => setMode('research')}
             style={modeBtnStyle(mode === 'research')}
           >
             <MapIcon size={13} /> 研究视图
           </button>
           <button
+            type="button"
             onClick={() => {
               setMode('author');
               setSelectedUid(null);
             }}
             style={modeBtnStyle(mode === 'author')}
           >
-            <RouteIcon size={13} /> 地点连线建路
+            <RouteIcon size={13} /> 录入与关联工作台
           </button>
         </div>
 
@@ -275,7 +295,7 @@ export function App() {
         />
       </main>
 
-      {/* Research Detail Drawer (100% zero-loss text & pipMaps) */}
+      {/* Research Detail Drawer */}
       {mode === 'research' && (
         <DetailDrawer
           record={selectedRecord}
@@ -285,31 +305,29 @@ export function App() {
         />
       )}
 
-      {/* ADR-0027 Place-to-Route Authoring Panel */}
+      {/* Slice B Local D1 Authoring & Linking Workbench */}
       {mode === 'author' && (
         <PlaceAuthoringPanel
+          projectId={DEFAULT_PROJECT_ID}
           places={places}
+          sources={sources}
+          routes={persistedRoutes}
+          citations={citations}
           pendingCoords={pendingCoords}
-          savedStops={savedDraftStops}
-          savedRoutes={savedDraftRoutes}
           draftStops={draftStops}
-          onAddPlace={(p) => {
-            setPlaces((prev) => [...prev, p]);
-            setPendingCoords(null);
-            handleAppendStop(p.placeId);
-          }}
+          onClearPendingCoords={() => setPendingCoords(null)}
           onAppendStop={handleAppendStop}
-          onRemoveStop={(order) =>
-            setDraftStops((prev) =>
-              prev.filter((s) => s.stopOrder !== order).map((s, idx) => ({ ...s, stopOrder: idx + 1 })),
-            )
+          onUpdateDraftStop={(index, patch) =>
+            setDraftStops((prev) => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)))
           }
+          onRemoveStop={(index) => setDraftStops((prev) => prev.filter((_, i) => i !== index))}
           onClearDraftStops={() => setDraftStops([])}
-          onSaveDraftRoute={handleSaveDraftRoute}
+          onRefresh={refreshAuthoring}
+          onSelectRouteUid={(uid) => setSelectedUid(uid)}
         />
       )}
 
-      {/* Bottom Compact Timeline with Direct Vertical Handles */}
+      {/* Bottom Compact Timeline */}
       <TimelineBar
         allRecords={allRecords}
         periods={bundle.projectConfig.periods}
@@ -341,5 +359,6 @@ function modeBtnStyle(active: boolean): React.CSSProperties {
     display: 'inline-flex',
     alignItems: 'center',
     gap: 5,
+    cursor: 'pointer',
   };
 }

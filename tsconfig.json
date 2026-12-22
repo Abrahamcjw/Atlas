@@ -18,5 +18,5 @@
     "exactOptionalPropertyTypes": true,
     "skipLibCheck": true
   },
-  "include": ["shared", "src", "tests/shared", "tests/smoke", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"]
+  "include": ["shared", "server", "src", "tests/shared", "tests/server", "tests/smoke", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"]
 }

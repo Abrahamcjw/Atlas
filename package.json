@@ -7,7 +7,7 @@
     "dev": "node scripts/serve.mjs",
     "dev:app": "vite",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint --reporter=summary shared src tests/shared tests/smoke vite.config.ts vitest.config.ts playwright.config.ts",
+    "lint": "biome lint --reporter=summary shared server src tests/shared tests/server tests/smoke vite.config.ts vitest.config.ts playwright.config.ts",
     "check:boundary": "vitest run tests/shared/schema.test.ts",
     "test:smoke": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run check:boundary && npm test -- --exclude tests/shared/schema.test.ts && npm run verify && npm run test:baseline && npm run test:smoke",
@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "ajv": "^8.17.1",
+    "hono": "^5.0.5",
     "lucide-react": "^1.94.0",
     "maplibre-gl": "^6.23.0",
     "react": "^19.0.0",

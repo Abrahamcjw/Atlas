@@ -36,3 +36,4 @@
 | Q07.07、AC-B12 共享模块 | 复用主仓 TypeScript 编译器、Vitest 和原有依赖检查。保留 Node.js 基线脚本 | 沿用现有工具。AC-B12 的全量许可核查和独立复建仍待执行 |
 | Q07-S08 静态检查 | 直接使用 Biome 2.6.11 的规则，无上游补丁 | 开发依赖，MIT 或 Apache-2.0，选 MIT。随平台安装的命令行包单独核对 |
 | Q07.07 开发页冒烟 | 直接使用 Playwright Test 1.66.1 和配套 Chromium。仅编写本项目的启动配置及页面断言 | 开发依赖及其 Playwright、playwright-core 包为 Apache-2.0。浏览器仅用于本地和持续集成，不随应用发布 |
+| Q18.01、D06 本地后端与 D1 持久化 | 2026-12-22 用户确认选型 B：使用 Hono 5.0.5（Workers 轻量路由）与原生标准 SQLite/D1 迁移文件（`migrations/0001_init.sql`）并复用已有 Ajv 校验，暂不引入 ORM（如 drizzle-orm）。本地运行态直接复用 Node.js 内置 `node:sqlite`（零额外二进制依赖、遵循“无需新增包”原则）适配 D1 接口，同时保留标准 `wrangler.jsonc` 与 `server/worker.ts` 入口以兼容 Cloudflare Workers/D1 | Hono 为运行依赖（MIT，自动放行）；`node:sqlite` 为 Node.js 运行时内置模块，无新增第三方依赖；未开通云账号与部署 |

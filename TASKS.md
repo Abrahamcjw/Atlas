@@ -7,6 +7,7 @@
 - Q19.01、[Q19.02](specs/research-workflow.md#q19-02) 已确认。正式讨论从 [Q19.03](specs/research-workflow.md#q19-03) 继续，决定是否扫描长文中的人名和地名。Q20–Q25 待确认。
 - [D06 试用](discovery/topics/scholar-platform.md#2026-12-22-nodegoat-本地运行态实测与四路线决策推演)已完成所列操作。路线 III 是建议，技术路线和下一项开发任务均待用户决定。
 - 截至提交 `c070c1b`，主仓已有前端、地图、时间栏及共享模块。第 0 阶段本地检查通过，保留 16 条警告。该版本的时间轴交互仍待完善，尚未包含服务端和正式数据迁移。并行工作区中的服务端和迁移文件未计入该版本。
+- 2026-12-22 切片 B（本地 D1 持久化与史料录入关联工作台）已按用户确认的选型 B（Hono 5.0.5 + 原生标准 SQLite/D1 迁移 `migrations/0001_init.sql` + Node.js 内置 `node:sqlite` 本地适配，并保留 `wrangler.jsonc` / `server/worker.ts` 兼容入口）完成实施；`npm run check` 退出码 0（`tsc --noEmit` 通过、Biome 30 文件 0 错误/10 警告、AC-B12 边界 3/3、共享与 D1 集成测试 20/20、原版校验 10/10、基线提取 3/3、Playwright 冒烟 2/2）。`Q19.03` 按用户确认暂缓至试用后讨论。
 - [正式验收](specs/acceptance-checklist.md)已执行 0/24。新增的 5 个场景并入原有项目。本轮授权为文档整理与本地提交。其他任务按各自授权执行。
 
 ## 开发阶段总表

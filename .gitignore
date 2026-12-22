@@ -1,5 +1,6 @@
 node_modules/
 dist/
 .local-data/
+.wrangler/
 upstream/index.original.html
 .DS_Store
