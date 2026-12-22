@@ -29,6 +29,8 @@ function devBaselinePlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), devBaselinePlugin()],
+  // MapLibre 按模块地址查找同目录的 Worker。开发预打包会改变该地址。
+  optimizeDeps: { exclude: ['maplibre-gl'] },
   server: {
     port: 5179,
   },

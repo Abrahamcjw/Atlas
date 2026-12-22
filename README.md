@@ -1,8 +1,8 @@
-# 大博弈地图：可维护复刻基线
+# 大博弈历史地图
 
 正式产品面向多位学者。大博弈是其中一个研究项目。[当前产品决策](adr/0019-scholar-platform.md)确定采用 Cloudflare 和 `gis.606935.xyz`，支持多用户登录和在线维护。
 
-这是从已部署静态页恢复的本地基线，不是改版。第一版的目标是保留现有页面、地图数据、分期路径、图层与交互；工程层面把它放进可版本管理的目录，并把旧反馈库连接切断。
+本仓保留原版复刻基线，并在独立目录开发新应用。原版保留地图数据、分期路径、图层与交互，已断开旧反馈库。
 
 ## 目录
 
@@ -10,8 +10,26 @@
 - `site/`：本地可运行页面。它保留原有地图和界面；旧反馈连接已移除。
 - `scripts/serve.mjs`：零依赖本地服务器，兼容历史分期路径，并接收本地测试留言。
 - `scripts/verify.mjs`：检查复刻页面仍含原有地图内容，同时确认不会再访问旧反馈库。
+- `src/`、`shared/`：新应用的界面与共享历史业务模块。
 
 ## 本地运行
+
+### 新应用与自动化工程检查
+
+首次安装使用锁文件。持续集成配置使用 Node.js 24。以下命令在主仓根目录执行。
+
+```powershell
+npm ci
+$env:PLAYWRIGHT_SKIP_BROWSER_GC = '1'
+npx playwright install --only-shell chromium
+npm run check
+```
+
+手动试用执行 `npm run dev:app`，打开 <http://localhost:5179>。运行 `npm run check` 前请释放 5179 端口。检查会自行启动和关闭开发服务。检查范围见[工程测试](engineering/testing.md)，复用决策见[开源优先准入规则](engineering/reuse.md)。
+
+开发服务按需读取 `site/index.html`，通过 `/__dev/baseline.json` 提供测试数据。`npm run build` 仅检查类型并打包前端。构建后的数据加载仍[待办](TASKS.md#第-0-阶段自动化工程检查)，未过滤的派生数据禁止写入 `dist/`。公开版本遵循 [ADR-0013](adr/0013-data-storage-and-release-isolation.md)。
+
+### 复刻基线
 
 ```powershell
 npm run verify
@@ -116,7 +134,7 @@ package.json
 
 ### 探索与工程管理（2026-12-15）
 
-依据 [ADR-0003](adr/0003-discovery-and-engineering.md)，新增 Discovery 和 Engineering。当前处于自由探索阶段；新想法记录于 Discovery，成熟问题进入 TASKS.md 的决策队列。工程规范由 Engineering 管理；具体技术选型和实施仍须确认。原有 ADR 持续有效。
+依据 [ADR-0003](adr/0003-discovery-and-engineering.md)，新想法记录于 Discovery，成熟问题进入 TASKS.md 的决策队列。工程规则由 Engineering 管理。主仓已有前端、共享模块和自动检查。实施范围见 [TASKS.md](TASKS.md)。
 
 具体技术按 [ADR-0025](adr/0025-technical-prototype-evaluation.md) 分阶段试用。早期用独立原型，正式应用具备对应功能后用其本地测试版。用户亲自操作后确认。见[技术方案试用](engineering/workflow.md#技术方案试用)。独立原型的版本保存方式已由 [ADR-0026](adr/0026-demo-version-retention.md) 确认，实施进度见[阶段 04](TASKS.md#04-应用技术架构总体方向已确认)。
 
@@ -138,13 +156,13 @@ package.json
 | `src/state/` | 共享应用状态及视图联动 |
 | `src/api/` | 统一业务接口及数据访问 |
 
-上述目录为规划，随实际开发建立。电脑与移动端共用网页应用，分别设计布局。布局切换规则已确认，浏览器最低版本与真机兼容性待验证。见[终端兼容与布局](adr/0012-device-compatibility-and-layout.md)。
+当前已有 `src/components/`、`src/map/`、`src/state/` 和 `src/styles/`。表中其余目录按需建立。电脑与移动端共用网页应用，分别设计布局。浏览器最低版本与真机兼容性待验证。见[终端兼容与布局](adr/0012-device-compatibility-and-layout.md)。
 
 [前端架构](adr/0010-frontend-architecture.md)采用 React 框架和 Zustand 状态管理库。[研究组件](adr/0011-research-visualization-components.md)已确定总体方案，具体版本与通用界面组件库待选。[地图引擎](adr/0008-map-engine-and-cartography.md)优先评估 MapLibre GL JS，使用同一批原版数据与 Leaflet 对照验收，通过后再正式替换。
 
 基线 HTML 为 [site/index.html](site/index.html)，本轮固定参考版本为 `b67eb22ed080363bb19986bfa6769d52c1e20108`。静态解析识别出 187 条路线（142 + 19 + 26）、144 个地标（87 + 31 + 26）、509 条路线节点、309 条全球同期事件、22 个边界图层地理要素及 6 个历史分期。上述为原始记录数，未作历史对象去重。提供简体中文、繁体中文、英文及俄文选项，俄文历史内容仅覆盖部分记录。
 
-空间数据遵循 [ADR-0004](adr/0004-gis-data-standards.md)：开放 GIS 标准，GeoJSON 默认交换，WGS 84 十进制度经度在前纬度在后，保留原始空间资料，存储、交换和渲染分别管理。初期零新增服务费用。地图引擎优先 MapLibre GL JS，正式替换待专项测试（ADR-0008）；存储及实际数据文件组织方式另行确认。当前不迁移历史数据、不改变页面及线上服务。
+空间数据遵循 [ADR-0004](adr/0004-gis-data-standards.md)。默认用 GeoJSON 交换，WGS 84 十进制度经度在前、纬度在后。保留原始空间资料，分别管理存储、交换和渲染。初期零新增服务费用。[Q18.01](specs/research-workflow.md#L63) 已确认 D1、R2 和 Workers 的分工。服务端及数据迁移尚未实施。
 
 ## 原始资料提取
 
@@ -157,4 +175,4 @@ npm run extract:baseline
 
 ### 前端技术架构
 
-依据 [ADR-0010](adr/0010-frontend-architecture.md)，采用 React、严格 TypeScript、Vite、Zustand、JSON Schema Draft 2020-12 + Ajv、TanStack Query、Vitest + Playwright，保留现有 node:test 及基线脚本。公共历史业务独立于界面框架；版本及具体实现待设计，当前未安装依赖。
+主仓已安装 React、严格模式 TypeScript、Vite、Zustand、Ajv、MapLibre GL JS、Vitest、Playwright 和 Biome。具体版本见 [package-lock.json](package-lock.json)。共享业务模块独立于界面框架。保留 Node.js 基线测试。TanStack Query 已由 [ADR-0010](adr/0010-frontend-architecture.md) 确认，尚未接入。

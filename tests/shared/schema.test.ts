@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error baseline-data.mjs is a plain JS module retained for baseline extraction
 import { extractBaseline } from '../../scripts/baseline-data.mjs';
@@ -21,7 +22,8 @@ describe('shared/schemas — JSON Schema Draft 2020-12 + Ajv runtime validation 
   });
 
   it('rejects out-of-range WGS 84 coordinates and malformed queries', () => {
-    const sample = zhRecords[0]!;
+    const sample = zhRecords[0];
+    if (!sample) throw new Error('缺少基线样本');
     const badCoord = {
       ...sample,
       geometry: { type: 'Point', coordinates: [181, 0] },
@@ -45,15 +47,36 @@ describe('shared/schemas — JSON Schema Draft 2020-12 + Ajv runtime validation 
 });
 
 describe('AC-B12 module boundary — shared/ has zero React, Zustand, or DOM dependencies', () => {
-  it('forbids UI framework or browser globals imports inside shared/', () => {
-    const sharedDirPath = fileURLToPath(new URL('../../shared/', import.meta.url));
-    const files = readdirSync(sharedDirPath).filter((f) => f.endsWith('.ts'));
-    expect(files.length).toBeGreaterThan(0);
+  it('checks nested files and resolved imports without browser globals', () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    // 用主仓的模块解析方式检查整个依赖图，包括转出和字符串字面量动态导入。
+    const config = ts.parseJsonConfigFileContent({
+      extends: './tsconfig.json',
+      include: ['shared/**/*'],
+      compilerOptions: {
+        lib: ['ES2022'],
+        types: [],
+        rootDir: 'shared',
+        allowJs: true,
+        checkJs: true,
+        noUncheckedSideEffectImports: true,
+      },
+    }, ts.sys, root);
+    // 主应用的 react-jsx 设置会自动引入 React 类型。共享模块禁用 JSX。
+    delete config.options.jsx;
+    const program = ts.createProgram(config.fileNames, config.options);
+    const diagnostics = [...config.errors, ...ts.getPreEmitDiagnostics(program)];
+    expect(ts.formatDiagnostics(diagnostics, {
+      getCanonicalFileName: (name) => name,
+      getCurrentDirectory: () => root,
+      getNewLine: () => '\n',
+    })).toBe('');
+    expect(config.fileNames.length).toBeGreaterThan(0);
 
-    const forbidden = /\bfrom\s+['"](react|react-dom|zustand|maplibre-gl|leaflet)['"]|\b(window|document)\./;
-    for (const file of files) {
-      const source = readFileSync(join(sharedDirPath, file), 'utf8');
-      expect(forbidden.test(source), `Forbidden UI/DOM reference in shared/${file}`).toBe(false);
-    }
-  });
+    const forbidden = /(?:^|\/)node_modules\/(?:@types\/)?(?:react|react-dom|zustand|maplibre-gl|leaflet|lucide-react)(?:\/|$)|\/lib\.dom(?:\.|$)/;
+    const violations = program.getSourceFiles()
+      .map((file) => relative(root, file.fileName).replaceAll('\\', '/'))
+      .filter((name) => forbidden.test(name) || name.startsWith('src/'));
+    expect(violations).toEqual([]);
+  }, 20_000);
 });

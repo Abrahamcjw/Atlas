@@ -8,14 +8,25 @@
 | 01 | 原始数据提取 | 进行中 |
 | 02 | 标准 GIS 数据模型 | 总体标准已确认，具体规范待确认 |
 | 03 | 历史业务数据模型 | 对象组织总体方向已确认，具体规范待确认 |
-| 04 | 应用技术架构 | 总体方向已确认，数据库、身份服务等具体选型待定，尚未实施 |
+| 04 | 应用技术架构 | 已建前端和共享模块。[Q18.01](specs/research-workflow.md#L63) 已确认 D1、R2、Workers。服务端未实施，身份服务待定 |
 | 05 | 地图系统与专题制图 | 制图方向已确认，地图引擎待同数据对照验收 |
 | 06 | 业务功能与交互 | 首期范围已确认，具体交互待设计 |
 | 07 | 多语言系统 | [四语及缺译处理原则](adr/0017-baseline-parity-and-content-boundaries.md)已确认，逐项对应关系待检查 |
 | 08 | 测试与验收 | 总表 24 项尚未正式验收。AC-P04 已关联七个权限场景，登录页面与导入用例待细化 |
-| 09 | 正式部署 | 已确定 Cloudflare 和正式域名，具体服务待选，未授权部署 |
+| 09 | 正式部署 | 已确认 Cloudflare、正式域名及 Q18.01 服务组合，未授权部署 |
 
 各阶段按已确认需求实施。阶段内的具体任务、验收条件及技术选型另行确认。阶段顺序可根据实际依赖关系调整。
+
+## 第 0 阶段自动化工程检查
+
+2026-12-22 用户确认 A=1、B=1。此次范围为 D07.02 演示仓保护和 D05、Q07.07、Q07-S08 主仓工程检查。关联 [AC-B12](specs/acceptance-checklist.md#L62)。本轮结束后停止，等待下一步指示。
+
+- [x] D07.02 · 演示仓从 `a3d3947` 建立本地恢复点 `08dc6180a12ed625ac9a5ffe8d054827e88c5595`。逐项核对 16 个修改文件及 4 组未跟踪内容中的 11 个新增文件。未发现原始快照、留言、凭据或应忽略文件。提交后工作区干净，未推送。恢复时可从该提交另建分支。原型方案状态不变。
+- [x] D05 · [开源优先规则和复用台账](engineering/reuse.md)、[短工单](engineering/workflow.md#短工单)和[统一检查](engineering/testing.md)已建立。配置持续集成，远端未运行。
+- [x] Q07.07、Q07-S08 · Windows、Node.js 25.8.1、npm 11.11.0。主仓 `6102020` 加工作区修改。首次冒烟发现 Vite 预打包改变 MapLibre 模块位置，浏览器找不到同目录的工作线程脚本。开发配置排除该依赖的预打包，冒烟增加脚本响应检查。重跑 `npm run check` 退出码 0。类型检查通过。Biome 检查 23 个文件，16 条警告。共享测试 20/20，基线页面检查通过，基线提取 3/3，Chromium 开发页冒烟 1/1。完整输出仅存本机 `.local-data/harness-check-20261222.txt`。
+- [ ] Q07-S08 · 保留既有静态检查警告。9 处按钮类型、1 处 SVG 标题、2 处 HTML 直接插入在所列旧文件中按警告报告，另有 2 处可选链及 2 处非空断言。业务文件未改。未做干净环境复建、全部依赖许可复核、原始快照对照、真实外部瓦片、其他浏览器与真机检查。[正式验收表](specs/acceptance-checklist.md) 24 项全部保持未执行。
+- [ ] A=1 · 阶段 04、09 按 [ADR-0013](adr/0013-data-storage-and-release-isolation.md) 处理构建产物的数据加载。开发接口仅供本地使用。禁止将未过滤的原始派生基线打包进 `dist/`。本轮未实施或测试该通路。
+- [ ] B=1 · 转交 [D06](discovery/topics/scholar-platform.md#L205)。2026-12-22 用户明确暂不安排原作者访谈，由用户代为决策，自动化测试不让用户人工介入，先派独立 Agent 实测 nodegoat，以大博弈真实史料核对建模、录入、原文/出处保留、多语别名、路线连线与导出还原情况，再据此决定后续自研边界。时间轴、Q19.02、Q20–Q25 和时期一、二后台均未启动。
 
 ## 00 仓库结构
 
@@ -84,7 +95,7 @@
 - [ ] 实测电脑、Android、iOS 和应用内置浏览器的最低支持版本、布局切换及降级行为。
 - [x] [首期采用网页应用](adr/0016-web-first-and-offline-boundaries.md)，不开发原生应用或完整离线地图。添加到桌面与有限缓存留待后续评估。
 - [x] 确认[草稿与发布版本隔离](adr/0013-data-storage-and-release-isolation.md)、[前后台统一部署](adr/0020-shared-platform-deployment.md)及[按项目授权](specs/scholar-platform.md#账号与项目权限)。
-- [ ] 细化数据接口与服务端权限检查，确认数据库、身份服务及具体托管服务。
+- [ ] 按 Q18.01 细化数据接口。身份服务与服务端权限检查按[工作流范围](specs/research-workflow.md#L12)延后。
 
 本轮仅修改决策及目录规划文档，未建立实际前端模块，未运行应用测试。
 
@@ -484,7 +495,7 @@ PALL 编号为参考规划的稳定跟踪编号，关联既有 Q 项，不替代
 
 ### 开工前收口决策与落地清单
 
-1. **阶段 04 后端与存储选型（阻塞后台与权限落地）**：确认 Cloudflare 具体组件组合（如 D1 / R2 / Workers / 鉴权方案）及零新增费用边界；未授权前不开通云账号、不绑卡、不部署。
+1. **阶段 04 后端与存储**。[Q18.01](specs/research-workflow.md#L63) 已确认 D1、R2、Workers。后台实现及鉴权暂缓。线上操作须另行授权。
 2. **[已完成首版骨架 · 2026-12-20] 主仓工程骨架与核心领域切片**：已在主仓建立 Vite + React + 严格 TypeScript + Zustand + Ajv (JSON Schema Draft 2020-12) + Vitest 骨架（[package.json](package.json)、[tsconfig.json](tsconfig.json)、`shared/`、`src/`、`tests/shared/`），保留全部基线命令。`npm run typecheck`、`npm run test`（3 套件 15/15 通过，覆盖真实基线 1,149 条简体记录校验、AC-B01/B02/B04/B08/B12 核心规则）、`npm run build`、`npm run verify` 与 `npm run test:baseline`（3/3）均在 Windows / Node.js v25.8.1 通过。浏览器验收、真机及正式平台验收仍未执行。
    - **[已完成 · 2026-12-20] 承接 [ADR-0027](adr/0027-place-based-route-authoring.md)**：已将 `connection`（35,764 字）、`boundaryGeoJSON.desc`（40,769 字）、`WAYPOINTS`（509 条）、`pipMaps`（29 幅，7,038 字）、`routeMapRefs`（180 条）、`figure_urls`、`PERIOD_OVERVIEWS`（6 篇，4,157 字）、`syncPairs`（4 组）及 `shared/route-builder.ts`（`Place → RouteStop → Route` 自动连线与双向反查）补入主仓 `shared/`；`npm run typecheck`、`npm run test`（4 套件 20/20 通过，含 1,171 条记录 Ajv 校验与零丢字断言）、`npm run build`、`npm run verify`、`npm run test:baseline`（3/3）全过。
 3. **地图引擎对照验收（AC-B06 / Q05.01）**：用同一批大博弈基线数据对 MapLibre GL JS 与 Leaflet 做专项对照实测，确认替换门槛。

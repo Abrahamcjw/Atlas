@@ -2,4 +2,6 @@
 
 可机械判断的规则优先通过类型系统、Linter、数据结构校验、数据库约束和自动测试检查。禁止用静态类型代替外部输入运行时校验。规则应明确适用范围及例外。
 
-依据 [ADR-0010](../adr/0010-frontend-architecture.md)，新业务代码采用 TypeScript strict，使用 JSON Schema Draft 2020-12 + Ajv 实施结构校验，独立检查业务规则。限制 any、Linter、具体配置及例外规则待设计。未启用的检查不视为已执行。
+依据 [ADR-0010](../adr/0010-frontend-architecture.md)，新业务代码采用 TypeScript strict，使用 JSON Schema Draft 2020-12 + Ajv 实施结构校验，独立检查业务规则。技术复用按[开源优先准入规则](reuse.md)执行。
+
+`npm run lint` 对主仓应用、共享模块、共享测试、冒烟测试及其工具配置执行 Biome 推荐检查。错误会中止检查。第 0 阶段不改业务页面。[配置](../biome.json)将指定旧组件的按钮类型、SVG 标题和 HTML 直接插入规则列为警告，仍显示检查结果。该例外影响所列文件中同类新增代码，评审时须逐处核对。其他文件保留默认级别。

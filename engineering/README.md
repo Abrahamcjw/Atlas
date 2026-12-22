@@ -5,6 +5,7 @@
 | 文件 | 职责 |
 | --- | --- |
 | [workflow.md](workflow.md) | 需求确认、任务拆分、实施流程 |
+| [reuse.md](reuse.md) | 开源优先准入规则、许可证分级及复用台账 |
 | [coding-standards.md](coding-standards.md) | 编码及自动检查原则 |
 | [module-design.md](module-design.md) | 模块接口与共享业务规则 |
 | [review.md](review.md) | 需求及规范评审 |
@@ -12,4 +13,4 @@
 | [risk-management.md](risk-management.md) | 风险分级、人工确认与恢复 |
 | [retrospective.md](retrospective.md) | 复盘与预防重复错误 |
 
-通用流程已确认；具体工具和执行阈值须按项目需要另行确认。自动化未建立前明确标注未实施。资料来源与待研究 Skills 见 [D05](../discovery/topics/ai-engineering-workflow.md)。
+第 0 阶段 Harness（自动化工程检查）按[短工单约定](workflow.md#短工单)限定范围，按[测试要求](testing.md)执行。业务验收条件仍以对应规范为准。探索记录见 [D05](../discovery/topics/ai-engineering-workflow.md)。
