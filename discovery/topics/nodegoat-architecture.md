@@ -74,3 +74,11 @@ arr_type_object_ids[type_id][object_id] = object_id;
 [名单查询](https://github.com/nodegoat/nodegoat/blob/51cfdcec168d40eb912e10696c4025fc74d17968/APP/nodegoat/modules/583-ui_view_objects.php#L764-L799)继续处理编号与筛选。上述日期循环没有读取图例关闭集合，也没有逐个统计当前画布上的点。某人有三次经历可能只占一行，关联对象也可能进入名单。这解释了两种计数为何可能不同。[实拍](ui-visual-review.md#L234-L249)的 10,896、10,892、9,677 分属不同范围或操作状态。缺少当时的完整对象集和服务端查询结果，无法归因四条差额。
 
 本项目的对应检查见[汇总中的基线案例](frontend-reconciliation.md#基线案例)。
+
+## 独立原子化拆解库与跨项目 MCP（2026-12-21）
+
+为深入吸收 nodegoat 的元模型、录入消歧、多跳查询与前端架构，已在统一参考目录建立独立拆解库 [`../great-game-refs/nodegoat-anatomy/`](../../../great-game-refs/nodegoat-anatomy/README.md)（只读克隆固定基线 `51cfdce`），并按能力原子沉淀卡片与本地只读 MCP 服务：
+
+- **原子总索引**：[INDEX.md](../../../great-game-refs/nodegoat-anatomy/INDEX.md)（已完成五大源码域 + 生态案例全闭环：26 张代码级原子卡 `NG-DM-01`–`06`、`NG-IN-01`–`06`、`NG-QN-01`–`03`、`NG-FE-01`–`08`、`NG-PA-01`–`03` + 4 份生态/案例拆解）
+- **跨项目统一只读 MCP Server**：[great-game-refs/_mcp/README.md](../../../great-game-refs/_mcp/README.md)（已注册至全局 `~/.gemini/config/mcp_config.json`，统一检索 `nodegoat-anatomy`、`timemap-anatomy`、`allmaps-anatomy`、`lpf-whg-anatomy`）
+
