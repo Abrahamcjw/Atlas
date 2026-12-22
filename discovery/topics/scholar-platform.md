@@ -184,10 +184,10 @@ D06.03 规定如何加入已有项目。新建项目的权限、首位负责人�
 
 ### 本地实现与外部参考
 
-- [Q16.02–03](../../specs/research-workflow.md#L42-L43)允许仅有名称的地点暂存。[当前建路面板](../../src/components/PlaceAuthoringPanel.tsx#L31-L69)要求先选坐标。路线年份初值为 1830 和 1832，清空后保存仍会回填。[当前应用](../../src/App.tsx#L21-L55)预置布哈拉等地点，草稿保存在页面状态。该面板尚不足以比较完整的摘录与续录流程。以上为源码观察。
+- [Q16.02–03](../../specs/research-workflow.md#q16-02)允许仅有名称的地点暂存。[当前建路面板](../../src/components/PlaceAuthoringPanel.tsx#L31-L69)要求先选坐标。路线年份初值为 1830 和 1832，清空后保存仍会回填。[当前应用](../../src/App.tsx#L21-L55)预置布哈拉等地点，草稿保存在页面状态。该面板尚不足以比较完整的摘录与续录流程。以上为源码观察。
 - Q16.02、Q20.01。nodegoat-anatomy 的 NG-IN-06、NG-DM-02，版本 `51cfdce`。[录入源码](../../../great-game-refs/nodegoat-anatomy/upstream/nodegoat/APP/nodegoat/modules/510-data_entry.php#L1918-L1958)提供出处选择，[数据库结构](../../../great-game-refs/nodegoat-anatomy/upstream/nodegoat/setup/nodegoat_content.sql#L116-L158)支持对象及属性出处。[官方文本标注指南](https://nodegoat.net/guide.s/140/text-tagging)说明配置对象类型后可以从文本关联对象。可直接比较原文关联，尚未确认能否一次建多条记录并自动沿用页码。
 - Q19.01。lpf-whg-anatomy 的 LP-DM-02，版本 `3f0f004`。[地名交换格式示例](../../../great-game-refs/lpf-whg-anatomy/upstream/linked-places-format/tsv_0.5.md#L146-L147)分别标注简繁写法。适合比较导入、导出是否保留文字差异。格式本身无法判定两个名称是否指同一地点。
-- Q19.02 仍待确认。此次只检查原坐标保留问题，未决定坐标修改后如何更新路线。
+- 当次只检查原坐标保留问题。后续更新规则见 [Q19.02](../../specs/research-workflow.md#q19-02)。
 
 ### 选择条件与访谈
 
@@ -235,6 +235,10 @@ Antigravity 首次建议维护静态展示、暂缓原版重构，同时提出�
 
 在本地实例（`http://nodegoat.localhost:8088`）中真实创建了 `Source`、`Place`（含 `Location` 子对象）、`Route`（含 `Stop` 子对象引用 `Place -> Location`，加自建文本列 `StopOrder` / `RawCoords` / `Events`）三个 Object Type 及 `Great Game Test` 项目（启用出处引用、导入与消歧），再用 Playwright 真操作浏览器完成以下实测：
 
+<a id="d06-试录页码"></a>
+
+下表的 `pp. 1-145` 和 `p. 112` 仅用于测试出处挂接和导出。[原版书目](../../site/index.html#L1710)未注明页码，本次未查验原书。
+
 | 实际任务 | 真实操作与输入数据 | 本地运行态实测结论 | 区分状态 |
 |---|---|---|---|
 | **1. 1820 梅延多夫使团录入** | 录入文献 `Meyendorff 1826`（`Meyendorff, Georges de.`，1826），录入路线 `梅延多夫（Георг фон Мейендорф / Georg von Meyendorff）出使布哈拉（1820）` 并通过 `Sources` 标签页自动补全挂 1 级出处 `pp. 1-145` | **可录入且中/俄/拉丁 UTF-8 无乱码，但上手门槛极高**：全英文 UI（`cms_labels.sql` 649 条零中文）；建项目前必须先理解 Type / Sub-Object / Location Reference / Project Scope；无多语与缺译、无俄历双历原生控件 | **本地后台已实测** |
@@ -250,21 +254,25 @@ Antigravity 首次建议维护静态展示、暂缓原版重构，同时提出�
 | 路线 | 资料管理 | 录入与展示 | 决策推演结论 |
 |---|---|---|---|
 | **I** | 现有表格 + 文献库 | 主仓轻前台 | 零 VPS 运维成本，但无地点复用、无反向查询，难以支撑多学者在线协作与长期结构化考证 |
-| **II** | nodegoat 后台 | 主仓展示前台 | **建议排除**：全英文工程化后台直接违背人文界面红线（[research-workflow.md](../../specs/research-workflow.md#L13)），无单站日期不连线、CSV 丢 3 级出处、且背负 1100CC+PHP+MariaDB+GDAL 常驻服务器运维与 AGPL v3 §13 约束 |
+| **II** | nodegoat 后台 | 主仓展示前台 | **建议排除**：全英文工程化后台直接违背人文界面红线（[research-workflow.md](../../specs/research-workflow.md#工作流范围)），无单站日期不连线、CSV 丢 3 级出处、且背负 1100CC+PHP+MariaDB+GDAL 常驻服务器运维与 AGPL v3 §13 约束 |
 | **III** | **主仓（Cloudflare D1+R2+Workers + MIT/Apache 开源组件拼装）** | **主仓中文录入 + 展示前台** | **当前推荐方向**：唯一完整契合全部已确认 ADR（零新增费用、ADR-0027 地点连线/拐点/微差、人文红线、四语缺译与俄历双历）；重型底层全部复用成熟 MIT/Apache 开源组件（MapLibre、Cytoscape、D3、开源表格、Turf、Ajv、Zustand 等），仅对现有工具确实缺失的 4 个历史业务薄层做自研 |
 | **IV** | nodegoat（经 REST API） | 主仓中文录入 + 展示前台 | **性价比低于路线 III**：套中文录入壳仍绕不开底层“地点引用与坐标/曲线互斥”“无原生站序”“无别名 API”“空值丢出处”等限制，却同时背负“自写一套中文录入前端 + 常驻运维整套 1100CC/PHP/MariaDB/GDAL 后端”两份长期维护债 |
 
-### 五、从本次实测沉淀给主仓的“4 项必学 + 4 项必避”
+### 五、D06 参考方案及适用范围
 
-- **吸收进主仓设计的 4 项精华**（已沉淀在 `great-game-refs/nodegoat-anatomy` 26 张原子卡中）：
+以下为 nodegoat 的参考机制。主仓采用范围见[录入与关联](../../specs/research-workflow.md#录入与关联)。
+
   1. 文献作为一等实体，支持多粒度（对象 / 字段 / 途经站 / 站内字段）挂接与定位去重哈希（`NG-DM-02`）；
   2. 地点详情页的 `Cross-Referenced` 双向反向查询与改坐标多跳级联刷新（`NG-DM-06`、`NG-FE-08`）；
   3. 模糊/区间时间的四边界索引思想（`NG-DM-03`）；
   4. 导出带稳定编码主键 + 往返导入三模式（特别是“缺则补”保护已有精修，`NG-IN-02`、`NG-PA-02`）。
-- **主仓必须避开的 4 项硬坑**：
-  1. 严禁把“地点引用”与“原记录坐标微差 / 地形曲线覆盖”做成互斥字段；
-  2. 路线连线必须由显式 `stop_order`（站序）驱动，严禁强依赖单站日期；
-  3. 导出/API 严禁对空字段或子对象静默丢出处，4 张直觉表分 Sheet 导出以天然避免笛卡尔积行爆炸；
-  4. 版本留痕走增量字段 Diff 与滚动保留（`Q18.03`），不采用全量行复制。
+
+**2026-12-22 源码对照**。参考库 `nodegoat-anatomy` 的以下卡片与本机上游版本 `51cfdce` 一致。路径相对该库的 `upstream/nodegoat/`。
+
+- Q04、Q16.02 · NG-DM-02。`setup/nodegoat_content.sql` 第 116–123、244–251 行分别存放对象字段和子对象字段的出处。可据此检查两类出处能否分别恢复。主仓统一关联表及去重方式仍待确认。
+- Q18、Q19.02 · NG-DM-01、NG-DM-06。同一文件第 168–180 行同时定义位置几何版本与地点引用。`APP/nodegoat/CMS/classes/StoreTypeObjectsProcessing.php` 第 14–20 行准备缓存更新所用临时表。试用时的互斥现象限于所测表单。主仓按 [Q19.02](../../specs/research-workflow.md#q19-02) 区分自动连线与手调线形，保留史料坐标。缓存实现未选定。
+- Q21.02 · NG-FE-07。`APP/nodegoat/js/MapGeo.js` 第 2155–2170 行检查日期范围。该段未说明如何编辑地形拐点，也不足以单独判定无日期路线未显示的原因。
+
+导出试用只覆盖所选配置。四表分开保存后仍需检查多条出处的对应关系、空字段和重复行。重导与合并方式交 Q20.03。
 
 以上为实测记录与推荐推演，路线最终选择及下一开发切片仍待用户正式确认。
