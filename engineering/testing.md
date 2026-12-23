@@ -7,7 +7,7 @@
 1. `npm run typecheck` 检查应用、共享模块和测试配置。
 2. `npm run lint` 执行[静态代码检查](coding-standards.md)。
 3. `npm run check:boundary` 执行 [schema.test.ts](../tests/shared/schema.test.ts) 的依赖检查和结构测试。TypeScript 递归解析共享模块、转出和字符串字面量动态导入，禁用 DOM 全局类型和 JSX，核对解析到的界面依赖。运行时拼接的模块名不在静态解析范围内。
-4. Vitest 按[配置](../vitest.config.ts)运行共享模块和服务端测试，排除上一步已运行的文件。单独执行 `npm test` 可运行这两组的全部测试。
+4. Vitest 包含[样式优先级和导出检查](coding-standards.md#样式覆盖与旧实现)。按[配置](../vitest.config.ts)运行共享模块和服务端测试，排除上一步已运行的文件。单独执行 `npm test` 可运行这两组的全部测试。
 5. `npm run verify` 和 `npm run test:baseline` 分别核对复刻页面、基线数据提取。
 6. `npm run test:smoke` 启动主仓开发服务。Playwright 使用无界面 Chromium，读取本地基线，检查研究视图、搜索、时间栏、地图画布和页面错误。[工作台用例](../tests/smoke/app.spec.ts)检查新建无坐标地点、刷新后保留和删除。用透明图片替代指定外部底图瓦片。外部瓦片内容与网络可达性未测。
 

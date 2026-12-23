@@ -6,6 +6,10 @@
   },
   "overrides": [
     {
+      "includes": ["src/**/*.css"],
+      "linter": { "rules": { "complexity": { "noImportantStyles": "error" } } }
+    },
+    {
       "includes": ["src/App.tsx", "src/components/DetailDrawer.tsx", "src/components/PlaceAuthoringPanel.tsx", "src/components/TimelineBar.tsx"],
       "linter": { "rules": { "a11y": { "useButtonType": "warn" } } }
     },

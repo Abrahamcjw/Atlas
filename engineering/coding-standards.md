@@ -10,10 +10,10 @@
 
 修改样式时优先改原定义。不同用途需要不同外观时，明确区分适用状态。自写 `src/` 代码不得新增 CSS `!important` 或通过脚本设置同等优先级来覆盖旧规则。复刻页面、第三方依赖和生成物不在此规则范围内。
 
-| 检查对象 | 当前检查 | 可自动加强的部分（未启用） |
-| --- | --- | --- |
-| CSS 声明 | Biome 的 `complexity/noImportantStyles` 发出警告，单凭该警告仍会通过 | 对 `src/` 自写样式将该规则设为错误。用真实声明和仅含该词的注释分别验证失败与通过 |
-| 脚本设置优先级 | 人工核对 `style.setProperty` 的第三个参数 | 用 Vitest 调用 TypeScript 解析器检查语法树。静态指定 `important` 时报错，动态值仍需人工确认 |
-| 旧实现残留 | [类型检查](../tsconfig.json)检查未使用的局部声明和参数 | 可提示疑似无人引用的导出。动态调用、对外接口和兼容用途须人工核对 |
+| 检查对象 | `npm run check` 的行为 |
+| --- | --- |
+| `src/**/*.css` 声明 | [Biome](../biome.json) 将 `complexity/noImportantStyles` 作为错误。注释中的 `!important` 不触发。 |
+| `src/` 脚本 | [源码检查](../tests/shared/source-checks.test.ts)识别浏览器样式接口 `CSSStyleDeclaration.setProperty`。第三个参数静态求值为 `important` 时失败，忽略大小写。覆盖字符串、简单常量、拼接和直接展开的数组字面量。 |
+| 旧实现残留 | [类型检查](../tsconfig.json)检查未使用的局部声明和参数。源码检查对 `src/`、`shared/`、`server/` 中未见引用的直接具名导出仅提示。同文件和测试中的引用计入，单纯转出不计。默认导出和别名导出不列入提示。 |
 
 `scripts/` 未列入[类型检查的默认目录](../tsconfig.json)和[静态检查命令](../package.json)。涉及该目录时单独核对。新增规则接入 `npm run check` 后，用正反例验证，再标为自动执行。
