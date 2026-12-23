@@ -133,6 +133,161 @@ test('三处坐标输入拒绝缺项，新建地点保存后刷新一次', async
   await expect(card).toHaveCount(0);
 });
 
+test('拆分工作台切换页签保留三类草稿并复验地点保存与清理流程', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+
+  await page.route(TILE_PATTERN, (route) =>
+    route.fulfill({ contentType: 'image/png', body: BLANK_PNG }),
+  );
+
+  await page.goto('/');
+  await page.getByRole('button', { name: '录入与关联工作台' }).click();
+  await expect(page.getByText('布哈拉', { exact: true })).toBeVisible();
+
+  // 1. Fill Place tab draft + inline edit draft
+  const draftPlaceName = `草稿保留地点_${Date.now()}`;
+  const placeNameInput = page.getByPlaceholder('地名，如：赫拉特、希瓦');
+  const placeEnInput = page.getByPlaceholder('外文名（可选，如 Herat）');
+  const placeAliasesInput = page.getByPlaceholder('历史别名（逗号分隔）');
+  const placeCoordsInput = page.getByPlaceholder('经度, 纬度（可选，或点击左侧地图拾取）');
+  await placeNameInput.fill(draftPlaceName);
+  await placeEnInput.fill('DraftHerat');
+  await placeAliasesInput.fill('哈烈, Heri');
+  await placeCoordsInput.fill('62.2, 34.35');
+
+  const bukharaCard = page.locator('[data-place-card="布哈拉"]');
+  await bukharaCard.getByRole('button', { name: '改坐标' }).click();
+  await bukharaCard.getByPlaceholder('考证备注（可选）').fill('未保存行内编辑备注');
+
+  // 2. Switch to Routes tab and fill route draft + 2 stops
+  await page.getByRole('button', { name: /^路线 \(/ }).click();
+  await page.getByRole('button', { name: /奥伦堡/ }).click();
+  await page.getByRole('button', { name: /布哈拉/ }).click();
+  await expect(page.getByRole('button', { name: /2 站已定位 · 自动连线/ })).toBeVisible();
+
+  const stopRawCoordsInputs = page.getByPlaceholder('史料原坐标（可选，如 64.4167, 39.7667）');
+  const stopDateInputs = page.getByPlaceholder('到访日期（可选，留空可连线）');
+  await stopRawCoordsInputs.nth(1).fill('64.4167, 39.7667');
+  await stopDateInputs.nth(1).fill('1820-12');
+
+  const routeNameInput = page.getByPlaceholder('路线名称，如：1820 梅延多夫使团赴布哈拉');
+  const startYearInput = page.getByPlaceholder('起始年（可选，如 1820）');
+  const endYearInput = page.getByPlaceholder('结束年（可选，如 1821）');
+  const connInput = page.getByPlaceholder('简要脉络说明（可选）');
+  const draftRouteName = `草稿保留路线_${Date.now()}`;
+  await routeNameInput.fill(draftRouteName);
+  await startYearInput.fill('1820');
+  await endYearInput.fill('1821');
+  await connInput.fill('跨页签路线草稿说明');
+
+  // 3. Switch to Citations tab and fill source + citation draft
+  await page.getByRole('button', { name: /^书目出处 \(/ }).click();
+  const draftSourceTitle = `草稿保留书目_${Date.now()}`;
+  const sourceTitleInput = page.getByPlaceholder('书名或档案卷宗名');
+  const sourceAuthorInput = page.getByPlaceholder('作者（可选）');
+  const sourceYearInput = page.getByPlaceholder('年份');
+  const citLocatorInput = page.getByPlaceholder('页码/卷次，如 p. 112');
+  const citQuoteInput = page.getByPlaceholder('原文摘句或说明（可选）');
+  await sourceTitleInput.fill(draftSourceTitle);
+  await sourceAuthorInput.fill('Meyendorff');
+  await sourceYearInput.fill('1826');
+  await citLocatorInput.fill('p. 88');
+  await citQuoteInput.fill('未保存引文摘录');
+
+  // 4. Switch back across all 3 tabs and assert drafts are preserved
+  await page.getByRole('button', { name: /^地点库 \(/ }).click();
+  await expect(placeNameInput).toHaveValue(draftPlaceName);
+  await expect(placeEnInput).toHaveValue('DraftHerat');
+  await expect(placeAliasesInput).toHaveValue('哈烈, Heri');
+  await expect(placeCoordsInput).toHaveValue('62.2, 34.35');
+  await expect(bukharaCard.getByPlaceholder('考证备注（可选）')).toHaveValue('未保存行内编辑备注');
+  await bukharaCard.getByRole('button', { name: '取消' }).click();
+
+  await page.getByRole('button', { name: /^路线 \(/ }).click();
+  await expect(routeNameInput).toHaveValue(draftRouteName);
+  await expect(startYearInput).toHaveValue('1820');
+  await expect(endYearInput).toHaveValue('1821');
+  await expect(connInput).toHaveValue('跨页签路线草稿说明');
+  await expect(stopRawCoordsInputs.nth(1)).toHaveValue('64.4167, 39.7667');
+  await expect(stopDateInputs.nth(1)).toHaveValue('1820-12');
+
+  await page.getByRole('button', { name: /^书目出处 \(/ }).click();
+  await expect(sourceTitleInput).toHaveValue(draftSourceTitle);
+  await expect(sourceAuthorInput).toHaveValue('Meyendorff');
+  await expect(sourceYearInput).toHaveValue('1826');
+  await expect(citLocatorInput).toHaveValue('p. 88');
+  await expect(citQuoteInput).toHaveValue('未保存引文摘录');
+
+  // 5. Exercise all 3 tabs' actual save paths, reload readback, then clean up
+  await page.getByRole('button', { name: /^地点库 \(/ }).click();
+  await page.getByRole('button', { name: '存入地点库' }).click();
+  await expect(page.getByText(`已保存地点「${draftPlaceName}」，可随时被路线复用。`)).toBeVisible();
+
+  await page.getByRole('button', { name: /^路线 \(/ }).click();
+  await page.getByRole('button', { name: /保存路线到库/ }).click();
+  await expect(page.getByText(`已保存路线《${draftRouteName}》到本机数据库，并按 2 站自动连线。`)).toBeVisible();
+
+  await page.getByRole('button', { name: /^书目出处 \(/ }).click();
+  await page.getByRole('button', { name: '收录' }).click();
+  await expect(page.getByText(`已收录书目《${draftSourceTitle}》。`)).toBeVisible();
+
+  const citationsSection = page.locator('section').filter({ hasText: '2. 按具体对象或途经站挂接出处与页码' });
+  const selects = citationsSection.locator('select');
+  await selects.nth(0).selectOption('route');
+  const routeOption = selects.nth(2).locator('option', { hasText: draftRouteName });
+  const routeUid = await routeOption.getAttribute('value');
+  if (!routeUid) throw new Error('未能找到已保存路线的选项');
+  await selects.nth(2).selectOption(routeUid);
+  await page.getByRole('button', { name: '挂接出处' }).click();
+  await expect(page.getByText('已挂接出处到目标记录。')).toBeVisible();
+
+  // Reload and verify all saved records persist across tabs
+  await page.reload();
+  await page.getByRole('button', { name: '录入与关联工作台' }).click();
+  const savedCard = page.locator('[data-place-card]').filter({ hasText: draftPlaceName });
+  await expect(savedCard).toBeVisible();
+
+  await page.getByRole('button', { name: /^路线 \(/ }).click();
+  const savedRouteCard = page.locator(`[data-route-card="${draftRouteName}"]`);
+  await expect(savedRouteCard).toBeVisible();
+
+  await page.getByRole('button', { name: /^书目出处 \(/ }).click();
+  await expect(page.getByText(`《${draftSourceTitle}》 · p. 88`)).toBeVisible();
+  await expect(page.getByText('「未保存引文摘录」')).toBeVisible();
+
+  // Clean up citation, created source, route, and place
+  const snapshotRes = await page.request.get('/api/projects/great-game/snapshot');
+  expect(snapshotRes.ok()).toBe(true);
+  const snapshot = (await snapshotRes.json()) as {
+    sources: Array<{ sourceId: string; title: string }>;
+  };
+  const createdSource = snapshot.sources.find((s) => s.title === draftSourceTitle);
+
+  await page.getByRole('button', { name: `删除出处 ${draftSourceTitle}` }).click();
+  await expect(page.getByText(`《${draftSourceTitle}》 · p. 88`)).toHaveCount(0);
+
+  if (createdSource) {
+    const delSourceRes = await page.request.delete(
+      `/api/projects/great-game/sources/${encodeURIComponent(createdSource.sourceId)}`,
+    );
+    expect(delSourceRes.ok()).toBe(true);
+  }
+
+  await page.getByRole('button', { name: /^路线 \(/ }).click();
+  await savedRouteCard.getByRole('button', { name: '删除' }).click();
+  await expect(page.getByText(`已删除路线《${draftRouteName}》。`)).toBeVisible();
+
+  await page.getByRole('button', { name: /^地点库 \(/ }).click();
+  await savedCard.getByRole('button', { name: '删除' }).click();
+  await expect(page.getByText(`已移出未被引用的地点「${draftPlaceName}」。`)).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
+
 test('新建已保存但快照刷新失败时显示对应状态', async ({ page }) => {
   await page.route(TILE_PATTERN, route =>
     route.fulfill({ contentType: 'image/png', body: BLANK_PNG }),

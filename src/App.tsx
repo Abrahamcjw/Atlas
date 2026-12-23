@@ -3,7 +3,6 @@ import { Map as MapIcon, Route as RouteIcon, Search } from 'lucide-react';
 import {
   adaptBaselineFullBundle,
   buildTemporalInterval,
-  deriveRouteGeometryFromStops,
   evaluateQuery,
   type AdaptedProjectBundle,
   type AuthoringRoute,
@@ -11,13 +10,13 @@ import {
   type GeoPosition,
   type HistoricalRecord,
   type RawBaselineDatasets,
-  type RouteStop,
 } from '../shared/index.js';
 import { fetchAuthoringSnapshot } from './api/authoringClient.js';
 import { MapLibreCanvas } from './map/MapLibreCanvas.js';
 import { DetailDrawer } from './components/DetailDrawer.js';
 import { TimelineBar } from './components/TimelineBar.js';
-import { PlaceAuthoringPanel, type DraftStopInput } from './components/PlaceAuthoringPanel.js';
+import { deriveDraftRoute, type DraftStopInput } from './components/authoring/authoringHelpers.js';
+import { PlaceAuthoringPanel } from './components/PlaceAuthoringPanel.js';
 
 const DEFAULT_PROJECT_ID = 'great-game';
 
@@ -145,23 +144,9 @@ export function App() {
 
   const placesById = useMemo(() => new Map(places.map((p) => [p.placeId, p])), [places]);
 
-  const draftPreviewStops: RouteStop[] = useMemo(
-    () =>
-      draftStops.map((s, idx) => ({
-        routeUid: 'draft-pending',
-        stopOrder: idx + 1,
-        placeId: s.placeId,
-        placeName: s.placeName,
-        arrivalDateRaw: s.arrivalDateRaw.trim() || null,
-        eventsText: s.eventsText,
-        references: [],
-      })),
-    [draftStops],
-  );
-
-  const authoringDraftGeometry = useMemo(
-    () => deriveRouteGeometryFromStops(draftPreviewStops, placesById).geometry,
-    [draftPreviewStops, placesById],
+  const derivedDraftRoute = useMemo(
+    () => deriveDraftRoute(draftStops, placesById),
+    [draftStops, placesById],
   );
 
   const handleTogglePeriod = (periodId: string) => {
@@ -290,7 +275,7 @@ export function App() {
           onSelectUid={(uid) => setSelectedUid(uid)}
           authoringMode={mode === 'author'}
           authoringPlaces={places}
-          authoringDraftGeometry={authoringDraftGeometry}
+          authoringDraftGeometry={derivedDraftRoute.geometry}
           onAuthoringMapClick={(coords) => setPendingCoords(coords)}
           onAuthoringPlaceClick={handleAppendStop}
         />
@@ -316,6 +301,7 @@ export function App() {
           citations={citations}
           pendingCoords={pendingCoords}
           draftStops={draftStops}
+          derivedRoute={derivedDraftRoute}
           onClearPendingCoords={() => setPendingCoords(null)}
           onAppendStop={handleAppendStop}
           onUpdateDraftStop={(index, patch) =>

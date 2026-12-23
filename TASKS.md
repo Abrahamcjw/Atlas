@@ -8,7 +8,7 @@
 - `9f8fc2c` 已实现[本地录入接口](server/app.ts)、[中文工作台](src/components/PlaceAuthoringPanel.tsx)和 [SQLite 本地存储](server/local-d1.ts)。本地后端选型 B 已确认。[D06 路线 III](discovery/topics/scholar-platform.md#2026-12-22-nodegoat-本地运行态实测与四路线决策推演)仅为建议，整体路线和下一项开发任务仍由用户决定。
 - 2026-12-23 `npm run check` 通过，Biome 静态检查 0 错误、0 警告。正式验收状态见[验收表](specs/acceptance-checklist.md)。
 - 2026-12-23 [样式优先级和导出检查](engineering/coding-standards.md#样式覆盖与旧实现)已接入 `npm run check`。[隔离副本检查](#历史记录)通过。仅余 [createResearchStore](src/state/researchStore.ts#L30) 提示。当前页面未调用，按 [ADR-0010](adr/0010-frontend-architecture.md) 保留，处理 Q09-S03 时复核。
-- 三个录入入口已拒绝不完整坐标。新建地点只在刷新时读取项目资料。
+- 三个录入入口已拒绝不完整坐标。新建地点只在刷新时读取项目资料。[录入面板](src/components/PlaceAuthoringPanel.tsx)已按地点、路线、书目与出处三页签拆分并保留跨页签草稿，与[主应用](src/App.tsx)共用草稿路线推导。
 - 待办和候选方案不自动授权实施。线上部署须单独确认。
 
 [阶段总表](#开发阶段总表) · [决策队列](#用户决策确认队列) · [阶段待办](#阶段待办) · [历史记录](#历史记录)
@@ -276,6 +276,8 @@ D07.03 已确认两仓按问题编号互查。[演示仓 Q-D06](../great-game-de
 - [ ] PALL-08（D04、Q10–Q12/Q15）：确定分析规模、展开倍数、客户端内存、查询延迟、快速切换及故障恢复测试；[D04](discovery/topics/extreme-operating-scenarios.md#palladio-分析性能参考2026-12-15pall-08)。
 
 ## 历史记录
+
+- [x] 2026-12-23 按用户授权由 Antigravity 实施录入面板拆分：[PlaceAuthoringPanel.tsx](src/components/PlaceAuthoringPanel.tsx) 拆出 [PlacesTab.tsx](src/components/authoring/PlacesTab.tsx)、[RoutesTab.tsx](src/components/authoring/RoutesTab.tsx)、[CitationsTab.tsx](src/components/authoring/CitationsTab.tsx)、[authoringHelpers.ts](src/components/authoring/authoringHelpers.ts) 与 [authoringStyles.ts](src/components/authoring/authoringStyles.ts)，保留跨页签草稿与刷新失败反馈，消除 9 处样式展开及 [App.tsx](src/App.tsx) 重复草稿路线推导。新增[辅助单测](tests/shared/authoring-helpers.test.ts)与[跨页签草稿及三页签提交冒烟](tests/smoke/app.spec.ts#L136)。隔离副本用 45179 端口运行完整 `npm run check` 通过：类型检查通过、Biome 38 文件 0 错误 0 警告、边界检查 3/3、Vitest 7 套件 28/28（仅余 `createResearchStore` 导出提示）、原版校验通过、基线测试 3/3、Playwright 冒烟 5/5；主仓 5179 现有服务与 SQLite 未改动，未自行提交（交 Codex 复核提交）。
 
 - [x] 2026-12-23 与 Antigravity 复核 `60148f4` 的 10 条警告。修正源码，撤回旧组件例外。新配置检查旧代码仍检出全部 10 处。[详情测试](tests/shared/detail-drawer.test.ts)覆盖 22 条边界说明与四种语言的地图检索指南。隔离副本使用 35179 端口，Vitest 27 项、基线 3 项、浏览器 2 项通过。
 
