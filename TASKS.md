@@ -6,7 +6,7 @@
 
 - [主要决策](#用户决策确认队列)已确认 18/25（72%）。只统计总体确认的 Q 项。Q19.01、Q19.02 已确认，Q19 尚未结束。
 - `9f8fc2c` 已实现[本地录入接口](server/app.ts)、[中文工作台](src/components/PlaceAuthoringPanel.tsx)和 [SQLite 本地存储](server/local-d1.ts)。本地后端选型 B 已确认。[D06 路线 III](discovery/topics/scholar-platform.md#2026-12-22-nodegoat-本地运行态实测与四路线决策推演)仅为建议，整体路线和下一项开发任务仍由用户决定。
-- `9f8fc2c` 的[工程检查](discovery/archive/tasks-2026-12-22.md#当前状态与下一步)通过，保留 10 条警告。该版本正式验收已执行 0/24，后续状态以[验收表](specs/acceptance-checklist.md)为准。
+- 2026-12-23 `npm run check` 通过，Biome 静态检查 0 错误、0 警告。正式验收状态见[验收表](specs/acceptance-checklist.md)。
 - 2026-12-23 [样式优先级和导出检查](engineering/coding-standards.md#样式覆盖与旧实现)已接入 `npm run check`。[隔离副本检查](#历史记录)通过。仅余 [createResearchStore](src/state/researchStore.ts#L30) 提示。当前页面未调用，按 [ADR-0010](adr/0010-frontend-architecture.md) 保留，处理 Q09-S03 时复核。
 - 试用时注意[坐标缺项被保存为零](engineering/retrospective.md#坐标缺项被保存为零)。请核对经纬度是否完整。
 - 待办和候选方案不自动授权实施。线上部署须单独确认。
@@ -277,6 +277,8 @@ D07.03 已确认两仓按问题编号互查。[演示仓 Q-D06](../great-game-de
 
 ## 历史记录
 
+- [x] 2026-12-23 与 Antigravity 复核 `60148f4` 的 10 条警告。修正源码，撤回旧组件例外。新配置检查旧代码仍检出全部 10 处。[详情测试](tests/shared/detail-drawer.test.ts)覆盖 22 条边界说明与四种语言的地图检索指南。隔离副本使用 35179 端口，Vitest 27 项、基线 3 项、浏览器 2 项通过。
+
 - [x] 2026-12-23 与 Antigravity 核对两项导出。面板直接调用 `matchPlaceCandidates`，删除未被调用的客户端 `searchProjectPlaces`，保留[服务端搜索测试](tests/server/authoring-api.test.ts#L52)和接口。`6102020` 移除了页面对 `createResearchStore` 的调用。独立测试确认会话隔离和重置有效。隔离副本用 35179 端口运行 `npm run check` 通过，保留 10 条静态警告和 1 条导出提示。
 
 - [x] 2026-12-23 与 Antigravity 互查[源码检查](tests/shared/source-checks.test.ts)。复用 Biome 2.6.11、TypeScript 5.9.3 和 Vitest 3.2.7。隔离副本按锁定文件安装依赖，5179 被占用，浏览器测试改用 35179。`npm run check` 通过，Vitest 25 项、基线 3 项、浏览器 2 项通过，保留 10 条静态警告和 2 条导出提示。
@@ -284,6 +286,8 @@ D07.03 已确认两仓按问题编号互查。[演示仓 Q-D06](../great-game-de
 - [x] 2026-12-23 与 Antigravity 核对[样式覆盖与旧实现](engineering/coding-standards.md#样式覆盖与旧实现)的检查范围。用仓外样例验证 Biome 警告与错误级别，未改检查配置。
 
 - [x] 2026-12-23 与 Antigravity 核对 `1938fb0` 的文件增长和检查范围。相关实例见[复盘](engineering/retrospective.md)，复查方式见[短工单](engineering/workflow.md#短工单)。文档链接和原任务逐行核对通过，未运行应用检查。
+
+- `9f8fc2c` 的[工程检查](discovery/archive/tasks-2026-12-22.md#当前状态与下一步)通过，保留 10 条警告。该版本正式验收已执行 0/24，后续状态以[验收表](specs/acceptance-checklist.md)为准。
 
 截至 `9f8fc2c` 的[完整记录](discovery/archive/tasks-2026-12-22.md)保留用户原答复、决定、各阶段任务、检查结果和未测范围。历史说明仅适用于记录当时的版本。
 

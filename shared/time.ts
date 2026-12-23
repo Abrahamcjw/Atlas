@@ -204,7 +204,7 @@ export function matchTemporalToDayIntervals(
   const start = temporal.start;
   const end = temporal.end ?? temporal.start;
 
-  if (!start || !start.minDay || !start.maxDay) {
+  if (!start?.minDay || !start.maxDay) {
     return 'unknown';
   }
   if (queryDayIntervals.length === 0) {

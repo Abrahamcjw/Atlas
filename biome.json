@@ -2,24 +2,15 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "linter": {
     "enabled": true,
-    "rules": { "preset": "recommended" }
+    "rules": {
+      "preset": "recommended",
+      "security": { "noDangerouslySetInnerHtml": "error" }
+    }
   },
   "overrides": [
     {
       "includes": ["src/**/*.css"],
       "linter": { "rules": { "complexity": { "noImportantStyles": "error" } } }
-    },
-    {
-      "includes": ["src/App.tsx", "src/components/DetailDrawer.tsx", "src/components/PlaceAuthoringPanel.tsx", "src/components/TimelineBar.tsx"],
-      "linter": { "rules": { "a11y": { "useButtonType": "warn" } } }
-    },
-    {
-      "includes": ["src/components/TimelineBar.tsx"],
-      "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "warn" } } }
-    },
-    {
-      "includes": ["src/components/DetailDrawer.tsx"],
-      "linter": { "rules": { "security": { "noDangerouslySetInnerHtml": "warn" } } }
     }
   ]
 }

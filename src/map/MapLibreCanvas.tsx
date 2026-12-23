@@ -275,18 +275,17 @@ export function MapLibreCanvas({
     const map = mapRef.current;
     if (!map || !mapReady) return;
 
-    const placeFeatures: GeoJSON.Feature[] = authoringMode
-      ? authoringPlaces
-          .filter((p) => p.coordinates !== null)
-          .map((p) => ({
-            type: 'Feature',
-            geometry: {
-              type: 'Point',
-              coordinates: [p.coordinates![0], p.coordinates![1]],
-            },
-            properties: { placeId: p.placeId, name: p.name },
-          }))
-      : [];
+    const placeFeatures: GeoJSON.Feature[] = [];
+    if (authoringMode) {
+      for (const { coordinates, placeId, name } of authoringPlaces) {
+        if (coordinates === null) continue;
+        placeFeatures.push({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [...coordinates] },
+          properties: { placeId, name },
+        });
+      }
+    }
 
     const draftLineFeatures: GeoJSON.Feature[] =
       authoringMode && authoringDraftGeometry?.type === 'LineString'

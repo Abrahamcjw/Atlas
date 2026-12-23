@@ -16,6 +16,23 @@ const KIND_LABEL: Record<HistoricalRecord['kind'], string> = {
   boundary: '历史边界',
 };
 
+// 仅识别复刻基线中的四种非嵌套格式。其他内容交给 React 按文本显示。
+function BaselineText({ text }: { text: string }) {
+  const format = /<br>|<b>([^<]*)<\/b>|<i>([^<]*)<\/i>|<a href='(https:\/\/[^'\s<>]+)' target='_blank'(?: rel='noopener')?>([^<]*)<\/a>/g;
+  const parts = [];
+  let offset = 0;
+  for (const match of text.matchAll(format)) {
+    const [token, bold, italic, href, label] = match;
+    parts.push(text.slice(offset, match.index));
+    if (bold !== undefined) parts.push(<b key={match.index}>{bold}</b>);
+    else if (italic !== undefined) parts.push(<i key={match.index}>{italic}</i>);
+    else if (href) parts.push(<a key={match.index} href={href} target="_blank" rel="noopener">{label}</a>);
+    else parts.push(<br key={match.index} />);
+    offset = match.index + token.length;
+  }
+  return [...parts, text.slice(offset)];
+}
+
 export function DetailDrawer({
   record,
   waypoints,
@@ -71,6 +88,7 @@ export function DetailDrawer({
           )}
         </div>
         <button
+          type="button"
           onClick={onClose}
           title="关闭详情"
           style={{
@@ -92,10 +110,9 @@ export function DetailDrawer({
               {record.kind === 'boundary' ? '边界条约考证' : '史学脉络与背景'}
             </div>
             {record.kind === 'boundary' ? (
-              <div
-                style={{ color: '#2b3440' }}
-                dangerouslySetInnerHTML={{ __html: record.connectionText }}
-              />
+              <div style={{ color: '#2b3440' }}>
+                <BaselineText text={record.connectionText} />
+              </div>
             ) : (
               <p style={{ margin: 0, whiteSpace: 'pre-wrap', color: '#2b3440' }}>
                 {record.connectionText}
@@ -165,10 +182,9 @@ export function DetailDrawer({
                 </div>
               )}
               {linkedMapArchive.searchGuideHtml && (
-                <div
-                  style={{ fontSize: 11.5, color: '#4b5563', marginBottom: 6 }}
-                  dangerouslySetInnerHTML={{ __html: linkedMapArchive.searchGuideHtml }}
-                />
+                <div style={{ fontSize: 11.5, color: '#4b5563', marginBottom: 6 }}>
+                  <BaselineText text={linkedMapArchive.searchGuideHtml} />
+                </div>
               )}
               {linkedMapArchive.url && (
                 <a

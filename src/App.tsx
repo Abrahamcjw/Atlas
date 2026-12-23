@@ -129,7 +129,7 @@ export function App() {
   );
 
   const selectedWaypoints = useMemo(() => {
-    if (!selectedRecord || selectedRecord.kind !== 'route' || !selectedRecord.source.legacyId) {
+    if (selectedRecord?.kind !== 'route' || !selectedRecord.source.legacyId) {
       return [];
     }
     return allRecords.filter(

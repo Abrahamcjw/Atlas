@@ -137,6 +137,7 @@ export function TimelineBar({
             const active = selectedPeriodIds.includes(p.id);
             return (
               <button
+                type="button"
                 key={p.id}
                 onClick={() => onTogglePeriod(p.id)}
                 style={{
@@ -184,6 +185,7 @@ export function TimelineBar({
             地图可见 <strong style={{ color: 'var(--ink)', fontFamily: 'var(--font-mono)' }}>{counts.mapVisibleCount}</strong>
           </span>
           <button
+            type="button"
             onClick={onReset}
             style={{
               height: 24,
@@ -222,6 +224,7 @@ export function TimelineBar({
           touchAction: 'none',
         }}
       >
+        <title>路线与地标时间分布，已选 {yearMin} 至 {yearMax} 年</title>
         <rect
           x={selX1}
           y={0}
