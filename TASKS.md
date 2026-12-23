@@ -276,6 +276,8 @@ D07.03 已确认两仓按问题编号互查。[演示仓 Q-D06](../great-game-de
 
 ## 历史记录
 
+- [x] 2026-12-23 与 Antigravity 核对[样式覆盖与旧实现](engineering/coding-standards.md#样式覆盖与旧实现)的检查范围。用仓外样例验证 Biome 警告与错误级别，未改检查配置。
+
 - [x] 2026-12-23 与 Antigravity 核对 `1938fb0` 的文件增长和检查范围。相关实例见[复盘](engineering/retrospective.md)，复查方式见[短工单](engineering/workflow.md#短工单)。文档链接和原任务逐行核对通过，未运行应用检查。
 
 截至 `9f8fc2c` 的[完整记录](discovery/archive/tasks-2026-12-22.md)保留用户原答复、决定、各阶段任务、检查结果和未测范围。历史说明仅适用于记录当时的版本。
