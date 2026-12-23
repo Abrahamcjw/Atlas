@@ -405,6 +405,21 @@ export function createAuthoringApp(getDb: (env: unknown) => Promise<D1DatabaseLi
       : [];
     const unlocatedReason = lon === null ? (body.unlocatedReason ?? '待补坐标') : null;
 
+    const place: AuthoringPlace = {
+      placeId,
+      projectId,
+      name,
+      nameEn: body.nameEn?.trim() || null,
+      nameRu: body.nameRu?.trim() || null,
+      aliases,
+      coordinates: lon !== null && lat !== null ? [lon, lat] : null,
+      unlocatedReason,
+      unknownFlags,
+      notes: body.notes?.trim() ?? '',
+      revision: 1,
+      referenceCount: 0,
+    };
+
     await db
       .prepare(
         `INSERT INTO places
@@ -415,20 +430,18 @@ export function createAuthoringApp(getDb: (env: unknown) => Promise<D1DatabaseLi
         placeId,
         projectId,
         name,
-        body.nameEn?.trim() || null,
-        body.nameRu?.trim() || null,
+        place.nameEn,
+        place.nameRu,
         JSON.stringify(aliases),
         lon,
         lat,
         unlocatedReason,
         JSON.stringify(unknownFlags),
-        body.notes?.trim() ?? '',
+        place.notes,
       )
       .run();
 
-    const snapshot = await loadSnapshot(db, projectId);
-    const created = snapshot.places.find((p) => p.placeId === placeId);
-    return c.json({ place: created }, 201);
+    return c.json({ place }, 201);
   });
 
   app.patch('/api/projects/:projectId/places/:placeId', async (c) => {
@@ -835,6 +848,13 @@ export function createAuthoringApp(getDb: (env: unknown) => Promise<D1DatabaseLi
       return c.json({ error: '路线名称不能为空' }, 400);
     }
 
+    const stops = Array.isArray(body.stops) ? body.stops : [];
+    for (const [index, stop] of stops.entries()) {
+      if (stop?.rawCoords != null && !isValidCoords(stop.rawCoords)) {
+        return c.json({ error: `第 ${index + 1} 站的原坐标无效，需为 [经度, 纬度]（WGS 84）` }, 400);
+      }
+    }
+
     const routeUid = makeId('rt');
     const geometrySource = body.customGeometry ? 'custom_override' : 'derived_from_stops';
 
@@ -864,15 +884,10 @@ export function createAuthoringApp(getDb: (env: unknown) => Promise<D1DatabaseLi
       )
       .run();
 
-    const stops = Array.isArray(body.stops) ? body.stops : [];
     for (let i = 0; i < stops.length; i++) {
       const stop = stops[i];
       if (!stop?.placeId) continue;
-      let rawLon: number | null = null;
-      let rawLat: number | null = null;
-      if (stop.rawCoords && isValidCoords(stop.rawCoords)) {
-        [rawLon, rawLat] = stop.rawCoords;
-      }
+      const [rawLon, rawLat] = stop.rawCoords ?? [null, null];
       await db
         .prepare(
           `INSERT INTO route_stops

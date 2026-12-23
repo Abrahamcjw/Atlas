@@ -76,8 +76,9 @@ export function App() {
     try {
       const next = await fetchAuthoringSnapshot(DEFAULT_PROJECT_ID);
       setSnapshot(next);
+      return true;
     } catch {
-      // Keep research view operational even if local API is unavailable
+      return false;
     }
   }, []);
 

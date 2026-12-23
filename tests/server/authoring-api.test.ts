@@ -42,6 +42,62 @@ describe('Slice B · Local Wrangler D1 + Hono Authoring API (D06 & Q19.01/Q19.02
     return { status: res.status, data };
   }
 
+  it('新建只返回单条地点，随后刷新才读取五组资料', async () => {
+    const queries: string[] = [];
+    const counted = createAuthoringApp(() => ({
+      ...session.db,
+      prepare(sql) {
+        queries.push(sql);
+        return session.db.prepare(sql);
+      },
+    }));
+    const res = await counted.request('/api/projects/great-game/places', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: ' 单条查询测试 ', nameEn: ' Test ', nameRu: ' Тест ', coordinates: [0, 45],
+        aliases: [' Alias '], unknownFlags: [' 待核 '], notes: ' 备注 ',
+      }),
+    });
+    expect(res.status).toBe(201);
+    const { place } = await res.json() as { place: AuthoringPlace };
+    expect(place).toMatchObject({
+      name: '单条查询测试', nameEn: 'Test', nameRu: 'Тест', coordinates: [0, 45],
+      aliases: ['Alias'], unknownFlags: ['待核'], notes: '备注', referenceCount: 0,
+      unlocatedReason: null, revision: 1,
+    });
+    const datasetReads = () => queries.flatMap(sql =>
+      sql.match(/^SELECT[\s\S]*?FROM (places|sources|routes|route_stops|citations)\b/i)?.slice(1) ?? [],
+    ).sort();
+    expect(datasetReads()).toEqual([]);
+    const refreshed = await counted.request('/api/projects/great-game/snapshot');
+    expect(refreshed.status).toBe(200);
+    const snapshot = await refreshed.json() as AuthoringSnapshot;
+    expect(snapshot.places.find(p => p.placeId === place.placeId)).toEqual(place);
+    expect(datasetReads()).toEqual(['citations', 'places', 'route_stops', 'routes', 'sources']);
+  });
+
+  it('途经站坐标无效时拒绝整条路线，保留明确输入的零值', async () => {
+    const project = '/api/projects/great-game';
+    const before = await reqJson<AuthoringSnapshot>(`${project}/snapshot`);
+    const requestRoute = (rawCoords: unknown) => reqJson<{ route: AuthoringRoute }>(`${project}/routes`, {
+      method: 'POST',
+      body: JSON.stringify({
+        name: '原坐标校验路线',
+        stops: [{ placeId: 'pl_bukhara' }, { placeId: 'pl_bukhara', rawCoords }],
+      }),
+    });
+    for (const coords of [[45], ['', 45], [0, 91]]) {
+      expect((await requestRoute(coords)).status).toBe(400);
+    }
+    const after = await reqJson<AuthoringSnapshot>(`${project}/snapshot`);
+    expect(after.data.routes).toEqual(before.data.routes);
+    const created = await requestRoute([60, 0]);
+    expect(created.status).toBe(201);
+    expect(created.data.route.stops.map(s => s.rawCoords)).toEqual([null, [60, 0]]);
+    expect((await reqJson(`${project}/routes/${created.data.route.routeUid}`, { method: 'DELETE' })).status).toBe(200);
+  });
+
   it('loads seeded Great Game places and sources and matches SKOS aliases (Q19.01)', async () => {
     const { status, data } = await reqJson<AuthoringSnapshot>('/api/projects/great-game/snapshot');
     expect(status).toBe(200);

@@ -60,18 +60,21 @@ interface PlaceAuthoringPanelProps {
   readonly onUpdateDraftStop: (index: number, patch: Partial<DraftStopInput>) => void;
   readonly onRemoveStop: (index: number) => void;
   readonly onClearDraftStops: () => void;
-  readonly onRefresh: () => Promise<void>;
+  readonly onRefresh: () => Promise<boolean>;
   readonly onSelectRouteUid: (routeUid: string) => void;
 }
 
 type PanelTab = 'places' | 'routes' | 'citations';
 
-function parseCoordsInput(raw: string): GeoPosition | null {
+const COORDS_ERROR = '请输入完整且有效的经纬度，例如 64.42, 39.77';
+
+function parseCoordsInput(raw: string): GeoPosition | null | undefined {
   const cleaned = raw.trim();
   if (!cleaned) return null;
-  const parts = cleaned.split(/[,，\s]+/).map(Number);
-  if (parts.length !== 2) return null;
-  const [lon, lat] = parts;
+  const parts = /[,，]/.test(cleaned) ? cleaned.split(/[,，]/).map(part => part.trim()) : cleaned.split(/\s+/);
+  const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  if (parts.length !== 2 || !parts.every(part => decimal.test(part))) return undefined;
+  const [lon, lat] = parts.map(Number);
   if (
     lon === undefined ||
     lat === undefined ||
@@ -82,7 +85,7 @@ function parseCoordsInput(raw: string): GeoPosition | null {
     lat < -90 ||
     lat > 90
   ) {
-    return null;
+    return undefined;
   }
   return [lon, lat];
 }
@@ -181,11 +184,14 @@ export function PlaceAuthoringPanel({
     [routes],
   );
 
-  const effectiveCoords = pendingCoords ?? parseCoordsInput(newPlaceCoordsText);
-
   const handleCreatePlace = async () => {
     const trimmed = newPlaceName.trim();
     if (!trimmed) return;
+    const coordinates = pendingCoords ?? parseCoordsInput(newPlaceCoordsText);
+    if (coordinates === undefined) {
+      setNotice({ tone: 'error', text: COORDS_ERROR });
+      return;
+    }
     setBusy(true);
     setNotice(null);
     setDeleteBlocked(null);
@@ -198,17 +204,19 @@ export function PlaceAuthoringPanel({
         name: trimmed,
         nameEn: newPlaceNameEn.trim() || null,
         aliases,
-        coordinates: effectiveCoords,
+        coordinates,
       });
-      await onRefresh();
+      const refreshed = await onRefresh();
       setNewPlaceName('');
       setNewPlaceNameEn('');
       setNewPlaceAliases('');
       setNewPlaceCoordsText('');
       onClearPendingCoords();
       setNotice({
-        tone: 'info',
-        text: created.coordinates
+        tone: refreshed ? 'info' : 'warn',
+        text: !refreshed
+          ? `已保存地点「${created.name}」，列表刷新失败。请重新加载页面查看。`
+          : created.coordinates
           ? `已保存地点「${created.name}」，可随时被路线复用。`
           : `已暂存地点「${created.name}」（待补坐标），可先关联路线、稍后补录坐标。`,
       });
@@ -227,15 +235,14 @@ export function PlaceAuthoringPanel({
   };
 
   const handleSaveEditPlace = async (place: AuthoringPlace) => {
+    const parsed = parseCoordsInput(editCoordsText);
+    if (parsed === undefined) {
+      setNotice({ tone: 'error', text: COORDS_ERROR });
+      return;
+    }
     setBusy(true);
     setNotice(null);
     try {
-      const parsed = editCoordsText.trim() ? parseCoordsInput(editCoordsText) : null;
-      if (editCoordsText.trim() && !parsed) {
-        setNotice({ tone: 'error', text: '经纬度格式应为「经度, 纬度」，例如 64.42, 39.77' });
-        setBusy(false);
-        return;
-      }
       const { impact } = await updateProjectPlace(projectId, place.placeId, {
         coordinates: parsed,
         notes: editNotes,
@@ -302,6 +309,20 @@ export function PlaceAuthoringPanel({
   const handleSaveRoute = async () => {
     const trimmed = routeName.trim();
     if (!trimmed || draftStops.length === 0) return;
+    const stops = [];
+    for (const [index, stop] of draftStops.entries()) {
+      const rawCoords = parseCoordsInput(stop.rawCoordsText);
+      if (rawCoords === undefined) {
+        setNotice({ tone: 'error', text: `第 ${index + 1} 站。${COORDS_ERROR}` });
+        return;
+      }
+      stops.push({
+        placeId: stop.placeId,
+        rawCoords,
+        arrivalDateRaw: stop.arrivalDateRaw.trim() || null,
+        eventsText: stop.eventsText.trim(),
+      });
+    }
     setBusy(true);
     setNotice(null);
     try {
@@ -310,12 +331,7 @@ export function PlaceAuthoringPanel({
         startYear: startYear.trim() ? Number(startYear) : null,
         endYear: endYear.trim() ? Number(endYear) : null,
         connectionText: connectionText.trim(),
-        stops: draftStops.map((s) => ({
-          placeId: s.placeId,
-          rawCoords: parseCoordsInput(s.rawCoordsText),
-          arrivalDateRaw: s.arrivalDateRaw.trim() || null,
-          eventsText: s.eventsText.trim(),
-        })),
+        stops,
       });
       await onRefresh();
       setRouteName('');
