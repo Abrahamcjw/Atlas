@@ -7,7 +7,7 @@
 - [主要决策](#用户决策确认队列)已确认 18/25（72%）。只统计总体确认的 Q 项。Q19.01、Q19.02 已确认，Q19 尚未结束。
 - `9f8fc2c` 已实现[本地录入接口](server/app.ts)、[中文工作台](src/components/PlaceAuthoringPanel.tsx)和 [SQLite 本地存储](server/local-d1.ts)。本地后端选型 B 已确认。[D06 路线 III](discovery/topics/scholar-platform.md#2026-12-22-nodegoat-本地运行态实测与四路线决策推演)仅为建议，整体路线和下一项开发任务仍由用户决定。
 - `9f8fc2c` 的[工程检查](discovery/archive/tasks-2026-12-22.md#当前状态与下一步)通过，保留 10 条警告。该版本正式验收已执行 0/24，后续状态以[验收表](specs/acceptance-checklist.md)为准。
-- 2026-12-23 [样式优先级和导出检查](engineering/coding-standards.md#样式覆盖与旧实现)已接入 `npm run check`。[隔离副本检查](#历史记录)通过。`searchProjectPlaces` 和 `createResearchStore` 未见项目内引用，待核对外部用途。
+- 2026-12-23 [样式优先级和导出检查](engineering/coding-standards.md#样式覆盖与旧实现)已接入 `npm run check`。[隔离副本检查](#历史记录)通过。仅余 [createResearchStore](src/state/researchStore.ts#L30) 提示。当前页面未调用，按 [ADR-0010](adr/0010-frontend-architecture.md) 保留，处理 Q09-S03 时复核。
 - 试用时注意[坐标缺项被保存为零](engineering/retrospective.md#坐标缺项被保存为零)。请核对经纬度是否完整。
 - 待办和候选方案不自动授权实施。线上部署须单独确认。
 
@@ -276,6 +276,8 @@ D07.03 已确认两仓按问题编号互查。[演示仓 Q-D06](../great-game-de
 - [ ] PALL-08（D04、Q10–Q12/Q15）：确定分析规模、展开倍数、客户端内存、查询延迟、快速切换及故障恢复测试；[D04](discovery/topics/extreme-operating-scenarios.md#palladio-分析性能参考2026-12-15pall-08)。
 
 ## 历史记录
+
+- [x] 2026-12-23 与 Antigravity 核对两项导出。面板直接调用 `matchPlaceCandidates`，删除未被调用的客户端 `searchProjectPlaces`，保留[服务端搜索测试](tests/server/authoring-api.test.ts#L52)和接口。`6102020` 移除了页面对 `createResearchStore` 的调用。独立测试确认会话隔离和重置有效。隔离副本用 35179 端口运行 `npm run check` 通过，保留 10 条静态警告和 1 条导出提示。
 
 - [x] 2026-12-23 与 Antigravity 互查[源码检查](tests/shared/source-checks.test.ts)。复用 Biome 2.6.11、TypeScript 5.9.3 和 Vitest 3.2.7。隔离副本按锁定文件安装依赖，5179 被占用，浏览器测试改用 35179。`npm run check` 通过，Vitest 25 项、基线 3 项、浏览器 2 项通过，保留 10 条静态警告和 2 条导出提示。
 

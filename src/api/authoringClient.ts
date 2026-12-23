@@ -9,7 +9,6 @@ import type {
   DeleteBlockedResponse,
   GeoGeometry,
   GeoPosition,
-  PlaceMatchResult,
   PlaceReferenceItem,
   PlaceUpdateImpact,
 } from '../../shared/index.js';
@@ -25,14 +24,6 @@ export async function fetchAuthoringSnapshot(projectId: string): Promise<Authori
   const res = await fetch(`${BASE}/${encodeURIComponent(projectId)}/snapshot`);
   if (!res.ok) throw new Error(`加载录入数据失败 (HTTP ${res.status})`);
   return parseJson<AuthoringSnapshot>(res);
-}
-
-export async function searchProjectPlaces(projectId: string, query: string): Promise<PlaceMatchResult> {
-  const res = await fetch(
-    `${BASE}/${encodeURIComponent(projectId)}/places/search?q=${encodeURIComponent(query)}`,
-  );
-  if (!res.ok) throw new Error(`搜索地点失败 (HTTP ${res.status})`);
-  return parseJson<PlaceMatchResult>(res);
 }
 
 export async function createProjectPlace(
