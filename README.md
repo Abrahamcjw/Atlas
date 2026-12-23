@@ -29,7 +29,7 @@ npm run check
 
 手动试用执行 `npm run dev:app`，打开 <http://localhost:5179>。运行 `npm run check` 前请释放 5179 端口。检查会自行启动和关闭开发服务。检查范围见[工程测试](engineering/testing.md)，复用决策见[开源优先准入规则](engineering/reuse.md)。
 
-开发服务按需读取 `site/index.html`，通过 `/__dev/baseline.json` 提供测试数据。`npm run build` 仅检查类型并打包前端。构建后的数据加载仍[待办](TASKS.md#第-0-阶段自动化工程检查)，未过滤的派生数据禁止写入 `dist/`。公开版本遵循 [ADR-0013](adr/0013-data-storage-and-release-isolation.md)。
+开发服务按需读取 `site/index.html`，通过 `/__dev/baseline.json` 提供测试数据。`npm run build` 仅检查类型并打包前端。构建后的数据加载仍[待办](TASKS.md#04-应用技术架构总体方向已确认)，未过滤的派生数据禁止写入 `dist/`。公开版本遵循 [ADR-0013](adr/0013-data-storage-and-release-isolation.md)。
 
 ### 复刻基线
 

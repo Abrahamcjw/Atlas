@@ -7,6 +7,7 @@
 - [主要决策](#用户决策确认队列)已确认 18/25（72%）。只统计总体确认的 Q 项。Q19.01、Q19.02 已确认，Q19 尚未结束。
 - `9f8fc2c` 已实现[本地录入接口](server/app.ts)、[中文工作台](src/components/PlaceAuthoringPanel.tsx)和 [SQLite 本地存储](server/local-d1.ts)。本地后端选型 B 已确认。[D06 路线 III](discovery/topics/scholar-platform.md#2026-12-22-nodegoat-本地运行态实测与四路线决策推演)仅为建议，整体路线和下一项开发任务仍由用户决定。
 - `9f8fc2c` 的[工程检查](discovery/archive/tasks-2026-12-22.md#当前状态与下一步)通过，保留 10 条警告。该版本正式验收已执行 0/24，后续状态以[验收表](specs/acceptance-checklist.md)为准。
+- 试用时注意[坐标缺项被保存为零](engineering/retrospective.md#坐标缺项被保存为零)。请核对经纬度是否完整。
 - 待办和候选方案不自动授权实施。线上部署须单独确认。
 
 [阶段总表](#开发阶段总表) · [决策队列](#用户决策确认队列) · [阶段待办](#阶段待办) · [历史记录](#历史记录)
@@ -149,6 +150,7 @@ D07.03 已确认两仓按问题编号互查。[演示仓 Q-D06](../great-game-de
 
 [D06 评估](discovery/archive/tasks-2026-12-22.md#d06-自研范围内部评估2026-12-21)尚未开展学者访谈、同材料对照试用和迁移检查。需核实原作者从底稿到发布的一次修订，比较其他学者的操作。此前 nodegoat 试用未测 CSV 重导、OAuth2 接口及 C++ 网络分析。
 
+- [ ] 阶段 06、08 · D06 复查[坐标缺项](engineering/retrospective.md#坐标缺项被保存为零)及[保存后重复读取](engineering/retrospective.md#新建地点后重复读取项目资料)。新建地点已在内存库复现。编辑地点、路线途经站和浏览器操作未测。
 - [ ] 阶段 06、08 按 [Q19.02](specs/research-workflow.md#q19-02) 核对地点改坐标后的路线重算、手调及导入曲线的端点提示、原坐标保留、删除保护和引用跳转或合并替换，补齐缺项。[本地接口测试](tests/server/authoring-api.test.ts)已覆盖部分操作。按[验收场景](specs/acceptance-checklist.md#d06-录入与关联)复核界面和正式结果。常驻反查入口待定。Q20.03 讨论四表重传与合并，Q21.02 讨论路线调整。
 
 ### Q05 覆盖与后续任务
@@ -273,6 +275,8 @@ D07.03 已确认两仓按问题编号互查。[演示仓 Q-D06](../great-game-de
 - [ ] PALL-08（D04、Q10–Q12/Q15）：确定分析规模、展开倍数、客户端内存、查询延迟、快速切换及故障恢复测试；[D04](discovery/topics/extreme-operating-scenarios.md#palladio-分析性能参考2026-12-15pall-08)。
 
 ## 历史记录
+
+- [x] 2026-12-23 与 Antigravity 核对 `1938fb0` 的文件增长和检查范围。相关实例见[复盘](engineering/retrospective.md)，复查方式见[短工单](engineering/workflow.md#短工单)。文档链接和原任务逐行核对通过，未运行应用检查。
 
 截至 `9f8fc2c` 的[完整记录](discovery/archive/tasks-2026-12-22.md)保留用户原答复、决定、各阶段任务、检查结果和未测范围。历史说明仅适用于记录当时的版本。
 
