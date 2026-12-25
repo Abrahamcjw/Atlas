@@ -1,6 +1,6 @@
 # Case-01 犯错与复盘（Retrospective）
 
-按主仓 [engineering/retrospective.md](../../大博弈/engineering/retrospective.md) 规则，记录本切片开发与试用中真实踩过的坑、发生条件、根因、解决办法及预防措施，避免在后续切片和通用平台重复犯错。
+按主仓 [engineering/retrospective.md](../../engineering/retrospective.md) 规则，记录本切片开发与试用中真实踩过的坑、发生条件、根因、解决办法及预防措施，避免在后续切片和通用平台重复犯错。
 
 ---
 

@@ -113,8 +113,8 @@ for (const rel of allMd) {
   }
 }
 
-// 4. Check relative markdown file links and #anchors in core structured docs
-const coreDocs = [
+// 4. Check relative file links across all non-archive markdown files, and #anchors in core docs
+const anchorCheckedDocs = new Set([
   'AGENTS.md',
   'README.md',
   'TASKS.md',
@@ -122,18 +122,18 @@ const coreDocs = [
   'adr/README.md',
   'business-experience.md',
   'glossary.md',
+  'engineering/testing.md',
+  'engineering/workflow.md',
   'cases/everest-1960-north/README.md',
   'cases/everest-1960-north/TASKS.md',
-];
+]);
 
 const linkRe = /\[[^\]]*\]\(([^)]+)\)/g;
-for (const rel of coreDocs) {
-  if (!fs.existsSync(path.join(ROOT, rel))) {
-    errors.push(`[missing-core-doc] Expected core doc not found: ${rel}`);
-    continue;
-  }
+for (const rel of allMd) {
+  if (rel.startsWith('discovery/archive/')) continue;
   const text = readText(rel);
   const baseDir = path.dirname(path.join(ROOT, rel));
+  const checkAnchor = anchorCheckedDocs.has(rel);
   for (const match of text.matchAll(linkRe)) {
     const rawTarget = match[1].trim();
     if (
@@ -156,7 +156,7 @@ for (const rel of coreDocs) {
       errors.push(`[broken-link] ${rel} -> (${rawTarget}) target does not exist`);
       continue;
     }
-    if (anchorRaw && resolved.endsWith('.md')) {
+    if (checkAnchor && anchorRaw && resolved.endsWith('.md')) {
       const anchor = decodeURIComponent(anchorRaw);
       const anchors = getAnchors(resolved);
       if (!anchors.has(anchor) && !anchors.has(anchor.toLowerCase())) {
