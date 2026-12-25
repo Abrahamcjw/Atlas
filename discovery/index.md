@@ -13,6 +13,7 @@
 | D05 | [AI 辅助工程约束](topics/ai-engineering-workflow.md) | 工程、运营 | 探索中 | ADR-0003 |
 | D06 | [多学者平台与前端调研](topics/scholar-platform.md) · [双站界面对照](topics/palladio-nodegoat-ui.md) · [交互实拍](topics/ui-visual-review.md) · [调研汇总](topics/frontend-reconciliation.md) · [nodegoat 源码](topics/nodegoat-architecture.md) | 产品、交互、资料维护 | 探索中（D06.01–D06.08 权限核心已确认） | [ADR-0019](../adr/0019-scholar-platform.md)、[ADR-0020](../adr/0020-shared-platform-deployment.md)、[ADR-0024](../adr/0024-account-and-project-permissions.md)、[账号与项目权限](../specs/scholar-platform.md#账号与项目权限) |
 | D07 | [技术方案的原型试用与迭代](topics/prototype-evaluation.md) | 使用场景、工程、交互 | 已结束。3/3 已确认，分阶段试用、独立版本库与重要网页存档、[按问题编号互引](topics/prototype-evaluation.md#d0703-如何核对两处的试用结论) | [阶段 04 后续任务](../TASKS.md#04-应用技术架构总体方向已确认)、[D05](topics/ai-engineering-workflow.md)、[ADR-0025](../adr/0025-technical-prototype-evaluation.md)、[ADR-0026](../adr/0026-demo-version-retention.md)、[ADR-0018](../adr/0018-acceptance-and-verification-framework.md) |
+| D08 | [数字资产、原文定位与关联研究工作台](topics/digital-asset-source-linkage.md) | 使用场景、历史研究、产品、工程、资料维护 | 探索中（斯坦因案例；数字资产接入、全文与语义检索、双向原文定位、唯一身份、并列研究与编辑） | [D01](topics/historical-data-management.md)、[D02](topics/spatial-data-model.md)、[D03](topics/spatiotemporal-interaction.md)、[D07](topics/prototype-evaluation.md)、[对象身份](../specs/object-identity.md)、[引文位置](../specs/citation-locators.md)、[Q16–Q25](../specs/research-workflow.md) |
 
 编号仅用于探索跟踪，不代表正式需求或任务。当前内容为此前讨论的简要整理，后续按主题补充。
 
