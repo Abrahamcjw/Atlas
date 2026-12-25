@@ -2,7 +2,7 @@
 
 [当前状态与下一步](TASKS.md#当前状态与下一步)列出项目进度、待决问题和授权范围。[项目报告](项目报告.md)记录 2026-12-17 的情况。
 
-正式产品面向多位学者。大博弈是其中一个研究项目。[当前产品决策](adr/0019-scholar-platform.md)确定采用 Cloudflare 和 `gis.606935.xyz`，支持多用户登录和在线维护。
+当前开发方法遵循 [ADR-0028](adr/0028-case-driven-vertical-slices.md)，以 `cases/` 下的**单案例高密度独立垂直切片**优先攻克专项技术与交互，积累多案例范式后再收敛回通用平台。远期多学者平台方向（[ADR-0019](adr/0019-scholar-platform.md)，Cloudflare 与 `gis.606935.xyz`）当前置为 `Suspended`，按需恢复。
 
 本仓保留原版复刻基线，并在独立目录开发新应用。原版保留地图数据、分期路径、图层与交互，已断开旧反馈库。
 
@@ -30,7 +30,7 @@ npm run check
 
 手动试用执行 `npm run dev:app`，打开 <http://localhost:5179>。运行 `npm run check` 前请释放 5179 端口。检查会自行启动和关闭开发服务。检查范围见[工程测试](engineering/testing.md)，复用决策见[开源优先准入规则](engineering/reuse.md)。
 
-开发服务按需读取 `site/index.html`，通过 `/__dev/baseline.json` 提供测试数据。`npm run build` 仅检查类型并打包前端。构建后的数据加载仍[待办](TASKS.md#04-应用技术架构总体方向已确认)，未过滤的派生数据禁止写入 `dist/`。公开版本遵循 [ADR-0013](adr/0013-data-storage-and-release-isolation.md)。
+开发服务按需读取 `site/index.html`，通过 `/__dev/baseline.json` 提供测试数据。`npm run build` 仅检查类型并打包前端。构建后的数据加载已归档至[阶段 04 待办](discovery/archive/tasks-2026-12-23.md#04-应用技术架构总体方向已确认)，未过滤的派生数据禁止写入 `dist/`；公开版本隔离规则见 [ADR-0013](adr/0013-data-storage-and-release-isolation.md)（当前 `Suspended`）。
 
 ### 复刻基线
 
@@ -139,11 +139,11 @@ package.json
 
 依据 [ADR-0003](adr/0003-discovery-and-engineering.md)，新想法记录于 Discovery，成熟问题进入 TASKS.md 的决策队列。工程规则由 Engineering 管理。正式提问和阶段回顾按[提问规范](discovery/question-protocol.md)执行。
 
-具体技术按 [ADR-0025](adr/0025-technical-prototype-evaluation.md) 分阶段试用。早期用独立原型，正式应用具备对应功能后用其本地测试版。用户亲自操作后确认。见[技术方案试用](engineering/workflow.md#技术方案试用)。独立原型的版本保存方式已由 [ADR-0026](adr/0026-demo-version-retention.md) 确认，实施进度见[阶段 04](TASKS.md#04-应用技术架构总体方向已确认)。
+具体专项技术与交互按 [ADR-0028](adr/0028-case-driven-vertical-slices.md) 通过 `cases/` 下的单案例独立垂直切片验证，用户亲自操作后确认（见[垂直切片工作流](engineering/workflow.md)）。早期独立原型机制 [ADR-0025](adr/0025-technical-prototype-evaluation.md) 与 [ADR-0026](adr/0026-demo-version-retention.md) 已由 ADR-0028 替代（`Superseded`），历史阶段 04 记录归档见 [tasks-2026-12-23.md](discovery/archive/tasks-2026-12-23.md#04-应用技术架构总体方向已确认)。
 
 ### 前端子目录分工
 
-依据 [ADR-0002](adr/0002-adaptive-multi-layout.md)，同一 Web 应用采用 PC 与移动端两套布局，共用数据和业务模块。
+依据 [ADR-0002](adr/0002-adaptive-multi-layout.md)（当前 `Suspended`，待通用平台收敛期恢复），远期通用 Web 应用采用 PC 与移动端两套布局，共用数据和业务模块。
 
 | 目录 | 职责 |
 | --- | --- |

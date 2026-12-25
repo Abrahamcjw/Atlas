@@ -1,7 +1,7 @@
 # ADR-0001：工程目录结构
 
 - 日期：2026-12-14
-- 状态：已确认
+- 状态：Accepted
 - 范围：Repository Structure
 
 ## 背景

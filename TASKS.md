@@ -6,7 +6,7 @@
 
 **下一步是对 [Case-01（1960 人类首次从北坡登顶珠峰）](cases/everest-1960-north/README.md) 完成人工核验与交互手感反馈**，随后按案例矩阵推进下一个边界压力案例。
 
-- **ADR 清理已完成**：[adr/README.md](adr/README.md) 共 28 份，保留 13 份通用底层标准与新 `ADR-0028` 为 `Accepted`；过早进入通用大平台/多人权限/部署/双端适配的 9 份 ADR 已置 `Suspended`；`ADR-0025`、`ADR-0026` 已由 `ADR-0028` 替代（`Superseded`）。
+- **ADR 清理已完成**：[adr/README.md](adr/README.md) 共 28 份，其中 14 份为 `Accepted`（13 份通用底层标准 + `ADR-0028`），9 份过早进入通用大平台/多人权限/部署/双端适配的 ADR 已置 `Suspended`，5 份为 `Superseded`（`ADR-0021–0023` 由 `ADR-0024` 替代，`ADR-0025–0026` 由 `ADR-0028` 替代）。
 - **旧任务清零归档**：此前积压的 114 条通用大平台待办（Q01–Q15 细化、PALL-01–08、D06 权限与 Q19.03–Q25 队列）已完整归档至 [tasks-2026-12-23.md](discovery/archive/tasks-2026-12-23.md)，零丢失、按需查阅，不再拖累当前迭代。
 - **主仓与原版基线**：原版《大博弈》复刻基线（[site/index.html](site/index.html)）及主仓现有代码保持干净可运行，暂不向主仓全量页面叠加未经单案例验证的复杂功能。
 

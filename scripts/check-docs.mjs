@@ -30,6 +30,27 @@ function walkMarkdown(dir, acc = []) {
   return acc;
 }
 
+const anchorCache = new Map();
+function getAnchors(absPath) {
+  if (anchorCache.has(absPath)) return anchorCache.get(absPath);
+  const txt = fs.readFileSync(absPath, 'utf8');
+  const set = new Set();
+  for (const m of txt.matchAll(/^#{1,6}\s+(.+)$/gm)) {
+    const raw = m[1].trim().replace(/[`*_~]/g, '');
+    const slug = raw
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s-]/gu, '')
+      .replace(/\s+/g, '-');
+    set.add(slug);
+    set.add(raw);
+  }
+  for (const m of txt.matchAll(/<a\s+id=["']([^"']+)["']/gi)) {
+    set.add(m[1]);
+  }
+  anchorCache.set(absPath, set);
+  return set;
+}
+
 // 1. Check all markdown files for unresolved Git conflict markers
 const allMd = walkMarkdown(ROOT);
 const conflictRe = /^(<{7} |={7}$|>{7} )/m;
@@ -55,20 +76,29 @@ for (const rel of allMd) {
   }
 }
 
-// 3. Check adr/README.md ADR-xxxx uniqueness and completeness against adr/*.md
+// 3. Check adr/README.md ADR-xxxx uniqueness, completeness, and status consistency
 {
   const text = readText('adr/README.md');
   const seen = new Set();
   for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^\|\s*\[(\d{4}-[^\]]+\.md)\]\((\1)\)\s*\|/);
+    const m = line.match(/^\|\s*\[(\d{4}-[^\]]+\.md)\]\((\1)\)\s*\|\s*([^|]+?)\s*\|/);
     if (!m) continue;
-    const file = m[1];
+    const [, file, , idxStatus] = m;
     const num = file.slice(0, 4);
     const id = `ADR-${num}`;
     if (seen.has(id)) {
       errors.push(`[duplicate-id] Duplicate ADR ID ${id} in adr/README.md`);
     }
     seen.add(id);
+    const absAdr = path.join(ROOT, 'adr', file);
+    if (fs.existsSync(absAdr)) {
+      const body = fs.readFileSync(absAdr, 'utf8');
+      const bm = body.match(/^-\s*状态[：:]\s*([^\r\n]+)/m);
+      const bodyStatus = bm ? bm[1].trim() : '(MISSING)';
+      if (!bodyStatus.startsWith(idxStatus)) {
+        errors.push(`[adr-status-mismatch] adr/${file}: index="${idxStatus}" vs body="${bodyStatus}"`);
+      }
+    }
   }
   const adrFiles = fs
     .readdirSync(path.join(ROOT, 'adr'))
@@ -83,8 +113,9 @@ for (const rel of allMd) {
   }
 }
 
-// 4. Check relative markdown file links in core structured docs
+// 4. Check relative markdown file links and #anchors in core structured docs
 const coreDocs = [
+  'AGENTS.md',
   'README.md',
   'TASKS.md',
   'discovery/index.md',
@@ -107,23 +138,30 @@ for (const rel of coreDocs) {
     const rawTarget = match[1].trim();
     if (
       !rawTarget ||
-      rawTarget.startsWith('#') ||
       rawTarget.startsWith('http://') ||
       rawTarget.startsWith('https://') ||
       rawTarget.startsWith('mailto:')
     ) {
       continue;
     }
-    const targetPathOnly = rawTarget.split('#')[0];
-    if (!targetPathOnly) continue;
-    const resolved = path.resolve(baseDir, decodeURIComponent(targetPathOnly));
-    // Skip explicit sibling-repo references outside this repo root
+    const [targetPathOnly, anchorRaw] = rawTarget.split('#');
+    const resolved = targetPathOnly
+      ? path.resolve(baseDir, decodeURIComponent(targetPathOnly))
+      : path.join(ROOT, rel);
     const relFromRoot = path.relative(ROOT, resolved);
     if (relFromRoot.startsWith('..')) {
       continue;
     }
     if (!fs.existsSync(resolved)) {
       errors.push(`[broken-link] ${rel} -> (${rawTarget}) target does not exist`);
+      continue;
+    }
+    if (anchorRaw && resolved.endsWith('.md')) {
+      const anchor = decodeURIComponent(anchorRaw);
+      const anchors = getAnchors(resolved);
+      if (!anchors.has(anchor) && !anchors.has(anchor.toLowerCase())) {
+        errors.push(`[broken-anchor] ${rel} -> (${rawTarget}) anchor #${anchor} not found`);
+      }
     }
   }
 }
@@ -136,4 +174,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`check-docs PASS (${allMd.length} markdown files scanned, 0 conflicts, unique Dxx/ADR IDs, core links valid).`);
+console.log(
+  `check-docs PASS (${allMd.length} markdown files scanned, 0 conflicts, unique Dxx/ADR IDs, ADR statuses & core anchors valid).`,
+);
