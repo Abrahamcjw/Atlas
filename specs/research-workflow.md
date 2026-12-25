@@ -4,6 +4,8 @@
 - 状态：问题框架已预先设计，待按编号逐项确认（支持后续按需增量扩展子项或新编号）
 - 关联基线：[ADR-0019](../adr/0019-scholar-platform.md)（多学者平台）、[ADR-0024](../adr/0024-account-and-project-permissions.md)（账号与项目权限）、[ADR-0027](../adr/0027-place-based-route-authoring.md)（地点连线建路、实体复用与 4 张直觉表）、[TASKS 决策队列](../TASKS.md#五阶段使用工作流决策队列)
 
+- 关联探索：[D08 局部历史旅行研究 Demo](../discovery/topics/historical-journey-demo.md)作为 Q21–Q25 的局部研究用例；[D09 Plain 可配置研究工作空间](../discovery/topics/configurable-research-workspace.md)作为 Q16.01 项目模板与 Q20–Q25 视图组织的后续研究方向。两项尚未确认，当前五阶段范围与已确认事项不变。
+
 ## 设计定位与防内卷约束
 
 1. **按学者真实研究工作流从上游到下游推进**：不再倒置顺序，依次打通「史料离散化（人主导 + AI 辅助）→ 结构化关联与持久化 → 可视化编辑与批量修改 → 自动进入地图与 GIS 辅助分析 → 类 Obsidian 双向谱系图与 Palladio 实体卡片」。
