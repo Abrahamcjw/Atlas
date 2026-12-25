@@ -6,6 +6,8 @@
 
 <a id="工作流范围"></a>
 
+- 关联探索：[D08 数字资产与原文定位](../discovery/topics/digital-asset-source-linkage.md)补充数字文献回查与并列研究工作台；[D09 局部历史旅行研究 Demo](../discovery/topics/historical-journey-demo.md)作为 Q21–Q25 的局部研究用例；[D10 Plain 可配置研究工作空间](../discovery/topics/configurable-research-workspace.md)作为 Q16.01 项目模板与 Q20–Q25 视图组织的后续研究方向。三项尚未确认，当前五阶段范围与已确认事项不变。
+
 ## 设计定位与防内卷约束
 
 1. **按学者真实研究工作流从上游到下游推进**：不再倒置顺序，依次打通「史料离散化（人主导 + AI 辅助）→ 结构化关联与持久化 → 可视化编辑与批量修改 → 自动进入地图与 GIS 辅助分析 → 类 Obsidian 双向谱系图与 Palladio 实体卡片」。
