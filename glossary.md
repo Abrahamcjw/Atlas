@@ -308,6 +308,27 @@
 | 统一部署 | 研究前台和作者后台一起部署同一应用版本。草稿另由作者确认发布。见 [ADR-0020](adr/0020-shared-platform-deployment.md)。 |
 | 在线维护 | 作者通过网页表单逐条维护资料，或上传表格批量录入。保存草稿和发布版本是两项独立操作。 |
 
+## 旅行研究与可配置工作空间（D08–D09）
+
+以下为专业术语、通用技术概念及当前项目候选定义；不表示新增选型已确认。参见 [D08](discovery/topics/historical-journey-demo.md)、[D09](discovery/topics/configurable-research-workspace.md)。EDTF、Georeferencing、CMV、Brushing and Linking、Global/Local Filter 继续沿用上文定义。
+
+| 术语 | 含义与适用范围 |
+| --- | --- |
+| Historical GIS（历史地理信息系统） | 将历史资料、历史时间与地理空间结合研究的方法与工具 |
+| Time Geography（时间地理学） | 研究人在时间和空间中的活动及约束；旅程资料不足时不补造连续运动轨迹 |
+| Narratology（叙事学） | 研究叙事结构与组织方式；本项目区分原文叙述顺序和实际事件时间 |
+| Narrative Order（叙事顺序） | 文献内容的排列顺序，可与历史事件发生顺序不同 |
+| Spatiotemporal Analysis（时空分析） | 联合考察时间和空间的关系；计算相交不直接确认历史事件 |
+| Visual Analytics（可视分析） | 结合计算分析与交互可视化辅助研究判断 |
+| Uncertainty Visualization（不确定性可视化） | 以合适的图形与文字表达未知、可能范围或精度；与行政区域及确定位置区分 |
+| Composable Architecture（可组合架构） | 由具有明确接口的独立模块组合所需功能 |
+| Modular UI（模块化用户界面） | 界面由可独立组织、复用的功能部分构成 |
+| Configurable Workspace（可配置工作空间） | 用户选择并组织所需视图、布局和查询状态；与项目历史数据分开 |
+| Widget-based UI（基于功能组件的界面） | 通过标准化功能组件组合界面 |
+| Component Registry（组件注册表） | 统一登记组件类型、能力及配置要求；具体契约待确认 |
+| Layout Manager（布局管理器） | 管理组件实例的位置、尺寸及布局恢复；与查询及数据语义分离 |
+| Plain（项目内描述名：空白工作空间） | D09 指初始未组合研究视图的空间；与 Q16.01 的空白研究项目区分，非正式学科术语 |
+
 ## 原型与试用
 
 下列术语用于[D07 技术方案讨论](discovery/topics/prototype-evaluation.md)。试用流程见 [ADR-0025](adr/0025-technical-prototype-evaluation.md)，独立原型的版本保存见 [ADR-0026](adr/0026-demo-version-retention.md)。
