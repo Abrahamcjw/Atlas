@@ -31,7 +31,7 @@
 
 - 补充 [ADR-0019](0019-scholar-platform.md) 与 [ADR-0020](0020-shared-platform-deployment.md) 中的账号与项目权限模型。
 - 沿用 [ADR-0007](0007-historical-source-model.md)（文献许可分离）、[ADR-0013](0013-data-storage-and-release-isolation.md)（草稿与公开版本隔离）与 [ADR-0014](0014-backend-services-and-access-isolation.md)（反馈与维护分权）。
-- [账号与项目权限](../specs/scholar-platform.md#账号与项目权限) · [多学者平台补充任务](../TASKS.md#多学者平台首期补充任务)
+- [账号与项目权限](../specs/scholar-platform.md#账号与项目权限) · [多学者平台补充任务](../discovery/archive/tasks-2026-12-23.md#多学者平台首期补充任务)
 
 ## 状态变更记录
 

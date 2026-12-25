@@ -55,7 +55,7 @@
 | Grafana（开源及商业版） | 面板独立查询、可调布局、共享变量；[Panels](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/panel-overview/)、[Variables](https://grafana.com/docs/grafana/latest/visualizations/dashboards/variables/)、[GitHub](https://github.com/grafana/grafana) | 仪表盘用于数据监控与分析；不直接采用指标式界面表达史料 |
 | Mosaic（开源） | 独立于可视化库的共享数据访问、selection 与客户组件接口；[Why Mosaic](https://idl.uw.edu/mosaic/why-mosaic/)、[GitHub](https://github.com/uwdata/mosaic) | 可视分析架构参考；历史类型、空间查询、来源冲突与数据库依赖待核实 |
 
-优先研究 ArcGIS Experience Builder 的通信及组件配置、ParaView 的研究空间、Mosaic 的共享查询与选择抽象。遵循 [主仓外部参考准入](../../AGENTS.md#外部参考准入与独立性2026-12-21)，此轮只核公开说明，未读取本机独立参考库或变更其内容。
+优先研究 ArcGIS Experience Builder 的通信及组件配置、ParaView 的研究空间、Mosaic 的共享查询与选择抽象。遵循 [主仓外部参考准入](../../AGENTS.md#范围与授权)，此轮只核公开说明，未读取本机独立参考库或变更其内容。
 
 ## 工程现况、开源候选与待决策项
 

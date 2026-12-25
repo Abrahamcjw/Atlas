@@ -1,8 +1,8 @@
 # 五阶段学术使用工作流与待确认问题框架（Q16–Q25）
 
 - 2026-12-20 建立问题队列，2026-12-22 补充 D06 试用记录。
-- 各项确认状态见[决策队列](../TASKS.md#五阶段使用工作流决策队列)。下文分别列出已确认要求和候选方案。
-- 关联基线：[ADR-0019](../adr/0019-scholar-platform.md)（多学者平台）、[ADR-0024](../adr/0024-account-and-project-permissions.md)（账号与项目权限）、[ADR-0027](../adr/0027-place-based-route-authoring.md)（地点连线建路、实体复用与 4 张直觉表）、[D06 nodegoat 本地实测](../discovery/topics/scholar-platform.md#2026-12-22-nodegoat-本地运行态实测与四路线决策推演)、[开源优先准入规则](../engineering/reuse.md)、[TASKS 决策队列](../TASKS.md#五阶段使用工作流决策队列)
+- 各项确认状态见[决策队列](../discovery/archive/tasks-2026-12-23.md#五阶段使用工作流决策队列)。下文分别列出已确认要求和候选方案。
+- 关联基线：[ADR-0019](../adr/0019-scholar-platform.md)（多学者平台）、[ADR-0024](../adr/0024-account-and-project-permissions.md)（账号与项目权限）、[ADR-0027](../adr/0027-place-based-route-authoring.md)（地点连线建路、实体复用与 4 张直觉表）、[D06 nodegoat 本地实测](../discovery/topics/scholar-platform.md#2026-12-22-nodegoat-本地运行态实测与四路线决策推演)、[开源优先准入规则](../engineering/reuse.md)、[TASKS 决策队列](../discovery/archive/tasks-2026-12-23.md#五阶段使用工作流决策队列)
 
 <a id="工作流范围"></a>
 
@@ -170,5 +170,5 @@
 ## 推进与增量维护规则
 
 1. 提问、答复记录和回顾按[正式提问与阶段回顾](../discovery/question-protocol.md#统一提问展示规范2026-12-16)执行。
-2. **支持动态增量**：在任一时期实施或试用过程中发现的新问题，按所属时期追加为 `Q16.xx`–`Q25.xx` 子项或 `Q26+` 新编号，同步登记至 [TASKS.md](../TASKS.md#五阶段使用工作流决策队列)。
+2. **支持动态增量**：在任一时期实施或试用过程中发现的新问题，按所属时期追加为 `Q16.xx`–`Q25.xx` 子项或 `Q26+` 新编号，同步登记至 [TASKS.md](../discovery/archive/tasks-2026-12-23.md#五阶段使用工作流决策队列)。
 3. 确认后更新对应规范、[验收条件](acceptance-checklist.md)及任务记录。重大决定按[架构决策管理规则](../adr/README.md)登记。业务代码、数据库和部署按各自授权执行。

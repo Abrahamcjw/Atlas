@@ -113,27 +113,12 @@ for (const rel of allMd) {
   }
 }
 
-// 4. Check relative file links across all non-archive markdown files, and #anchors in core docs
-const anchorCheckedDocs = new Set([
-  'AGENTS.md',
-  'README.md',
-  'TASKS.md',
-  'discovery/index.md',
-  'adr/README.md',
-  'business-experience.md',
-  'glossary.md',
-  'engineering/testing.md',
-  'engineering/workflow.md',
-  'cases/everest-1960-north/README.md',
-  'cases/everest-1960-north/TASKS.md',
-]);
-
+// 4. Check relative file links and #anchors across all non-archive markdown files
 const linkRe = /\[[^\]]*\]\(([^)]+)\)/g;
 for (const rel of allMd) {
   if (rel.startsWith('discovery/archive/')) continue;
   const text = readText(rel);
   const baseDir = path.dirname(path.join(ROOT, rel));
-  const checkAnchor = anchorCheckedDocs.has(rel);
   for (const match of text.matchAll(linkRe)) {
     const rawTarget = match[1].trim();
     if (
@@ -156,7 +141,7 @@ for (const rel of allMd) {
       errors.push(`[broken-link] ${rel} -> (${rawTarget}) target does not exist`);
       continue;
     }
-    if (checkAnchor && anchorRaw && resolved.endsWith('.md')) {
+    if (anchorRaw && resolved.endsWith('.md') && !/^L\d+(-L\d+)?$/.test(anchorRaw)) {
       const anchor = decodeURIComponent(anchorRaw);
       const anchors = getAnchors(resolved);
       if (!anchors.has(anchor) && !anchors.has(anchor.toLowerCase())) {
@@ -175,5 +160,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `check-docs PASS (${allMd.length} markdown files scanned, 0 conflicts, unique Dxx/ADR IDs, ADR statuses & core anchors valid).`,
+  `check-docs PASS (${allMd.length} markdown files scanned, 0 conflicts, unique Dxx/ADR IDs, ADR statuses & all non-archive links/anchors valid).`,
 );

@@ -23,7 +23,7 @@
 
 ## 关联 ADR
 
-补充 [ADR-0019](0019-scholar-platform.md) 和 [ADR-0020](0020-shared-platform-deployment.md) 中的账号开通方式。见[首期要求](../specs/scholar-platform.md)和[任务](../TASKS.md#多学者平台首期补充任务)。
+补充 [ADR-0019](0019-scholar-platform.md) 和 [ADR-0020](0020-shared-platform-deployment.md) 中的账号开通方式。见[首期要求](../specs/scholar-platform.md)和[任务](../discovery/archive/tasks-2026-12-23.md#多学者平台首期补充任务)。
 
 ## 状态变更记录
 

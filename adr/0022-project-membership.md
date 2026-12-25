@@ -23,7 +23,7 @@
 
 ## 关联 ADR
 
-沿用 [ADR-0020](0020-shared-platform-deployment.md) 的统一账号体系，与 [ADR-0021](0021-invitation-registration.md) 的平台注册邀请分别处理。见[首期要求](../specs/scholar-platform.md)和[任务](../TASKS.md#多学者平台首期补充任务)。
+沿用 [ADR-0020](0020-shared-platform-deployment.md) 的统一账号体系，与 [ADR-0021](0021-invitation-registration.md) 的平台注册邀请分别处理。见[首期要求](../specs/scholar-platform.md)和[任务](../discovery/archive/tasks-2026-12-23.md#多学者平台首期补充任务)。
 
 ## 状态变更记录
 

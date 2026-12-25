@@ -42,7 +42,7 @@
 | [query-isolation.md](query-isolation.md) | 工程 Q07.06 / Q10 返回顺序、漏通知与重连 | 内存模拟通过，真实授权、缓存和服务端未验 |
 | [release-files-and-routes.md](release-files-and-routes.md) | Q10、Q12-S01 公开文件与分期路径 | 原型带入样表，本地服务全局回退，实际撤回与托管未验 |
 | [scholar-platform.md](scholar-platform.md) | 多学者研究平台的首期范围、[账号与项目权限](scholar-platform.md#账号与项目权限) | 已确认，具体交互和验收用例待细化 |
-| [research-workflow.md](research-workflow.md) | 五阶段学术工作流（Q16–Q25）及 [D06 录入与关联](research-workflow.md#录入与关联) | 已确认要求和候选设计分列。进度见[决策队列](../TASKS.md#五阶段使用工作流决策队列) |
+| [research-workflow.md](research-workflow.md) | 五阶段学术工作流（Q16–Q25）及 [D06 录入与关联](research-workflow.md#录入与关联) | 已确认要求和候选设计分列。进度见[决策队列](../discovery/archive/tasks-2026-12-23.md#五阶段使用工作流决策队列) |
 | [acceptance-checklist.md](acceptance-checklist.md) | Q15 四阶段可执行验收检查表（追溯 Q01–Q14，承接 ADR-0018） | 框架已建，全部条目未执行；具体阈值随详细 Specs 补充 |
 
 ## 候选规范领域

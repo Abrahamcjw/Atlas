@@ -26,7 +26,7 @@
 
 补充 [ADR-0019](0019-scholar-platform.md) 中的前后台部署选择。沿用 [ADR-0013](0013-data-storage-and-release-isolation.md) 的版本隔离、[ADR-0014](0014-backend-services-and-access-isolation.md) 的权限分工和 [ADR-0015](0015-deployment-routing-and-migration.md) 的发布规则。
 
-[首期要求](../specs/scholar-platform.md) · [任务](../TASKS.md#多学者平台首期补充任务)
+[首期要求](../specs/scholar-platform.md) · [任务](../discovery/archive/tasks-2026-12-23.md#多学者平台首期补充任务)
 
 ## 状态变更记录
 

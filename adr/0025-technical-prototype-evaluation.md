@@ -21,7 +21,7 @@
 
 ## 影响
 
-沿用原问题编号和[开发流程](../engineering/workflow.md#技术方案试用)。原型与正式应用可以共用任务和判断条件，减少两套实现长期同步的工作。试用记录须能区分版本、测试数据和模拟范围。
+沿用原问题编号和[开发流程](../engineering/workflow.md#历史记录技术方案试用已被-adr-0028-替代)。原型与正式应用可以共用任务和判断条件，减少两套实现长期同步的工作。试用记录须能区分版本、测试数据和模拟范围。
 
 本决定补充 [ADR-0003](0003-discovery-and-engineering.md)。[前端架构](0010-frontend-architecture.md)与[分阶段验收](0018-acceptance-and-verification-framework.md)继续有效。本次未决定原型版本的保存方式，未授权新开发、提交或部署。
 

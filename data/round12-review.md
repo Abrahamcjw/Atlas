@@ -10,4 +10,4 @@
 
 独立复跑三组参考检查共 19 项通过，另跑 [版本显示](../tests/demo-edition-control.mjs) 和 [混合表](../tests/demo-disposition-control.mjs) 复现上述差异。修订限于参考检查，原型差异仍在。按 [ADR-0025](../adr/0025-technical-prototype-evaluation.md) 分开记录开发者复验、用户试用和正式验收。
 
-末次核对已区分上批浏览器观察和本批函数复算。[讨论](../discovery/topics/specs-review.md#第十二批)、[术语](../glossary.md)、[任务记录](../TASKS.md#第十二批验证记录)及[验收交接](../specs/acceptance-checklist.md#第十二批并行验证交接)一致。按[复跑说明](../tests/README.md#第十二批并行验证)独立复跑主仓 143 项全过，含上述 19 项。正式验收状态未变。
+末次核对已区分上批浏览器观察和本批函数复算。[讨论](../discovery/topics/specs-review.md#第十二批)、[术语](../glossary.md)、[任务记录](../discovery/archive/tasks-2026-12-23.md#第十二批验证记录)及[验收交接](../specs/acceptance-checklist.md#第十二批并行验证交接)一致。按[复跑说明](../tests/README.md#第十二批并行验证)独立复跑主仓 143 项全过，含上述 19 项。正式验收状态未变。
