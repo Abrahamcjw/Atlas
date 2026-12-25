@@ -11,6 +11,8 @@
 | D05 | [AI 辅助工程约束](topics/ai-engineering-workflow.md) | 工程、运营 | 探索中 | ADR-0003 |
 | D06 | [多学者平台与前端调研](topics/scholar-platform.md) · [双站界面对照](topics/palladio-nodegoat-ui.md) · [交互实拍](topics/ui-visual-review.md) · [调研汇总](topics/frontend-reconciliation.md) · [nodegoat 源码](topics/nodegoat-architecture.md) | 产品、交互、资料维护 | 探索中（D06.01–D06.08 权限核心已确认） | [ADR-0019](../adr/0019-scholar-platform.md)、[ADR-0020](../adr/0020-shared-platform-deployment.md)、[ADR-0024](../adr/0024-account-and-project-permissions.md)、[账号与项目权限](../specs/scholar-platform.md#账号与项目权限) |
 | D07 | [技术方案的原型试用与迭代](topics/prototype-evaluation.md) | 使用场景、工程、交互 | 已结束。3/3 已确认，分阶段试用、独立版本库与重要网页存档、[按问题编号互引](topics/prototype-evaluation.md#d0703-如何核对两处的试用结论) | [阶段 04 后续任务](../TASKS.md#04-应用技术架构总体方向已确认)、[D05](topics/ai-engineering-workflow.md)、[ADR-0025](../adr/0025-technical-prototype-evaluation.md)、[ADR-0026](../adr/0026-demo-version-retention.md)、[ADR-0018](../adr/0018-acceptance-and-verification-framework.md) |
+| D08 | [局部历史旅行研究 Demo](topics/historical-journey-demo.md) | 历史研究、产品、交互、工程 | 探索中 | D02、D03、D09、Q03–Q06、Q08、Q21–Q25 |
+| D09 | [Plain 可配置研究工作空间](topics/configurable-research-workspace.md) | 产品、交互、工程、跨课题复用 | 探索中 | D03、D06、D08、Q06、Q08、Q09、Q16.01、Q20–Q25 |
 
 编号仅用于探索跟踪，不代表正式需求或任务。当前内容为此前讨论的简要整理，后续按主题补充。
 
