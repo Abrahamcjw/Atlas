@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C01.Q05 示意图 — 时间-海拔折线轴 & 40%/60% 通用编辑器</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #b91c1c;
+      --stage-adapt: #64748b;
+      --stage-glacier: #2563eb;
+      --stage-ridge: #d97706;
+      --stage-summit: #b91c1c;
+      --stage-descent: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* Top Mode Switcher */
+    .topbar {
+      height: 48px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .brand {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .mode-tabs {
+      display: flex;
+      gap: 24px;
+      height: 100%;
+    }
+    .mode-tab {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      height: 100%;
+      padding: 0 4px;
+      position: relative;
+    }
+    .mode-tab.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .mode-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+    .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    .view.active { display: flex; }
+
+    /* ===== VIEW 1: Reader Mode (Map + Linked Time-Elevation Dock) ===== */
+    .map-mock {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background:
+        radial-gradient(circle at 74% 28%, rgba(185, 28, 28, 0.05), transparent 42%),
+        linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .map-hint {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      font-size: 12px;
+      line-height: 1.6;
+      max-width: 340px;
+    }
+    .map-hint strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .map-stats {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      font-size: 12px;
+      display: flex;
+      gap: 16px;
+    }
+    .stat-item span { display: block; color: var(--text-muted); font-size: 11px; }
+    .stat-item strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .map-svg { width: 88%; height: 84%; max-width: 980px; }
+
+    .timeline-dock {
+      height: 172px;
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 20px 12px;
+    }
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .stage-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+    .legend-item:hover { border-color: var(--border); color: var(--text); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .scale-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      border-color: var(--text);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .chart-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      user-select: none;
+    }
+    .chart-svg { width: 100%; height: 100%; display: block; }
+    .handle { cursor: ew-resize; }
+    .window-rect { cursor: grab; }
+    .window-rect:active { cursor: grabbing; }
+
+    /* ===== VIEW 2: Universal Editor (Top 40% Chart / Bottom 60% Editor) ===== */
+    .editor-top {
+      height: 40%;
+      min-height: 220px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 24px;
+    }
+    .editor-top-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .editor-top-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .editor-bottom {
+      height: 60%;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      background: var(--bg-subtle);
+    }
+    .node-list-pane {
+      border-right: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .pane-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .node-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+    .node-row {
+      padding: 10px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .node-row:hover { background: #f8fafc; }
+    .node-row.active { background: #fef2f2; border-left: 3px solid var(--accent); padding-left: 13px; }
+    .node-row-meta { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+    .form-pane {
+      padding: 20px 28px;
+      overflow-y: auto;
+      background: #fff;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
+      gap: 16px;
+      max-width: 820px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.span-2 { grid-column: span 2; }
+    .field.span-3 { grid-column: span 3; }
+    .field label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+      background: #fff;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--text);
+    }
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>C01.Q05 交互示意图</span>
+      <span class="tag">时间顺序横轴 · 多色阶段 · 地图路线严格裁切 · 40/60 通用编辑</span>
+    </div>
+    <nav class="mode-tabs">
+      <button class="mode-tab active" data-target="reader">1. 阅读态（地图 + 底部时间海拔轴）</button>
+      <button class="mode-tab" data-target="editor">2. 通用编辑态（上 40% 折线 / 下 60% 编辑区）</button>
+    </nav>
+  </header>
+
+  <!-- VIEW 1: READER -->
+  <section id="reader" class="view active">
+    <div class="map-mock">
+      <div class="map-hint">
+        <strong>示意地图视口（随下方双竖线严格裁切）</strong>
+        灰虚线 = 区间外历史走廊；彩色实线 & 高亮标点 = 当前双竖线区间内实际激活路段。拖动下方左右竖线或点击阶段色标，观察地图路线即时裁切。
+      </div>
+      <div class="map-stats">
+        <div class="stat-item"><span>当前时间窗口</span><strong id="stat-time">05-17 → 05-25 18:00</strong></div>
+        <div class="stat-item"><span>激活路段</span><strong id="stat-seg">8 / 8 段</strong></div>
+        <div class="stat-item"><span>区间内标点</span><strong id="stat-pts">9 / 9 个</strong></div>
+      </div>
+      <svg id="map-svg" class="map-svg" viewBox="0 0 860 360"></svg>
+    </div>
+
+    <div class="timeline-dock">
+      <div class="dock-header">
+        <div class="stage-legend" id="stage-legend"></div>
+        <div class="scale-controls">
+          <button class="pill-btn active" data-scale="nonlinear">非线性时间轴（冲顶逐时展开）</button>
+          <button class="pill-btn" data-scale="linear">等距事件序</button>
+          <button class="pill-btn" id="btn-reset">重置全段</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="timeline-svg" class="chart-svg" viewBox="0 0 1000 112" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: UNIVERSAL 40% / 60% EDITOR -->
+  <section id="editor" class="view">
+    <div class="editor-top">
+      <div class="editor-top-head">
+        <h2>上 40%：实时时间-海拔折线预览（点击节点直接编辑，支持多色预设阶段）</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-outline" id="btn-add-node">+ 新增时间节点</button>
+          <button class="btn-primary" id="btn-export-hint">模拟保存草稿</button>
+        </div>
+      </div>
+      <div style="flex:1; min-height:0;">
+        <svg id="editor-svg" class="chart-svg" viewBox="0 0 1000 140" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+
+    <div class="editor-bottom">
+      <aside class="node-list-pane">
+        <div class="pane-head">
+          <span>时间轴节点列表（按时间顺序）</span>
+          <span id="editor-count" style="color:var(--text-muted); font-weight:400;"></span>
+        </div>
+        <div class="node-list" id="editor-node-list"></div>
+      </aside>
+      <main class="form-pane">
+        <div style="font-size:14px; font-weight:600; margin-bottom:14px;">下 60%：节点属性与阶段色编辑区（修改即时反映到上方折线）</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>时间标签（横轴）</label>
+            <input id="f-time" type="text" />
+          </div>
+          <div class="field">
+            <label>地点 / 事件简称</label>
+            <input id="f-name" type="text" />
+          </div>
+          <div class="field">
+            <label>海拔高度 m（纵轴）</label>
+            <input id="f-elev" type="number" min="4500" max="9000" step="10" />
+          </div>
+          <div class="field">
+            <label>预设事件阶段（决定折线色段）</label>
+            <select id="f-stage">
+              <option value="glacier">冰川推进（蓝 #2563EB）</option>
+              <option value="ridge">北坳与山脊（琥珀 #D97706）</option>
+              <option value="summit">冲顶生死段（深红 #B91C1C）</option>
+              <option value="descent">下撤会合（青灰 #0F766E）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>时间精度</label>
+            <select id="f-precision">
+              <option value="exact">精确时刻</option>
+              <option value="inferred">回推/约计时刻</option>
+              <option value="missing">史料缺失日期</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>含异说标记</label>
+            <select id="f-dispute">
+              <option value="no">无异说</option>
+              <option value="yes">含同代/口述异说</option>
+            </select>
+          </div>
+          <div class="field span-3">
+            <label>事件摘要（纯白详情卡正文，不放工程黑话）</label>
+            <textarea id="f-note" rows="3"></textarea>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <script>
+    const STAGES = {
+      glacier: { label: '冰川推进', color: '#2563eb' },
+      ridge:   { label: '北坳与山脊', color: '#d97706' },
+      summit:  { label: '冲顶生死段', color: '#b91c1c' },
+      descent: { label: '下撤会合', color: '#0f766e' },
+    };
+
+    const DATA = [
+      { id: 'n1', time: '05-17', name: 'BC 大本营', elev: 5120, stage: 'glacier', precision: 'exact', dispute: 'no', mapX: 90, mapY: 295, note: '突击队自 5120m 绒布寺大本营出发，开始第四次冲顶行军。' },
+      { id: 'n2', time: '05-19', name: 'C3 东绒布', elev: 6400, stage: 'glacier', precision: 'exact', dispute: 'no', mapX: 210, mapY: 255, note: '沿东绒布冰川推进至 6400m 前进营地，筹备翻越北坳。' },
+      { id: 'n3', time: '05-20', name: '【缺失日】', elev: 6700, stage: 'glacier', precision: 'missing', dispute: 'no', mapX: 290, mapY: 230, note: '现存公开逐日史料缺 5 月 20 日具体行军记录，显式保留空缺。' },
+      { id: 'n4', time: '05-21', name: '北坳 7007m', elev: 7007, stage: 'ridge', precision: 'exact', dispute: 'no', mapX: 380, mapY: 200, note: '翻越北坳冰雪陡壁建立 4 号营地（1960 口径 7007m）。' },
+      { id: 'n5', time: '05-23 22:00', name: '突击营地 8500m', elev: 8500, stage: 'ridge', precision: 'exact', dispute: 'no', mapX: 520, mapY: 138, note: '建立 8500m 突击营地，清点余氧 8 筒，接信号弹通知次日好天气。' },
+      { id: 'n6', time: '05-24 ~14:00', name: '第二台阶', elev: 8600, stage: 'summit', precision: 'inferred', dispute: 'yes', mapX: 615, mapY: 105, note: '鏖战约 5 小时，刘连满搭人梯、屈银华脱靴打锥突破绝壁。' },
+      { id: 'n7', time: '05-24 ~19:00', name: '8700m 留守处', elev: 8700, stage: 'summit', precision: 'inferred', dispute: 'no', mapX: 680, mapY: 88, note: '刘连满力竭留守关阀存氧，王富洲、贡布、屈银华继续夜间突击。' },
+      { id: 'n8', time: '05-25 04:20', name: '珠峰顶峰', elev: 8848, stage: 'summit', precision: 'exact', dispute: 'yes', mapX: 765, mapY: 54, note: '凌晨 04:20 夜间登顶（1960 口径 8882m），停留约 15 分钟。' },
+      { id: 'n9', time: '05-25 18:00', name: '返抵 8500m', elev: 8500, stage: 'descent', precision: 'inferred', dispute: 'yes', mapX: 545, mapY: 162, note: '天亮后与刘连满会合分吸余氧，四人安全返抵 8500m（18:00/21:00 两说并列）。' },
+    ];
+
+    // Non-linear X positions (compress May 17-23, expand May 24-25 hourly summit push)
+    const NONLINEAR_X = [4, 15, 23, 33, 47, 60, 72, 85, 96];
+
+    let scaleMode = 'nonlinear';
+    let range = [0, 100]; // percent 0..100
+    let activeEditorIdx = 5;
+
+    function getNodePct(i) {
+      if (scaleMode === 'nonlinear') return NONLINEAR_X[i] ?? (4 + (i / Math.max(1, DATA.length - 1)) * 92);
+      return 4 + (i / Math.max(1, DATA.length - 1)) * 92;
+    }
+
+    function yOfElev(e, top, bottom) {
+      return bottom - ((e - 4800) / (9000 - 4800)) * (bottom - top);
+    }
+
+    // Build Legend
+    const legendEl = document.getElementById('stage-legend');
+    Object.entries(STAGES).forEach(([key, st]) => {
+      const el = document.createElement('span');
+      el.className = 'legend-item';
+      el.innerHTML = `<i class="dot" style="background:${st.color}"></i>${st.label}`;
+      el.onclick = () => {
+        const idxs = DATA.map((d, i) => d.stage === key ? i : -1).filter(i => i >= 0);
+        if (idxs.length) {
+          range = [Math.max(0, getNodePct(idxs[0]) - 2), Math.min(100, getNodePct(idxs[idxs.length - 1]) + 2)];
+          renderReader();
+        }
+      };
+      legendEl.appendChild(el);
+    });
+
+    function renderReader() {
+      const inRangeFlags = DATA.map((_, i) => {
+        const p = getNodePct(i);
+        return p >= range[0] && p <= range[1];
+      });
+      const activeIndices = inRangeFlags.map((v, i) => v ? i : -1).filter(i => i >= 0);
+
+      // Update stats
+      document.getElementById('stat-pts').textContent = `${activeIndices.length} / ${DATA.length} 个`;
+      const activeSegs = Math.max(0, activeIndices.length - 1);
+      document.getElementById('stat-seg').textContent = `${activeSegs} / ${DATA.length - 1} 段`;
+      if (activeIndices.length) {
+        document.getElementById('stat-time').textContent =
+          `${DATA[activeIndices[0]].time} → ${DATA[activeIndices[activeIndices.length - 1]].time}`;
+      } else {
+        document.getElementById('stat-time').textContent = '无节点命中';
+      }
+
+      // 1. Render Mock Map with STRICT route clipping
+      const mapSvg = document.getElementById('map-svg');
+      let mapHtml = '';
+      // Full ghost route
+      const fullPts = DATA.map(d => `${d.mapX},${d.mapY}`).join(' ');
+      mapHtml += `<polyline points="${fullPts}" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="6 5" />`;
+      // Clipped multi-color active segments
+      for (let i = 0; i < DATA.length - 1; i++) {
+        if (inRangeFlags[i] && inRangeFlags[i + 1]) {
+          const a = DATA[i], b = DATA[i + 1];
+          const color = STAGES[b.stage].color;
+          mapHtml += `<line x1="${a.mapX}" y1="${a.mapY}" x2="${b.mapX}" y2="${b.mapY}" stroke="${color}" stroke-width="4.5" stroke-linecap="round" />`;
+        }
+      }
+      // Nodes
+      DATA.forEach((d, i) => {
+        const active = inRangeFlags[i];
+        const color = STAGES[d.stage].color;
+        if (active) {
+          mapHtml += `<circle cx="${d.mapX}" cy="${d.mapY}" r="11" fill="${color}" fill-opacity="0.16" />`;
+          mapHtml += `<circle cx="${d.mapX}" cy="${d.mapY}" r="5.5" fill="${color}" stroke="#fff" stroke-width="2" />`;
+          mapHtml += `<text x="${d.mapX}" y="${d.mapY - 14}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a" stroke="#fff" stroke-width="3" paint-order="stroke">${d.name}</text>`;
+        } else {
+          mapHtml += `<circle cx="${d.mapX}" cy="${d.mapY}" r="3.5" fill="#94a3b8" stroke="#fff" stroke-width="1.5" />`;
+        }
+      });
+      mapSvg.innerHTML = mapHtml;
+
+      // 2. Render Time-Elevation SVG
+      const svg = document.getElementById('timeline-svg');
+      const W = 1000, TOP = 16, BOT = 76;
+      const xOf = (pct) => 20 + (pct / 100) * (W - 40);
+      let h = '';
+
+      // Subtle elevation grid
+      [5000, 7000, 8848].forEach(e => {
+        const y = yOfElev(e, TOP, BOT);
+        h += `<line x1="20" y1="${y}" x2="${W-20}" y2="${y}" stroke="#f1f5f9" stroke-width="1" />`;
+        h += `<text x="2" y="${y+3}" font-size="9" fill="#94a3b8">${e}m</text>`;
+      });
+
+      // Multi-color segments (muted outside range, vivid inside range)
+      for (let i = 0; i < DATA.length - 1; i++) {
+        const x1 = xOf(getNodePct(i)), y1 = yOfElev(DATA[i].elev, TOP, BOT);
+        const x2 = xOf(getNodePct(i + 1)), y2 = yOfElev(DATA[i + 1].elev, TOP, BOT);
+        const active = inRangeFlags[i] && inRangeFlags[i + 1];
+        const color = STAGES[DATA[i + 1].stage].color;
+        const dash = DATA[i + 1].precision === 'missing' ? 'stroke-dasharray="4 4"' : '';
+        h += `<polygon points="${x1},${BOT} ${x1},${y1} ${x2},${y2} ${x2},${BOT}" fill="${color}" fill-opacity="${active ? 0.14 : 0.03}" />`;
+        h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-opacity="${active ? 1 : 0.25}" stroke-width="${active ? 2.6 : 1.5}" ${dash} />`;
+      }
+
+      // Brush window & handles
+      const rx1 = xOf(range[0]), rx2 = xOf(range[1]);
+      h += `<rect class="window-rect" data-drag="window" x="${rx1}" y="${TOP-6}" width="${Math.max(4, rx2-rx1)}" height="${BOT-TOP+12}" fill="rgba(15,23,42,0.03)" />`;
+      h += `<line class="handle" data-drag="start" x1="${rx1}" y1="${TOP-8}" x2="${rx1}" y2="${BOT+8}" stroke="#0f172a" stroke-width="2.5" />`;
+      h += `<rect class="handle" data-drag="start" x="${rx1-6}" y="${TOP-10}" width="12" height="10" rx="2" fill="#0f172a" />`;
+      h += `<line class="handle" data-drag="end" x1="${rx2}" y1="${TOP-8}" x2="${rx2}" y2="${BOT+8}" stroke="#0f172a" stroke-width="2.5" />`;
+      h += `<rect class="handle" data-drag="end" x="${rx2-6}" y="${TOP-10}" width="12" height="10" rx="2" fill="#0f172a" />`;
+
+      // Nodes & Time ticks
+      DATA.forEach((d, i) => {
+        const x = xOf(getNodePct(i)), y = yOfElev(d.elev, TOP, BOT);
+        const active = inRangeFlags[i];
+        const color = STAGES[d.stage].color;
+        h += `<circle cx="${x}" cy="${y}" r="${active ? 4.5 : 3}" fill="${d.precision === 'missing' ? '#fff' : color}" stroke="${color}" stroke-width="2" fill-opacity="${active ? 1 : 0.4}" />`;
+        h += `<text x="${x}" y="${BOT+20}" text-anchor="middle" font-size="10" fill="${active ? '#0f172a' : '#94a3b8'}" font-weight="${active ? 600 : 400}">${d.time}</text>`;
+      });
+
+      svg.innerHTML = h;
+    }
+
+    // Drag logic for Timeline handles
+    const tlSvg = document.getElementById('timeline-svg');
+    let dragState = null;
+    tlSvg.addEventListener('pointerdown', (e) => {
+      const mode = e.target.getAttribute('data-drag');
+      if (!mode) return;
+      const rect = tlSvg.getBoundingClientRect();
+      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      dragState = { mode, initRange: [...range], startPct: pct };
+      tlSvg.setPointerCapture(e.pointerId);
+    });
+    tlSvg.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      const rect = tlSvg.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      const delta = pct - dragState.startPct;
+      if (dragState.mode === 'start') {
+        range[0] = Math.max(0, Math.min(range[1] - 4, dragState.initRange[0] + delta));
+      } else if (dragState.mode === 'end') {
+        range[1] = Math.min(100, Math.max(range[0] + 4, dragState.initRange[1] + delta));
+      } else {
+        const w = dragState.initRange[1] - dragState.initRange[0];
+        let s = Math.max(0, Math.min(100 - w, dragState.initRange[0] + delta));
+        range = [s, s + w];
+      }
+      renderReader();
+    });
+    tlSvg.addEventListener('pointerup', () => { dragState = null; });
+
+    document.querySelectorAll('[data-scale]').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-scale]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        scaleMode = btn.getAttribute('data-scale');
+        renderReader();
+      };
+    });
+    document.getElementById('btn-reset').onclick = () => { range = [0, 100]; renderReader(); };
+
+    // ===== VIEW 2: EDITOR RENDER =====
+    function renderEditor() {
+      document.getElementById('editor-count').textContent = `${DATA.length} 个节点`;
+      const listEl = document.getElementById('editor-node-list');
+      listEl.innerHTML = DATA.map((d, i) => `
+        <div class="node-row ${i === activeEditorIdx ? 'active' : ''}" data-idx="${i}">
+          <div>
+            <div style="font-weight:600; display:flex; align-items:center; gap:6px;">
+              <i class="dot" style="background:${STAGES[d.stage].color}"></i>${d.name}
+            </div>
+            <div class="node-row-meta">${d.time} · ${STAGES[d.stage].label}</div>
+          </div>
+          <div style="font-variant-numeric:tabular-nums; font-weight:600;">${d.elev}m</div>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('.node-row').forEach(r => {
+        r.onclick = () => { activeEditorIdx = Number(r.dataset.idx); syncForm(); renderEditor(); };
+      });
+
+      const svg = document.getElementById('editor-svg');
+      const W = 1000, TOP = 18, BOT = 105;
+      const xOf = (i) => 36 + (i / Math.max(1, DATA.length - 1)) * (W - 72);
+      let h = '';
+      for (let i = 0; i < DATA.length - 1; i++) {
+        const x1 = xOf(i), y1 = yOfElev(DATA[i].elev, TOP, BOT);
+        const x2 = xOf(i + 1), y2 = yOfElev(DATA[i + 1].elev, TOP, BOT);
+        const color = STAGES[DATA[i + 1].stage].color;
+        h += `<polygon points="${x1},${BOT} ${x1},${y1} ${x2},${y2} ${x2},${BOT}" fill="${color}" fill-opacity="0.12" />`;
+        h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.6" />`;
+      }
+      DATA.forEach((d, i) => {
+        const x = xOf(i), y = yOfElev(d.elev, TOP, BOT);
+        const color = STAGES[d.stage].color;
+        const sel = i === activeEditorIdx;
+        if (sel) h += `<circle cx="${x}" cy="${y}" r="10" fill="${color}" fill-opacity="0.18" />`;
+        h += `<circle data-pick="${i}" style="cursor:pointer" cx="${x}" cy="${y}" r="${sel ? 6 : 4.5}" fill="${color}" stroke="#fff" stroke-width="2" />`;
+        h += `<text x="${x}" y="${BOT+22}" text-anchor="middle" font-size="10.5" fill="${sel ? '#0f172a' : '#64748b'}" font-weight="${sel ? 700 : 400}">${d.time}</text>`;
+      });
+      svg.innerHTML = h;
+      svg.querySelectorAll('[data-pick]').forEach(c => {
+        c.onclick = () => { activeEditorIdx = Number(c.getAttribute('data-pick')); syncForm(); renderEditor(); };
+      });
+    }
+
+    function syncForm() {
+      const d = DATA[activeEditorIdx];
+      document.getElementById('f-time').value = d.time;
+      document.getElementById('f-name').value = d.name;
+      document.getElementById('f-elev').value = d.elev;
+      document.getElementById('f-stage').value = d.stage;
+      document.getElementById('f-precision').value = d.precision;
+      document.getElementById('f-dispute').value = d.dispute;
+      document.getElementById('f-note').value = d.note;
+    }
+
+    ['f-time', 'f-name', 'f-elev', 'f-stage', 'f-precision', 'f-dispute', 'f-note'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        const d = DATA[activeEditorIdx];
+        d.time = document.getElementById('f-time').value;
+        d.name = document.getElementById('f-name').value;
+        d.elev = Number(document.getElementById('f-elev').value) || d.elev;
+        d.stage = document.getElementById('f-stage').value;
+        d.precision = document.getElementById('f-precision').value;
+        d.dispute = document.getElementById('f-dispute').value;
+        d.note = document.getElementById('f-note').value;
+        renderEditor();
+        renderReader();
+      });
+    });
+
+    document.getElementById('btn-add-node').onclick = () => {
+      DATA.push({
+        id: 'n' + (DATA.length + 1),
+        time: '05-26',
+        name: '新节点',
+        elev: 7600,
+        stage: 'descent',
+        precision: 'exact',
+        dispute: 'no',
+        mapX: 460,
+        mapY: 190,
+        note: '新增时间节点示例。'
+      });
+      NONLINEAR_X.push(98);
+      activeEditorIdx = DATA.length - 1;
+      syncForm();
+      renderEditor();
+      renderReader();
+    };
+
+    document.getElementById('btn-export-hint').onclick = () => {
+      alert('示意动作：已将当前时间-海拔折线与阶段配色写入草稿状态（正式实现将联动地图预览与撤回栈）。');
+    };
+
+    // Switch Reader / Editor views
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.target).classList.add('active');
+      };
+    });
+
+    renderReader();
+    syncForm();
+    renderEditor();
+  </script>
+</body>
+</html>

@@ -13,6 +13,7 @@
 - `scripts/serve.mjs`：零依赖本地服务器，兼容历史分期路径，并接收本地测试留言。
 - `scripts/verify.mjs`：检查复刻页面仍含原有地图内容，同时确认不会再访问旧反馈库。
 - `src/`、`shared/`：新应用的界面与共享历史业务模块。
+- `cases/`：按 [ADR-0028](adr/0028-case-driven-vertical-slices.md) 独立运行的单案例高密度垂直切片（各自维护独立 `package.json` 与离线资产，不污染主仓 `src/` 构建；首案见 [cases/everest-1960-north/](cases/everest-1960-north/README.md)）。
 
 ## 本地运行
 

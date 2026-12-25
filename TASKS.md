@@ -4,7 +4,7 @@
 
 **当前开发方法已按 [ADR-0028](adr/0028-case-driven-vertical-slices.md) 切换为「单案例高密度独立垂直切片驱动」**。
 
-**下一步是将 Case-01「1960 人类首次从北坡登顶珠峰」迁入主仓 `cases/everest-1960-north/` 并完成人工核验**，随后按案例矩阵推进下一个边界压力案例。
+**下一步是对 [Case-01（1960 人类首次从北坡登顶珠峰）](cases/everest-1960-north/README.md) 完成人工核验与交互手感反馈**，随后按案例矩阵推进下一个边界压力案例。
 
 - **ADR 清理已完成**：[adr/README.md](adr/README.md) 共 28 份，保留 13 份通用底层标准与新 `ADR-0028` 为 `Accepted`；过早进入通用大平台/多人权限/部署/双端适配的 9 份 ADR 已置 `Suspended`；`ADR-0025`、`ADR-0026` 已由 `ADR-0028` 替代（`Superseded`）。
 - **旧任务清零归档**：此前积压的 114 条通用大平台待办（Q01–Q15 细化、PALL-01–08、D06 权限与 Q19.03–Q25 队列）已完整归档至 [tasks-2026-12-23.md](discovery/archive/tasks-2026-12-23.md)，零丢失、按需查阅，不再拖累当前迭代。
@@ -42,7 +42,7 @@
 - [x] 2026-12-23 新建 [ADR-0028](adr/0028-case-driven-vertical-slices.md)，关停/暂停过时 ADR（9 份 `Suspended`、2 份 `Superseded`），归档旧任务表并精简 `TASKS.md` 与 [engineering/workflow.md](engineering/workflow.md)。
 - [x] **Case-01 颗粒度对齐**：2026-12-23 完成 `C01.Q01–Q03`（全部确认 C），2026-12-24 完成 `C01.Q04–Q08`，确定 RFC 7946 四级空间确定度、主次分层时间与透气前端、本地 1922 RGS 高清 TPS 瓦片金字塔与影像/人物档案。
 - [x] **Case-01 史料与测绘核验**：完成 [1960-珠穆朗玛峰北坡首登-史料核验.md](data/references/1960-珠穆朗玛峰北坡首登-史料核验.md)，采样 172 点 AWS Terrarium z12 真实 DEM 走廊并本地下载 1922 RGS 高清原图。
-- [ ] **Case-01 最小可行垂直切片交付与人工核验**：独立项目 `H:\great-game-cases\everest-1960-north\` 已搭建并运行于 `http://127.0.0.1:5181/`，待迁入主仓 `cases/everest-1960-north/` 并由用户逐条核验反馈。
+- [ ] **Case-01 最小可行垂直切片交付与人工核验**：独立切片已纳入主仓 [cases/everest-1960-north/](cases/everest-1960-north/README.md)（独立运行于 `http://127.0.0.1:5181/`，详细对齐表见 [Case-01 TASKS](cases/everest-1960-north/TASKS.md)），待用户逐条核验并反馈交互手感。
 
 ---
 
