@@ -1,7 +1,7 @@
 # ADR-0019 多学者研究平台与在线维护
 
 - 日期：2026-12-16
-- 状态：Accepted（用户本人确认，尚未实施）
+- 状态：Suspended（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停，待多案例垂直切片积累成熟进入通用平台收敛期后按需恢复）
 - 范围：正式产品的服务对象、登录、在线维护、托管与首期功能
 
 ## 产品与首期范围
@@ -50,3 +50,4 @@
 | 2026-12-16 | Accepted | Accepted | 补充首期部署、邀请注册、项目邀请及编辑授权的关联决策。原决策不变 |
 | 2026-12-16 | Accepted | Accepted | 将原 ADR-0021–0023 关联链接统一指向合并后的 [ADR-0024](0024-account-and-project-permissions.md)，原决策不变 |
 | 2026-12-17 | Accepted | Accepted | 补列 ADR-0007，关联 D06.05–08 已确认的权限规则。原决策不变 |
+| 2026-12-23 | Accepted | Suspended | 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停通用大平台/多人/部署/双端适配推进，先完成多维度单案例独立垂直切片验证；待进入通用平台收敛阶段按需恢复 |

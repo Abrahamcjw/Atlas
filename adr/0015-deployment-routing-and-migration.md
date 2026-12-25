@@ -5,7 +5,7 @@
 > 平台适用范围（2026-12-17）。依据 [ADR-0019](0019-scholar-platform.md)，第 3 项的 12 条历史分期路径仅对应大博弈项目。其他项目使用各自的路由，具体格式待定。
 
 - 日期：2026-12-16
-- 状态：Accepted（由 Codex 受用户授权代为确认；实际线上部署、账号开通、域名切换及收费/绑卡均未授权）
+- 状态：Suspended（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停，待多案例垂直切片积累成熟进入通用平台收敛期后按需恢复）
 - 范围：Q12，代码主仓、托管方向、过渡域名、基线与重构分阶段交付及历史路径路由隔离规则
 
 ## 背景
@@ -64,3 +64,4 @@
 | 2026-12-16 | Accepted | Accepted | 补充源码实查的 6 条原版实际历史分期路径（`/map_data_period0/period0_map`–`/map_data_period5/period5_map`，不改变决策方向） |
 | 2026-12-16 | Accepted | Accepted | 按 Codex 复核补全 `data-tw`/`data-en`/`data-ru` 6 条带 `.html` 相对链接核实，明确 12 条精确白名单例外、不放开任意 `.html` 与嵌套错误路径，并区分原版既有缺陷与重构版防嵌套目标 |
 | 2026-12-16 | Accepted | Accepted | 正式域名与管理归属由 [ADR-0019](0019-scholar-platform.md) 部分替代 |
+| 2026-12-23 | Accepted | Suspended | 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停通用大平台/多人/部署/双端适配推进，先完成多维度单案例独立垂直切片验证；待进入通用平台收敛阶段按需恢复 |

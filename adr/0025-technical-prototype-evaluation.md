@@ -1,7 +1,8 @@
 # ADR-0025：具体技术方案按开发进度分阶段试用
 
 - 日期：2026-12-18
-- 状态：Accepted
+- 状态：Superseded（2026-12-23 已被 [ADR-0028](0028-case-driven-vertical-slices.md) 替代）
+- Superseded by：[ADR-0028](0028-case-driven-vertical-slices.md)
 - 范围：D07.01，具体技术方案的试用、修改、复测和确认。
 
 ## 背景
@@ -33,3 +34,4 @@
 | 日期 | 原状态 | 新状态 | 原因 |
 | --- | --- | --- | --- |
 | 2026-12-18 | Proposed | Accepted | [D07.01 用户答复](../discovery/topics/prototype-evaluation.md#d0701-技术阶段怎样安排试用)确认 C |
+| 2026-12-23 | Accepted | Superseded | 原全量原型试用及存档方式由 [ADR-0028](0028-case-driven-vertical-slices.md) 的单案例高密度独立垂直切片驱动开发方法替代 |

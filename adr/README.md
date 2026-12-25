@@ -82,32 +82,33 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | 文件 | 状态 | 决策 |
 | --- | --- | --- |
 | [0001-repository-structure.md](0001-repository-structure.md) | Accepted | 已确认目录结构 |
-| [0002-adaptive-multi-layout.md](0002-adaptive-multi-layout.md) | Accepted | PC 与移动端独立布局，共用 Web 应用及业务模块 |
+| [0002-adaptive-multi-layout.md](0002-adaptive-multi-layout.md) | Suspended | PC 与移动端独立布局（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停，待通用平台收敛期恢复） |
 | [0003-discovery-and-engineering.md](0003-discovery-and-engineering.md) | Accepted | 自由探索与工程管理目录及工作流程 |
 | [0004-gis-data-standards.md](0004-gis-data-standards.md) | Accepted | Q01 空间数据标准与职责分离 |
-| [0005-historical-object-model.md](0005-historical-object-model.md) | Accepted | Q02 历史对象与关联模型。产品范围见 [ADR-0019](0019-scholar-platform.md) |
+| [0005-historical-object-model.md](0005-historical-object-model.md) | Accepted | Q02 历史对象与关联模型 |
 | [0006-historical-time-model.md](0006-historical-time-model.md) | Accepted | Q03 历史时间模型 |
-| [0007-historical-source-model.md](0007-historical-source-model.md) | Accepted | Q04 历史文献、记载与研究观点模型。产品范围见 [ADR-0019](0019-scholar-platform.md) |
-| [0008-map-engine-and-cartography.md](0008-map-engine-and-cartography.md) | Accepted | Q05 地图引擎与历史专题制图总体方向（正式替换须专项测试）。地图的服务对象见 [ADR-0019](0019-scholar-platform.md) |
-| [0009-coordinated-research-views.md](0009-coordinated-research-views.md) | Accepted | Q06 时空与关联研究视图联动总体方向。研究视图的服务对象见 [ADR-0019](0019-scholar-platform.md) |
-| [0010-frontend-architecture.md](0010-frontend-architecture.md) | Accepted | Q07 前端技术架构与自动化测试。前端的服务对象见 [ADR-0019](0019-scholar-platform.md) |
+| [0007-historical-source-model.md](0007-historical-source-model.md) | Accepted | Q04 历史文献、记载与研究观点模型 |
+| [0008-map-engine-and-cartography.md](0008-map-engine-and-cartography.md) | Accepted | Q05 地图引擎与历史专题制图总体方向 |
+| [0009-coordinated-research-views.md](0009-coordinated-research-views.md) | Accepted | Q06 时空与关联研究视图联动总体方向 |
+| [0010-frontend-architecture.md](0010-frontend-architecture.md) | Accepted | Q07 前端技术架构与自动化测试 |
 | [0011-research-visualization-components.md](0011-research-visualization-components.md) | Accepted | Q08 研究可视化组件选型（Codex 受托确认） |
-| [0012-device-compatibility-and-layout.md](0012-device-compatibility-and-layout.md) | Accepted | Q09 终端兼容、双布局切换与降级策略（Codex 受托确认） |
-| [0013-data-storage-and-release-isolation.md](0013-data-storage-and-release-isolation.md) | Accepted | Q10 数据存储、公开版本隔离与发布一致性（Codex 受托确认）。首期维护方式与托管平台见 [ADR-0019](0019-scholar-platform.md) |
-| [0014-backend-services-and-access-isolation.md](0014-backend-services-and-access-isolation.md) | Accepted | Q11 后端服务边界、反馈机制与权限隔离（Codex 受托确认）。在线维护、账号登录与托管平台见 [ADR-0019](0019-scholar-platform.md) |
-| [0015-deployment-routing-and-migration.md](0015-deployment-routing-and-migration.md) | Accepted | Q12 部署发布、路由隔离与分阶段迁移（Codex 受托确认）。正式域名与管理归属见 [ADR-0019](0019-scholar-platform.md) |
-| [0016-web-first-and-offline-boundaries.md](0016-web-first-and-offline-boundaries.md) | Accepted | Q13 网页优先与离线能力边界（Codex 受托确认） |
-| [0017-baseline-parity-and-content-boundaries.md](0017-baseline-parity-and-content-boundaries.md) | Accepted | Q14 原版资料、多语言、权限与功能保留边界（Codex 受托确认）。正式产品的欢迎流程与登录方式见 [ADR-0019](0019-scholar-platform.md) |
-| [0018-acceptance-and-verification-framework.md](0018-acceptance-and-verification-framework.md) | Accepted | Q15 分阶段可执行验收体系（Codex 受托确认） |
-| [0019-scholar-platform.md](0019-scholar-platform.md) | Accepted | 多学者平台、登录与在线维护，部分更新 0005、0007–0010、0013–0015、0017 |
-| [0020-shared-platform-deployment.md](0020-shared-platform-deployment.md) | Accepted | D06.01 同一平台，前后台分入口，首期统一部署 |
+| [0012-device-compatibility-and-layout.md](0012-device-compatibility-and-layout.md) | Suspended | Q09 终端兼容、双布局切换与降级策略（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停） |
+| [0013-data-storage-and-release-isolation.md](0013-data-storage-and-release-isolation.md) | Suspended | Q10 数据存储、公开版本隔离与发布一致性（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停） |
+| [0014-backend-services-and-access-isolation.md](0014-backend-services-and-access-isolation.md) | Suspended | Q11 后端服务边界、反馈机制与权限隔离（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停） |
+| [0015-deployment-routing-and-migration.md](0015-deployment-routing-and-migration.md) | Suspended | Q12 部署发布、路由隔离与分阶段迁移（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停） |
+| [0016-web-first-and-offline-boundaries.md](0016-web-first-and-offline-boundaries.md) | Suspended | Q13 网页优先与离线能力边界（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停） |
+| [0017-baseline-parity-and-content-boundaries.md](0017-baseline-parity-and-content-boundaries.md) | Accepted | Q14 原版资料、多语言与基线保留边界 |
+| [0018-acceptance-and-verification-framework.md](0018-acceptance-and-verification-framework.md) | Accepted | Q15 分阶段可执行验收体系 |
+| [0019-scholar-platform.md](0019-scholar-platform.md) | Suspended | 多学者平台、登录与在线维护（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停，待多案例积累成熟后恢复） |
+| [0020-shared-platform-deployment.md](0020-shared-platform-deployment.md) | Suspended | D06.01 同一平台、前后台分入口与统一部署（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停） |
 | [0021-invitation-registration.md](0021-invitation-registration.md) | Superseded | D06.02 平台账号采用邀请注册（已合并入 [ADR-0024](0024-account-and-project-permissions.md)） |
-| [0022-project-membership.md](0022-project-membership.md) | Superseded | D06.03 项目负责人邀请已注册学者，学者接受后加入（已合并入 [ADR-0024](0024-account-and-project-permissions.md)） |
+| [0022-project-membership.md](0022-project-membership.md) | Superseded | D06.03 项目负责人邀请已注册学者（已合并入 [ADR-0024](0024-account-and-project-permissions.md)） |
 | [0023-project-editing-permission.md](0023-project-editing-permission.md) | Superseded | D06.04 项目负责人按成员授予编辑权限（已合并入 [ADR-0024](0024-account-and-project-permissions.md)） |
-| [0024-account-and-project-permissions.md](0024-account-and-project-permissions.md) | Accepted | D06.02–D06.04 合并：平台账号与项目权限模型（替代 0021–0023；后续同类细则集中写入 Specs） |
-| [0025-technical-prototype-evaluation.md](0025-technical-prototype-evaluation.md) | Accepted | D07.01 按开发进度选择独立原型或正式应用的本地测试版，用户亲自试用后确认具体技术 |
-| [0026-demo-version-retention.md](0026-demo-version-retention.md) | Accepted | D07.02 独立原型采用本地 Git 版本库，另存重要版本的网页文件 |
-| [0027-place-based-route-authoring.md](0027-place-based-route-authoring.md) | Accepted | 基于地点库的路线自动连线与微调、基础实体一次建档复用、学者 4 张直觉表及表单三类控件原则 |
+| [0024-account-and-project-permissions.md](0024-account-and-project-permissions.md) | Suspended | D06.02–D06.04 合并：平台账号与项目权限模型（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停） |
+| [0025-technical-prototype-evaluation.md](0025-technical-prototype-evaluation.md) | Superseded | D07.01 按开发进度分阶段试用（已被 [ADR-0028](0028-case-driven-vertical-slices.md) 替代） |
+| [0026-demo-version-retention.md](0026-demo-version-retention.md) | Superseded | D07.02 独立原型版本保存（已被 [ADR-0028](0028-case-driven-vertical-slices.md) 替代） |
+| [0027-place-based-route-authoring.md](0027-place-based-route-authoring.md) | Accepted | 基于地点库的路线自动连线与微调、基础实体一次建档复用、地形拐点不计站及人文界面原则 |
+| [0028-case-driven-vertical-slices.md](0028-case-driven-vertical-slices.md) | Accepted | 单案例高密度独立垂直切片驱动开发方法（替代 [ADR-0025](0025-technical-prototype-evaluation.md)、[ADR-0026](0026-demo-version-retention.md)） |
 
 原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
 

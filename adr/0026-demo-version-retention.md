@@ -1,7 +1,8 @@
 # ADR-0026：独立原型的版本保存与恢复
 
 - 日期：2026-12-18
-- 状态：Accepted
+- 状态：Superseded（2026-12-23 已被 [ADR-0028](0028-case-driven-vertical-slices.md) 替代）
+- Superseded by：[ADR-0028](0028-case-driven-vertical-slices.md)
 - 范围：D07.02，独立原型 `H:\great-game-demo` 的试用版本。
 
 ## 背景
@@ -29,3 +30,4 @@
 | 日期 | 原状态 | 新状态 | 原因 |
 | --- | --- | --- | --- |
 | 2026-12-18 | Proposed | Accepted | D07.02 用户确认采用 C |
+| 2026-12-23 | Accepted | Superseded | 原全量原型试用及存档方式由 [ADR-0028](0028-case-driven-vertical-slices.md) 的单案例高密度独立垂直切片驱动开发方法替代 |

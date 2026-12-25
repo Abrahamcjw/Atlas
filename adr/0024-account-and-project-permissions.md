@@ -1,7 +1,7 @@
 # ADR-0024 平台账号与项目权限模型
 
 - 日期：2026-12-16
-- 状态：Accepted
+- 状态：Suspended（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停，待多案例垂直切片积累成熟进入通用平台收敛期后按需恢复）
 - 范围：D06.02–D06.04 及后续同类权限细则的统一架构依据（账号开通、项目成员加入与项目内基础授权模型）
 - Supersedes：[ADR-0021](0021-invitation-registration.md)、[ADR-0022](0022-project-membership.md)、[ADR-0023](0023-project-editing-permission.md)
 
@@ -38,3 +38,4 @@
 | 日期 | 原状态 | 新状态 | 原因 |
 | --- | --- | --- | --- |
 | 2026-12-16 | Proposed | Accepted | 用户同意将 ADR-0021、ADR-0022、ADR-0023 合并为统一账号与项目权限 ADR，后续同类细则集中写入 Specs |
+| 2026-12-23 | Accepted | Suspended | 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停通用大平台/多人/部署/双端适配推进，先完成多维度单案例独立垂直切片验证；待进入通用平台收敛阶段按需恢复 |
