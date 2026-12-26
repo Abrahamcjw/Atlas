@@ -195,5 +195,13 @@
 | C01.AC.interface | 9f0973e | 待复验 | [用户反馈](../discovery/topics/everest-1960.md#route)为现有前端不合格。反馈未细分提交，需按新标准在实际设备复测 |
 | C01.AC.interface | patch-0f17c5b9ffb9 | 未测 | 《验证记录》只记录 Chromium 回归，真实设备的旋转、手势、遮挡和轨迹未验 |
 | C01.AC.interface | a32833e | 待复验 | 分支记录有无头 Chromium 二维、三维试读，实机手势、遮挡和运动仍待核对 |
+| C01.AC.route-source | 28f9e10e22 | 待核 | [逐次观察](../cases/everest-1960-north/src/data/route-evidence.json)分开两次八号营。172 个现代高程样本与 6 张地形瓦片一致。28 个锚点间 144 个点均符合直线等分插值。9 处旧营地坐标仍未核定。 |
+| C01.AC.map-fit | 28f9e10e22 | 待核 | 两种 1922 年图层能独立切换、调整透明度，二维及三维可载入本地切片。原始控制点、独立检核误差与跨视角漂移仍缺实测。 |
+| C01.AC.edit-read | 28f9e10e22 | 通过 | 临时草稿改返营正文、人物与两说出处后，重载并从时间轴、旧图八号营点和王富洲档案查回同一修订。24 条仍在，原稿独立。另测删除后禁止从原稿误改别条、并发写入拒绝及损坏草稿保护。 |
+| C01.AC.journey | 28f9e10e22 | 通过 | 限定 5 月 24–25 日，刘连满留守后直接查到次日会合，王富洲有夜攀与登顶。留守和会合不落点。返营保留 18 时（郭60、史61）和约 21 时（屈00、李王04、北凌19），旧图按第二台阶至八号营方向下撤。 |
+| C01.AC.timeline | 28f9e10e22 | 通过 | 全程 22 条，保留两条逐日摘要。5 月 18 日 08:30 为报告时间。单选 20 日或 29 日不补人、点、海拔或线。测试拖动、方向键、按人切换和恢复本层。 |
+| C01.AC.interface | 28f9e10e22 | 待复验 | 按[参考录像和设计说明](../cases/everest-1960-north/README.md#地图与时间轴交互依据)核查浏览器交互。桌面和手机视口下，三维峰顶、八号营及 7400 米焦点可见，影像旧点须主动开启。真实手机、桌面设备的手势与体验仍需实测。 |
+
+整合版 [28f9e10e22](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/commit/28f9e10e22b5aa3c1a37dd6a1ad230487e6745bb) 由 Codex 于 2026-12-26 复核。数据沿用路线版 a32833e 的[核验稿及三层记录](../cases/everest-1960-north/README.md#数据及边界)。[主仓检查](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/actions/runs/51892569363) 与[案例检查](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/actions/runs/51892569324)分开运行。案例在 Ubuntu、Node.js 24、Chromium 161.0.8219.4 上按[独立检查](../cases/everest-1960-north/README.md#案例检查)执行，78 项测试、6 项存储测试通过。完整行程用二维模式，三维另查镜头与图层，视口为 1366×820 和 390×844。
 
 版本中的 `patch-` 后接各自 `case01.patch` 的 SHA-256 前 12 位。`8bbfc0f17562` 对应本地前后台补丁，`0f17c5b9ffb9` 对应路线核查完整补丁。两份补丁均在仓外。后者另附增量文件，勿与完整补丁重复应用。
