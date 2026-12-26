@@ -7,7 +7,10 @@
     "dev": "vite --host 127.0.0.1 --port 5181",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start": "node scripts/serve.mjs",
+    "test:reading": "node scripts/verify-reading.mjs",
+    "test:store": "node --test scripts/draft-store.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { elevationScale } from './editorModel';
+import { PHASE_NAMES, within, type Phase } from '../reading';
 import { ChevronLeft, ChevronRight, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import {
   TIMELINE_STAGE_META,
@@ -7,6 +9,10 @@ import {
 } from '../data/everestEntities';
 
 interface TimelineElevationBarProps {
+  readonly phase: Phase;
+  readonly onPhase: (next: Phase) => void;
+  readonly even: boolean;
+  readonly onScale: () => void;
   readonly beats: readonly TimelineBeat[];
   readonly rangePct: readonly [number, number];
   readonly selectedBeatId: string | null;
@@ -15,18 +21,17 @@ interface TimelineElevationBarProps {
   readonly onChangeRange: (range: readonly [number, number]) => void;
   readonly onSelectBeat: (beat: TimelineBeat) => void;
   readonly onReset: () => void;
+  readonly canEdit: boolean;
   readonly onOpenEditor: () => void;
 }
 
-const MIN_ELEV = 4800;
-const MAX_ELEV = 9050;
 const PAD_LEFT = 42;
 const PAD_RIGHT = 20;
 const PAD_TOP = 14;
-const PAD_BOTTOM = 26;
+const PAD_BOTTOM = 28;
 
 export function TimelineElevationBar({
-  beats,
+  beats, phase, onPhase, even, onScale,
   rangePct,
   selectedBeatId,
   collapsed,
@@ -34,12 +39,11 @@ export function TimelineElevationBar({
   onChangeRange,
   onSelectBeat,
   onReset,
-  onOpenEditor,
+  onOpenEditor, canEdit,
 }: TimelineElevationBarProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [size, setSize] = useState({ width: 920, height: 108 });
-  const [scaleMode, setScaleMode] = useState<'nonlinear' | 'even'>('nonlinear');
   const dragRef = useRef<{
     mode: 'start' | 'end' | 'window';
     initStart: number;
@@ -66,15 +70,9 @@ export function TimelineElevationBar({
   const plotH = Math.max(40, size.height - PAD_TOP - PAD_BOTTOM);
   const plotBottom = PAD_TOP + plotH;
 
-  const getBeatPct = (beat: TimelineBeat, idx: number): number => {
-    if (scaleMode === 'nonlinear') return beat.nonlinearX;
-    if (beats.length <= 1) return 50;
-    return 3 + (idx / (beats.length - 1)) * 94;
-  };
-
   const xOfPct = (pct: number) => PAD_LEFT + (pct / 100) * plotW;
-  const yOfElev = (elev: number) =>
-    plotBottom - ((Math.max(MIN_ELEV, Math.min(MAX_ELEV, elev)) - MIN_ELEV) / (MAX_ELEV - MIN_ELEV)) * plotH;
+  const { low, high, marks } = elevationScale(beats);
+  const yOfElev = (elev: number) => plotBottom - ((elev - low) / (high - low)) * plotH;
 
   const clientXToPct = (clientX: number): number => {
     const svg = svgRef.current;
@@ -88,18 +86,18 @@ export function TimelineElevationBar({
 
   const points = useMemo(
     () =>
-      beats.map((beat, idx) => {
-        const pct = getBeatPct(beat, idx);
-        const inRange = pct >= rangePct[0] - 0.5 && pct <= rangePct[1] + 0.5;
+      beats.map(beat => {
+        const pct = beat.nonlinearX;
+        const inRange = within(beat, rangePct);
         return {
           beat,
           pct,
           x: xOfPct(pct),
-          y: yOfElev(beat.elevationM),
+          y: beat.elevationM === null ? plotBottom - 8 : yOfElev(beat.elevationM),
           inRange,
         };
       }),
-    [beats, scaleMode, rangePct, size.width, size.height],
+    [beats, rangePct, size.width, size.height],
   );
 
   const startDrag = (mode: 'start' | 'end' | 'window', e: React.PointerEvent<SVGElement>) => {
@@ -120,10 +118,10 @@ export function TimelineElevationBar({
     const curPct = clientXToPct(e.clientX);
     const delta = curPct - d.anchorPct;
     if (d.mode === 'start') {
-      const nextStart = Math.max(0, Math.min(rangePct[1] - 4, d.initStart + delta));
+      const nextStart = Math.max(0, Math.min(rangePct[1] - 0.25, d.initStart + delta));
       onChangeRange([nextStart, rangePct[1]]);
     } else if (d.mode === 'end') {
-      const nextEnd = Math.min(100, Math.max(rangePct[0] + 4, d.initEnd + delta));
+      const nextEnd = Math.min(100, Math.max(rangePct[0] + 0.25, d.initEnd + delta));
       onChangeRange([rangePct[0], nextEnd]);
     } else {
       const width = d.initEnd - d.initStart;
@@ -142,8 +140,10 @@ export function TimelineElevationBar({
   const selectStage = (stageId: TimelineStageId) => {
     const matched = points.filter((p) => p.beat.stage === stageId);
     if (!matched.length) return;
-    const minP = Math.max(0, matched[0].pct - 2);
-    const maxP = Math.min(100, matched[matched.length - 1].pct + 2);
+    const start = points.indexOf(matched[0]);
+    const end = points.indexOf(matched[matched.length - 1]);
+    const minP = start ? (points[start - 1].pct + points[start].pct) / 2 : 0;
+    const maxP = end < points.length - 1 ? (points[end + 1].pct + points[end].pct) / 2 : 100;
     onChangeRange([minP, maxP]);
   };
 
@@ -151,7 +151,8 @@ export function TimelineElevationBar({
   const rx2 = xOfPct(rangePct[1]);
   const activePoints = points.filter((p) => p.inRange);
   const windowLabel = activePoints.length
-    ? `${activePoints[0].beat.shortLabel} → ${activePoints[activePoints.length - 1].beat.shortLabel}`
+    ? activePoints.length === 1 ? activePoints[0].beat.shortLabel
+      : `${activePoints[0].beat.shortLabel} — ${activePoints[activePoints.length - 1].beat.shortLabel}`
     : '当前区间无节点';
 
   if (collapsed) {
@@ -170,14 +171,23 @@ export function TimelineElevationBar({
   }
 
   // Decide tick label stride dynamically so labels never collide on narrower screens
-  const minLabelGap = 62;
+  const minLabelGap = phase === 'summit_hourly' ? 75 : 58;
   let lastLabelX = -999;
+  const focusX = points.find(p => p.beat.id === selectedBeatId)?.x;
 
   return (
     <section className="timeline-dock" aria-label="时间与海拔联动轴">
       <div className="timeline-toolbar">
+        <div className="phase-switch" aria-label="行程层级">
+          {(Object.keys(PHASE_NAMES) as Phase[]).map(id => (
+            <button key={id} type="button" aria-pressed={id === phase} onClick={() => onPhase(id)}>
+              {PHASE_NAMES[id]}
+            </button>
+          ))}
+        </div>
         <div className="timeline-stage-strip">
           {(Object.keys(TIMELINE_STAGE_META) as TimelineStageId[]).map((sid) => {
+            if (!beats.some(b => b.stage === sid)) return null;
             const st = TIMELINE_STAGE_META[sid];
             return (
               <button
@@ -198,15 +208,15 @@ export function TimelineElevationBar({
           <span className="timeline-window-readout">{windowLabel}</span>
           <button
             type="button"
-            className={`mini-btn ${scaleMode === 'nonlinear' ? 'is-active' : ''}`}
-            onClick={() => setScaleMode(scaleMode === 'nonlinear' ? 'even' : 'nonlinear')}
+            className="mini-btn"
+            onClick={onScale}
             title="切换非线性时间尺度 / 等距事件序"
           >
-            {scaleMode === 'nonlinear' ? '非线性时间' : '等距事件序'}
+            {even ? '等距事件' : '分段时间'}
           </button>
-          <button type="button" className="mini-btn" onClick={onOpenEditor} title="进入 40%/60% 通用折线编辑器">
+          <button type="button" className="mini-btn" onClick={onOpenEditor} disabled={!canEdit} title="编辑本层事件的本地草稿">
             <SlidersHorizontal size={12} />
-            <span>编辑折线</span>
+            <span>编辑事件</span>
           </button>
           <button type="button" className="icon-btn-sm" onClick={onReset} title="重置全段时间轴">
             <RotateCcw size={13} />
@@ -222,6 +232,10 @@ export function TimelineElevationBar({
         </div>
       </div>
 
+      <div className="axis-note">
+        <span>记载海拔（米）</span>
+        <span>{even ? '各事件等距排列' : '时间按段展开'}　·　空心点为约略或推算　·　拖动两端竖线筛选</span>
+      </div>
       <div className="timeline-chart-wrap" ref={wrapRef}>
         <svg
           ref={svgRef}
@@ -233,7 +247,7 @@ export function TimelineElevationBar({
           onPointerCancel={endDrag}
         >
           {/* Subtle Elevation Grid */}
-          {[5000, 7000, 8848].map((e) => {
+          {marks.map((e) => {
             const y = yOfElev(e);
             return (
               <g key={e}>
@@ -249,11 +263,12 @@ export function TimelineElevationBar({
           {points.map((pt, i) => {
             if (i === points.length - 1) return null;
             const next = points[i + 1];
+            if (pt.beat.elevationM === null || next.beat.elevationM === null) return null;
             const st = TIMELINE_STAGE_META[next.beat.stage];
             const segInRange = pt.inRange && next.inRange;
             const strokeColor = segInRange ? st.color : '#cbd5e1';
             const fillColor = segInRange ? st.tint : 'rgba(148, 163, 184, 0.08)';
-            const isMissing = next.beat.precision === 'missing';
+
             return (
               <g key={`${pt.beat.id}-${next.beat.id}`}>
                 <polygon
@@ -267,7 +282,7 @@ export function TimelineElevationBar({
                   y2={next.y}
                   stroke={strokeColor}
                   strokeWidth={segInRange ? 2.4 : 1.5}
-                  strokeDasharray={isMissing ? '4 4' : undefined}
+
                 />
               </g>
             );
@@ -321,29 +336,41 @@ export function TimelineElevationBar({
             const st = TIMELINE_STAGE_META[pt.beat.stage];
             const isSel = pt.beat.id === selectedBeatId;
             const color = pt.inRange ? st.color : '#94a3b8';
-            const showLabel = pt.x - lastLabelX >= minLabelGap || isSel;
+            const noHeight = pt.beat.elevationM === null;
+            const label = pt.beat.shortLabel || pt.beat.date.slice(5);
+            const nearFocus = focusX !== undefined && Math.abs(focusX - pt.x) < minLabelGap;
+            const showLabel = (pt.x - lastLabelX >= minLabelGap && !nearFocus) || isSel;
             if (showLabel) lastLabelX = pt.x;
             return (
-              <g key={pt.beat.id} className="tl-node" onClick={() => onSelectBeat(pt.beat)}>
-                {isSel && <circle cx={pt.x} cy={pt.y} r={9} fill={color} fillOpacity={0.18} />}
-                <circle
-                  cx={pt.x}
-                  cy={pt.y}
-                  r={isSel ? 5.2 : pt.inRange ? 4 : 3}
-                  fill={pt.beat.precision === 'missing' ? '#ffffff' : color}
-                  stroke={isSel ? '#0f172a' : '#ffffff'}
-                  strokeWidth={isSel ? 1.8 : 1.4}
-                />
+              <g key={pt.beat.id} className="tl-node" data-event={pt.beat.id} role="button" tabIndex={0}
+                aria-label={pt.beat.timeLabel + ' ' + pt.beat.title}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectBeat(pt.beat); }
+                }} onClick={() => onSelectBeat(pt.beat)}>
+                <title>{pt.beat.timeLabel} · {pt.beat.title}{noHeight ? '' : ' · ' + pt.beat.elevationM + ' 米'}</title>
+                <rect x={pt.x-11} y={pt.y-9} width={22} height={Math.max(20,plotBottom + 27 - pt.y)}
+                  fill="transparent" />
+                {isSel && <circle cx={pt.x} cy={pt.y} r={10} fill={color} fillOpacity={0.18} />}
+                <circle cx={pt.x} cy={pt.y} r={10} fill="transparent" />
+                {noHeight ? (
+                  <text x={pt.x} y={pt.y} fill={pt.inRange ? '#526174' : '#aeb7c4'} textAnchor="middle" fontSize={11}>
+                    {pt.beat.precision === 'missing' ? '缺项' : '未记'}
+                  </text>
+                ) : (
+                  <circle cx={pt.x} cy={pt.y} r={isSel ? 6 : pt.inRange ? 4.8 : 3}
+                    fill={pt.beat.precision === 'exact' ? color : '#fff'}
+                    stroke={pt.beat.precision === 'exact' ? '#fff' : color} strokeWidth={2}/>
+                )}
                 {showLabel && (
                   <text
                     x={pt.x}
                     y={plotBottom + 16}
                     textAnchor="middle"
-                    fontSize={10.5}
+                    fontSize={11.5}
                     fontWeight={isSel ? 600 : pt.inRange ? 500 : 400}
                     fill={isSel ? '#0f172a' : pt.inRange ? '#334155' : '#94a3b8'}
                   >
-                    {pt.beat.shortLabel}
+                    {label}
                   </text>
                 )}
               </g>

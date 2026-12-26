@@ -1,20 +1,22 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { localAsset } from '../localAsset';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
-  CORRIDOR_DEM,
   EVEREST_1960_NODES,
   type EverestNode,
 } from '../data/everest1960';
 import {
   EVEREST_MEDIA,
-  TIMELINE_STAGE_META,
-  getNodeCorridorIndex,
   type GeoMediaItem,
   type PersonProfile,
   type TimelineBeat,
-  type TimelineStageId,
 } from '../data/everestEntities';
+
+import { BASE_BOUNDS, OFFLINE_RASTERS } from './offlineLayers';
+import { readingScene, displayPoint } from './mapScene';
+
+import { focusPoint, focusView, moveCamera, pivotOptions } from './camera';
 
 export type LayerFilterMode = 'routes_only' | 'media_only' | 'both';
 export type HistoricalOverlayMode = 'off' | 'tps' | 'linear';
@@ -28,134 +30,25 @@ interface EverestMapProps {
   readonly historicalMode: HistoricalOverlayMode;
   readonly historicalOpacity: number;
   readonly is3D: boolean;
+  readonly compareLegacy: boolean;
   readonly sidebarOpen: boolean;
   readonly focusTicket: number;
   readonly onSelectNode: (node: EverestNode) => void;
   readonly onOpenLightbox: (media: GeoMediaItem) => void;
 }
 
-const CENTER_INIT: [number, number] = [86.912, 28.032];
+const TERRAIN = { source: 'dem_terrain', exaggeration: 1 };
 
-/** Resolve a node's display coordinate (for approx_unlocated, anchor along the DEM corridor) */
-function getNodeLngLat(node: EverestNode): [number, number] | null {
-  if (node.coordinates) return [node.coordinates[0], node.coordinates[1]];
-  const idx = CORRIDOR_DEM.anchorIndices[node.anchorKey];
-  const pt = idx !== undefined ? CORRIDOR_DEM.points[idx] : undefined;
-  return pt ? [pt.lon, pt.lat] : null;
-}
-
-/** Shortest signed delta between two bearings in degrees [-180, 180] */
-function angleDiff(fromDeg: number, toDeg: number): number {
-  let d = ((toDeg - fromDeg + 540) % 360) - 180;
-  if (d < -180) d += 360;
-  return d;
-}
-
-/**
- * C01.Q06: Check if a target point on Everest's North Slope is occluded behind the ridge
- * from the current 3D camera bearing using local DEM samples + North-facing slope geometry.
- * Returns null if already unobstructed (keep user's bearing!), or the nearest clear bearing.
- */
-function computeSmartBearing3D(
-  map: maplibregl.Map,
-  target: [number, number],
-  targetElevM: number,
-  is3D: boolean,
-): number | null {
-  if (!is3D || map.getPitch() < 18) return null;
-  const curBearing = map.getBearing();
-  const pitchRad = (map.getPitch() * Math.PI) / 180;
-  const bearingRad = (curBearing * Math.PI) / 180;
-
-  // Approximate camera ground offset behind map center along opposite of bearing
-  const viewDistDeg = Math.max(0.015, 0.22 / Math.pow(2, map.getZoom() - 10));
-  const camLon = target[0] - Math.sin(bearingRad) * viewDistDeg;
-  const camLat = target[1] - Math.cos(bearingRad) * viewDistDeg;
-  const camAlt = targetElevM + (viewDistDeg * 111000) / Math.max(0.35, Math.tan(pitchRad));
-
-  let occludedByDem = false;
-  for (let step = 1; step <= 7; step++) {
-    const t = step / 8;
-    const sx = camLon + (target[0] - camLon) * t;
-    const sy = camLat + (target[1] - camLat) * t;
-    const rayAlt = camAlt + (targetElevM - camAlt) * t;
-    for (const p of CORRIDOR_DEM.points) {
-      if (Math.abs(p.lon - sx) < 0.004 && Math.abs(p.lat - sy) < 0.004) {
-        if (p.demElevM > rayAlt + 85) {
-          occludedByDem = true;
-          break;
-        }
-      }
-    }
-    if (occludedByDem) break;
-  }
-
-  // Looking from South toward North across the summit massif hides North Face nodes behind the ridge
-  const normBearing = ((curBearing % 360) + 360) % 360;
-  const behindNorthFace = targetElevM >= 6800 && (normBearing < 55 || normBearing > 305);
-
-  if (!occludedByDem && !behindNorthFace) {
-    return null; // Unobstructed! Keep user's current bearing untouched.
-  }
-
-  // Smoothly rotate by shortest arc to clear North-Northeast viewing angle (155° or 205°)
-  const candA = 155;
-  const candB = 205;
-  return Math.abs(angleDiff(curBearing, candA)) <= Math.abs(angleDiff(curBearing, candB)) ? candA : candB;
-}
-
-/** Build multi-color GeoJSON LineString segments clipped strictly to [minIdx, maxIdx] */
-function buildClippedStageSegments(
-  minIdx: number,
-  maxIdx: number,
-  overrideColor: string | null,
-): GeoJSON.FeatureCollection<GeoJSON.LineString> {
-  const pts = CORRIDOR_DEM.points;
-  const clampedMin = Math.max(0, Math.min(pts.length - 1, minIdx));
-  const clampedMax = Math.max(clampedMin, Math.min(pts.length - 1, maxIdx));
-  if (clampedMax <= clampedMin) {
-    return { type: 'FeatureCollection', features: [] };
-  }
-
-  if (overrideColor) {
-    return {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: { color: overrideColor },
-          geometry: {
-            type: 'LineString',
-            coordinates: pts.slice(clampedMin, clampedMax + 1).map((p) => [p.lon, p.lat]),
-          },
-        },
-      ],
-    };
-  }
-
-  const idxC3 = CORRIDOR_DEM.anchorIndices['c3_6400'] ?? 60;
-  const idxC8 = CORRIDOR_DEM.anchorIndices['c8_8500'] ?? 138;
-
-  const ranges: { stage: TimelineStageId; a: number; b: number }[] = [
-    { stage: 'glacier', a: clampedMin, b: Math.min(clampedMax, idxC3) },
-    { stage: 'ridge', a: Math.max(clampedMin, idxC3), b: Math.min(clampedMax, idxC8) },
-    { stage: 'summit', a: Math.max(clampedMin, idxC8), b: clampedMax },
-  ];
-
-  const features: GeoJSON.Feature<GeoJSON.LineString>[] = [];
-  for (const r of ranges) {
-    if (r.b > r.a) {
-      features.push({
-        type: 'Feature',
-        properties: { color: TIMELINE_STAGE_META[r.stage].color },
-        geometry: {
-          type: 'LineString',
-          coordinates: pts.slice(r.a, r.b + 1).map((p) => [p.lon, p.lat]),
-        },
-      });
-    }
-  }
-  return { type: 'FeatureCollection', features };
+function mapPadding(map: maplibregl.Map, sidebarOpen: boolean) {
+  const host = map.getContainer();
+  const panel = host.parentElement?.querySelector('.context-sidebar');
+  const edge = sidebarOpen && panel ? panel.getBoundingClientRect().right - host.getBoundingClientRect().left : 0;
+  return {
+    top: Math.min(68, host.clientHeight * .2),
+    bottom: Math.min(44, host.clientHeight * .15),
+    left: edge && edge < host.clientWidth - 110 ? edge + 16 : 28,
+    right: Math.min(52, host.clientWidth * .15),
+  };
 }
 
 export function EverestMap({
@@ -167,6 +60,7 @@ export function EverestMap({
   historicalMode,
   historicalOpacity,
   is3D,
+  compareLegacy,
   sidebarOpen,
   focusTicket,
   onSelectNode,
@@ -174,153 +68,52 @@ export function EverestMap({
 }: EverestMapProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
-  const readyRef = useRef(false);
+  const [readyMap, setReadyMap] = useState<maplibregl.Map | null>(null);
+  const [mapFailure, setMapFailure] = useState('');
   const photoMarkersRef = useRef<maplibregl.Marker[]>([]);
-
-  // Compute strict corridor index bounds from either selectedPerson or timeline brush range
-  const { activeRange, activeNodeIds, personColor } = useMemo(() => {
-    if (selectedPerson) {
-      const a = getNodeCorridorIndex(selectedPerson.segmentRange[0]);
-      const b = getNodeCorridorIndex(selectedPerson.segmentRange[1]);
-      const lo = Math.min(a, b);
-      const hi = Math.max(a, b);
-      const ids = new Set<string>();
-      for (const n of EVEREST_1960_NODES) {
-        const idx = CORRIDOR_DEM.anchorIndices[n.anchorKey];
-        if (idx !== undefined && idx >= lo && idx <= hi) ids.add(n.id);
-      }
-      return {
-        activeRange: [lo, hi] as readonly [number, number],
-        activeNodeIds: ids,
-        personColor: selectedPerson.accentColor,
-      };
-    }
-
-    const inRangeBeats = beats.filter(
-      (b) => b.nonlinearX >= rangePct[0] - 0.5 && b.nonlinearX <= rangePct[1] + 0.5,
-    );
-    if (!inRangeBeats.length) {
-      return {
-        activeRange: [0, 0] as readonly [number, number],
-        activeNodeIds: new Set<string>(),
-        personColor: null,
-      };
-    }
-    const indices = inRangeBeats.map((b) => getNodeCorridorIndex(b.nodeId));
-    const lo = Math.min(...indices);
-    const hi = Math.max(...indices);
-    const ids = new Set<string>();
-    for (const n of EVEREST_1960_NODES) {
-      const idx = CORRIDOR_DEM.anchorIndices[n.anchorKey];
-      if (idx !== undefined && idx >= lo && idx <= hi) ids.add(n.id);
-    }
-    return {
-      activeRange: [lo, hi] as readonly [number, number],
-      activeNodeIds: ids,
-      personColor: null,
-    };
-  }, [beats, rangePct, selectedPerson]);
+  const scene = useMemo(() => readingScene(beats, rangePct, selectedPerson, compareLegacy), [beats, rangePct, selectedPerson, compareLegacy]);
 
   const showRoutes = layerFilterMode === 'routes_only' || layerFilterMode === 'both';
-  const showMedia = layerFilterMode === 'media_only' || layerFilterMode === 'both';
+  // Photo coordinates are old place-index anchors, not verified camera positions.
+  // These DOM markers bypass the GeoJSON layers, so gate their lifecycle separately.
+  const showMedia = compareLegacy && layerFilterMode !== 'routes_only';
 
   // Initialize MapLibre once
   useEffect(() => {
     if (!hostRef.current || mapRef.current) return;
 
-    const fullLineGeoJson: GeoJSON.Feature<GeoJSON.LineString> = {
-      type: 'Feature',
-      properties: {},
-      geometry: {
-        type: 'LineString',
-        coordinates: CORRIDOR_DEM.points.map((p) => [p.lon, p.lat]),
-      },
-    };
-
-    const zoneFeatures: GeoJSON.Feature<GeoJSON.Polygon>[] = EVEREST_1960_NODES.filter(
-      (n) => n.zonePolygon && n.zonePolygon.length >= 4,
-    ).map((n) => ({
-      type: 'Feature',
-      properties: {
-        id: n.id,
-        name: n.name,
-        kind: n.spatialCertainty,
-      },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [n.zonePolygon!.map((c) => [c[0], c[1]])],
-      },
-    }));
-
-    const map = new maplibregl.Map({
+    const options: maplibregl.MapOptions = {
       container: hostRef.current,
-      center: CENTER_INIT,
-      zoom: 11.8,
+      ...pivotOptions,
+      transformRequest: (url) => ({ url: localAsset(url) }),
+      center: [86.895, 28.064],
+      zoom: 10.8,
       minZoom: 9.5,
       maxZoom: 16.5,
-      pitch: is3D ? 56 : 0,
-      bearing: is3D ? 162 : 0,
-      pixelRatio: 1,
+      maxBounds: BASE_BOUNDS,
+      renderWorldCopies: false,
+      pitch: is3D ? 36 : 0,
+      bearing: 0,
+      pixelRatio: Math.min(2, window.devicePixelRatio || 1),
       attributionControl: false,
       style: {
         version: 8,
-        terrain: is3D ? { source: 'dem_terrain', exaggeration: 1.35 } : undefined,
+        terrain: is3D ? TERRAIN : undefined,
         sources: {
-          esri: {
-            type: 'raster',
-            tiles: ['/tiles/sat/{z}/{x}/{y}.jpg'],
-            tileSize: 256,
-            minzoom: 9,
-            maxzoom: 15,
-          },
-          dem_terrain: {
-            type: 'raster-dem',
-            tiles: ['/tiles/dem/{z}/{x}/{y}.png'],
-            tileSize: 256,
-            encoding: 'terrarium',
-            minzoom: 9,
-            maxzoom: 12,
-          },
-          dem_hillshade: {
-            type: 'raster-dem',
-            tiles: ['/tiles/dem/{z}/{x}/{y}.png'],
-            tileSize: 256,
-            encoding: 'terrarium',
-            minzoom: 9,
-            maxzoom: 12,
-          },
-          rgs_tps: {
-            type: 'raster',
-            tiles: ['/maps/rgs1922-tps-tiles/{z}/{x}/{y}.webp'],
-            tileSize: 256,
-            minzoom: 10,
-            maxzoom: 14,
-            bounds: [86.715, 27.86, 87.16, 28.18],
-          },
-          rgs_linear: {
-            type: 'raster',
-            tiles: ['/maps/rgs1922-linear-tiles/{z}/{x}/{y}.webp'],
-            tileSize: 256,
-            minzoom: 10,
-            maxzoom: 14,
-            bounds: [86.715, 27.86, 87.16, 28.18],
-          },
-          corridor_full: { type: 'geojson', data: fullLineGeoJson },
-          corridor_active: {
-            type: 'geojson',
-            data: buildClippedStageSegments(0, CORRIDOR_DEM.points.length - 1, null),
-          },
-          zones: {
-            type: 'geojson',
-            data: { type: 'FeatureCollection', features: zoneFeatures },
-          },
+          ...OFFLINE_RASTERS,
+          corridor_active: { type: 'geojson', data: scene.lines },
+          zones: { type: 'geojson', data: scene.zones },
           nodes: {
             type: 'geojson',
             data: { type: 'FeatureCollection', features: [] },
           },
         },
         layers: [
-          { id: 'esri-layer', type: 'raster', source: 'esri' },
+          { id: 'overview', type: 'raster', source: 'satellite_overview', maxzoom: 12.5,
+            paint: { 'raster-fade-duration': 0 } },
+          { id: 'esri-layer', type: 'raster', source: 'esri', paint: { 'raster-fade-duration': 0 } },
+          { id: 'satellite-14', type: 'raster', source: 'sat_14', minzoom: 12.5 },
+          { id: 'satellite-15', type: 'raster', source: 'sat_15', minzoom: 13.5 },
           {
             id: 'hillshade-layer',
             type: 'hillshade',
@@ -366,34 +159,39 @@ export function EverestMap({
             },
           },
           {
-            id: 'corridor-ghost',
-            type: 'line',
-            source: 'corridor_full',
-            paint: {
-              'line-color': '#94a3b8',
-              'line-width': 2.2,
-              'line-dasharray': [4, 4],
-              'line-opacity': 0.55,
-            },
-          },
-          {
             id: 'corridor-active-casing',
             type: 'line',
             source: 'corridor_active',
             layout: { 'line-cap': 'round', 'line-join': 'round' },
             paint: {
               'line-color': '#ffffff',
-              'line-width': 5.6,
+              'line-width': 5.3,
+              'line-offset': ['get', 'offset'],
               'line-opacity': 0.88,
             },
           },
           {
             id: 'corridor-active-line',
+            filter: ['==', ['get', 'approximate'], false],
             type: 'line',
             source: 'corridor_active',
             layout: { 'line-cap': 'round', 'line-join': 'round' },
             paint: {
               'line-color': ['get', 'color'],
+              'line-width': 3.4,
+              'line-offset': ['get', 'offset'],
+            },
+          },
+          {
+            id: 'corridor-approximate',
+            type: 'line',
+            source: 'corridor_active',
+            filter: ['==', ['get', 'approximate'], true],
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': ['get', 'color'],
+              'line-dasharray': [1.5, 1.8],
+              'line-offset': ['get', 'offset'],
               'line-width': 3.4,
             },
           },
@@ -416,14 +214,12 @@ export function EverestMap({
             type: 'circle',
             source: 'nodes',
             paint: {
-              'circle-radius': ['case', ['==', ['get', 'selected'], true], 7, ['==', ['get', 'inRange'], true], 5.2, 3.6],
+              'circle-radius': ['case', ['==', ['get', 'selected'], true], 7, 5.2],
               'circle-color': [
                 'case',
                 ['==', ['get', 'selected'], true],
                 '#b91c1c',
-                ['==', ['get', 'inRange'], true],
                 '#0f172a',
-                '#94a3b8',
               ],
               'circle-stroke-color': '#ffffff',
               'circle-stroke-width': ['case', ['==', ['get', 'selected'], true], 2.4, 1.8],
@@ -451,14 +247,25 @@ export function EverestMap({
           },
         ],
       },
-    });
+    };
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map(options);
+      setMapFailure('');
+    } catch (error) {
+      console.error('无法初始化珠峰地图', error);
+      setMapFailure('地图无法启动，请确认浏览器支持 WebGL 2。行程、人物与史料仍可查阅。');
+      return;
+    }
+    map.on('webglcontextlost', () => setMapFailure('地图暂时失去图形连接，恢复期间可继续查阅行程和史料。'));
+    map.on('webglcontextrestored', () => setMapFailure(''));
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
 
-    map.on('load', () => {
-      readyRef.current = true;
-    });
+    // 'load' only fires once. Subsequent tile/GeoJSON updates must not queue
+    // brush or layer changes waiting for an event that will never recur.
+    map.once('styledata', () => setReadyMap(map));
 
     map.on('click', 'nodes-circle', (e) => {
       const id = e.features?.[0]?.properties?.id as string | undefined;
@@ -484,148 +291,103 @@ export function EverestMap({
       photoMarkersRef.current = [];
       map.remove();
       mapRef.current = null;
-      readyRef.current = false;
+      setReadyMap(null);
     };
   }, []);
 
-  // Sync clipped active corridor, node styles (Focus + Context), and layer visibility
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
+    if (!readyMap) return;
+    readyMap.getSource<maplibregl.GeoJSONSource>('corridor_active')?.setData(scene.lines);
+    readyMap.getSource<maplibregl.GeoJSONSource>('zones')?.setData(scene.zones);
+  }, [readyMap, scene]);
 
-    const sync = () => {
-      const activeSrc = map.getSource('corridor_active') as maplibregl.GeoJSONSource | undefined;
-      if (activeSrc) {
-        activeSrc.setData(buildClippedStageSegments(activeRange[0], activeRange[1], personColor));
-      }
-
-      const nodesSrc = map.getSource('nodes') as maplibregl.GeoJSONSource | undefined;
-      if (nodesSrc) {
-        const hasSel = !!selectedNodeId;
-        const features: GeoJSON.Feature<GeoJSON.Point>[] = EVEREST_1960_NODES.map((n) => {
-          const coord = getNodeLngLat(n);
-          if (!coord) return null;
-          const inRange = activeNodeIds.has(n.id);
-          const selected = n.id === selectedNodeId;
-          // Focus + Context: dim non-selected markers when one is focused
-          const opacity = selected ? 1 : hasSel ? (inRange ? 0.42 : 0.2) : inRange ? 1 : 0.35;
-          return {
-            type: 'Feature' as const,
-            properties: {
-              id: n.id,
-              shortName: `${n.orderLabel} ${n.name.replace(/（.*?）/g, '')}`,
-              inRange,
-              selected,
-              opacity,
-            },
-            geometry: { type: 'Point' as const, coordinates: coord },
-          };
-        }).filter((f): f is NonNullable<typeof f> => f !== null);
-        nodesSrc.setData({ type: 'FeatureCollection', features });
-      }
-
-      const routeVis = showRoutes ? 'visible' : 'none';
-      for (const lid of [
-        'zones-fill',
-        'zones-outline',
-        'corridor-ghost',
-        'corridor-active-casing',
-        'corridor-active-line',
-        'nodes-halo',
-        'nodes-circle',
-        'nodes-label',
-      ]) {
-        if (map.getLayer(lid)) map.setLayoutProperty(lid, 'visibility', routeVis);
-      }
-    };
-
-    if (map.isStyleLoaded()) sync();
-    else map.once('load', sync);
-  }, [activeRange, activeNodeIds, personColor, selectedNodeId, showRoutes]);
-
-  // Sync Historical Map XYZ Tile Overlay (TPS vs Linear vs Off) & Opacity
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    const apply = () => {
-      if (map.getLayer('rgs-tps-layer')) {
-        map.setLayoutProperty('rgs-tps-layer', 'visibility', historicalMode === 'tps' ? 'visible' : 'none');
-        map.setPaintProperty('rgs-tps-layer', 'raster-opacity', historicalOpacity);
-      }
-      if (map.getLayer('rgs-linear-layer')) {
-        map.setLayoutProperty('rgs-linear-layer', 'visibility', historicalMode === 'linear' ? 'visible' : 'none');
-        map.setPaintProperty('rgs-linear-layer', 'raster-opacity', historicalOpacity);
-      }
-    };
-    if (map.isStyleLoaded()) apply();
-    else map.once('load', apply);
-  }, [historicalMode, historicalOpacity]);
-
-  // Sync 3D Terrain Mode
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    const apply = () => {
-      if (is3D) {
-        map.setTerrain({ source: 'dem_terrain', exaggeration: 1.35 });
-        if (map.getPitch() < 20) {
-          map.easeTo({ pitch: 56, duration: 550 });
-        }
-      } else {
-        map.setTerrain(null);
-        map.easeTo({ pitch: 0, duration: 450 });
-      }
-    };
-    if (map.isStyleLoaded()) apply();
-    else map.once('load', apply);
-  }, [is3D]);
-
-  // C01.Q06 Smart Camera: One-way zoom clamping (lure-journal-midterm) + 3D DEM Occlusion Rotation
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !selectedNodeId) return;
-    const node = EVEREST_1960_NODES.find((n) => n.id === selectedNodeId);
-    if (!node) return;
-    const coord = getNodeLngLat(node);
-    if (!coord) return;
-
-    const curZoom = map.getZoom();
-    const minFocusZoom = node.spatialCertainty === 'geological_band' ? 12.6 : 13.4;
-    // One-way zoom clamping: zoom in if too far, keep user's zoom untouched if already within/closer!
-    const targetZoom = Math.max(curZoom, minFocusZoom);
-
-    const elevM = node.histElevationNumM ?? 7000;
-    const smartBearing = computeSmartBearing3D(map, coord, elevM, is3D);
-
-    const padLeft = sidebarOpen ? 390 : 28;
-    const easeOpts: maplibregl.EaseToOptions = {
-      center: coord,
-      zoom: targetZoom,
-      padding: { top: 64, bottom: 32, left: padLeft, right: 32 },
-      duration: 620,
-      essential: true,
-    };
-    if (smartBearing !== null) {
-      easeOpts.bearing = smartBearing;
-    }
-    map.easeTo(easeOpts);
-  }, [selectedNodeId, focusTicket]);
-
-  // Fit bounds when selecting a Person (Full-route vs Segment-based Participation)
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !selectedPerson) return;
-    const pts = CORRIDOR_DEM.points.slice(activeRange[0], activeRange[1] + 1);
-    if (!pts.length) return;
-    const bounds = new maplibregl.LngLatBounds();
-    pts.forEach((p) => bounds.extend([p.lon, p.lat]));
-    const padLeft = sidebarOpen ? 400 : 40;
-    map.fitBounds(bounds, {
-      padding: { top: 72, bottom: 48, left: padLeft, right: 48 },
-      maxZoom: 13.8,
-      duration: 650,
+    if (!readyMap) return;
+    const hasSelection = scene.nodes.some(n => n.id === selectedNodeId);
+    const features: GeoJSON.Feature<GeoJSON.Point>[] = scene.nodes.map((n) => {
+      const selected = n.id === selectedNodeId;
+      return {
+        type: 'Feature',
+        properties: {
+          id: n.id,
+          shortName: (compareLegacy ? '旧点 · ' : '现代地标 · ') + n.name.replace(/（.*?）/g, ''),
+          selected,
+          opacity: selected || !hasSelection ? 1 : 0.5,
+        },
+        geometry: { type: 'Point', coordinates: displayPoint(n)! },
+      };
     });
-  }, [selectedPerson?.id]);
+    readyMap.getSource<maplibregl.GeoJSONSource>('nodes')?.setData({ type: 'FeatureCollection', features });
+  }, [readyMap, scene, selectedNodeId, compareLegacy]);
+
+  useEffect(() => {
+    if (!readyMap) return;
+    for (const lid of [
+      'zones-fill', 'zones-outline', 'corridor-active-casing', 'corridor-active-line',
+      'corridor-approximate', 'nodes-halo', 'nodes-circle', 'nodes-label',
+    ]) readyMap.setLayoutProperty(lid, 'visibility', showRoutes ? 'visible' : 'none');
+  }, [readyMap, showRoutes]);
+
+  useEffect(() => {
+    if (!readyMap) return;
+    for (const mode of ['tps', 'linear']) {
+      const layer = `rgs-${mode}-layer`;
+      readyMap.setLayoutProperty(layer, 'visibility', historicalMode === mode ? 'visible' : 'none');
+      readyMap.setPaintProperty(layer, 'raster-opacity', historicalOpacity);
+    }
+  }, [readyMap, historicalMode, historicalOpacity]);
+
+  const lastPitch = useRef(36);
+  useEffect(() => {
+    if (!readyMap || Boolean(readyMap.getTerrain()) === is3D) return;
+    if (!is3D) lastPitch.current = readyMap.getPitch();
+    readyMap.setTerrain(is3D ? TERRAIN : null);
+    return moveCamera(readyMap, { pitch: is3D ? lastPitch.current : 0 });
+  }, [readyMap, is3D]);
+
+  // Only an explicit selection or reset requests travel. Changing the time
+  // window, loading a tile or opening a panel never resets the user's view.
+  const lastRequest = useRef<{ map: maplibregl.Map; ticket: number } | null>(null);
+  useEffect(() => {
+    if (!readyMap) return;
+    const previous = lastRequest.current;
+    const first = previous?.map !== readyMap;
+    const requested = first || previous.ticket !== focusTicket;
+    lastRequest.current = { map: readyMap, ticket: focusTicket };
+    const padding = mapPadding(readyMap, sidebarOpen);
+    const node = scene.nodes.find(n => n.id === selectedNodeId);
+    const center = focusPoint(node, compareLegacy, BASE_BOUNDS);
+    if (requested && center) {
+      return moveCamera(readyMap, { ...focusView(center, readyMap.getZoom()), padding });
+    }
+    if (!first && requested && !selectedNodeId && !selectedPerson && beats.length > 1) {
+      return moveCamera(readyMap, { center: [86.895, 28.064], zoom: 10.8, padding, duration: 520 });
+    }
+    const current = readyMap.getPadding();
+    if (Object.keys(padding).some(key => {
+      const k = key as keyof typeof padding;
+      return current[k] !== padding[k];
+    })) {
+      return moveCamera(readyMap, { padding, duration: first ? 0 : 220 });
+    }
+  }, [readyMap, selectedNodeId, focusTicket, sidebarOpen, compareLegacy]);
+
+  // Browsing the complete place index is independent from event membership.
+  // Show a separate reference without inserting it into the filtered GeoJSON.
+  useEffect(() => {
+    if (!readyMap || !compareLegacy || !showRoutes || !selectedNodeId || scene.nodes.some(n => n.id === selectedNodeId)) return;
+    const node = EVEREST_1960_NODES.find(n => n.id === selectedNodeId);
+    const point = node && displayPoint(node);
+    if (!node || !point) return;
+    const tag = document.createElement('span');
+    tag.textContent = '旧点待核 · ' + node.name.replace(/（.*?）/g, '');
+    Object.assign(tag.style, {
+      maxWidth: '210px', padding: '5px 8px', background: '#fff', border: '1px dashed #475569',
+      borderRadius: '6px', fontSize: '12px', color: '#334155', pointerEvents: 'none',
+    });
+    const marker = new maplibregl.Marker({ element: tag, anchor: 'bottom' }).setLngLat(point).addTo(readyMap);
+    return () => { marker.remove(); };
+  }, [readyMap, showRoutes, selectedNodeId, scene, compareLegacy]);
 
   // C01.Q08 Apple Photos-style Photo Marker Layer (Marker Anchoring + Marker Offset + Zoom-dependent Clustering)
   useEffect(() => {
@@ -647,7 +409,7 @@ export function EverestMap({
       const clusterRadiusPx = 68;
       const projected = EVEREST_MEDIA.map((item) => ({
         item,
-        pt: map.project([item.coordinates[0], item.coordinates[1]]),
+        pt: map.project([item.legacyCoordinates[0], item.legacyCoordinates[1]]),
       }));
 
       const visited = new Set<number>();
@@ -667,7 +429,7 @@ export function EverestMap({
         }
         clusters.push({
           items: group,
-          anchor: [projected[i].item.coordinates[0], projected[i].item.coordinates[1]],
+          anchor: [projected[i].item.legacyCoordinates[0], projected[i].item.legacyCoordinates[1]],
         });
       }
 
@@ -679,12 +441,14 @@ export function EverestMap({
         const el = document.createElement('button');
         el.type = 'button';
         el.className = `photo-marker ${c.items.length > 1 ? 'is-cluster' : ''}`;
-        el.title = c.items.length > 1 ? `${lead.title} 等 ${c.items.length} 张影像（点击放大展开）` : lead.title;
+        const label = c.items.length > 1 ? `${lead.title} 等 ${c.items.length} 张影像（点击放大展开）` : lead.title;
+        el.title = `旧图影像索引 · 拍摄机位待核 · ${label}`;
+        el.setAttribute('aria-label', el.title);
 
         const frame = document.createElement('div');
         frame.className = 'photo-marker-frame';
         const img = document.createElement('img');
-        img.src = lead.thumbUrl;
+        img.src = localAsset(lead.thumbUrl);
         img.alt = lead.title;
         img.loading = 'lazy';
         frame.appendChild(img);
@@ -705,7 +469,7 @@ export function EverestMap({
         el.addEventListener('click', (ev) => {
           ev.stopPropagation();
           if (c.items.length > 1) {
-            map.easeTo({
+            moveCamera(map, {
               center: c.anchor,
               zoom: Math.min(15.2, map.getZoom() + 1.6),
               duration: 480,
@@ -736,5 +500,18 @@ export function EverestMap({
     };
   }, [showMedia, layerFilterMode, onOpenLightbox]);
 
-  return <div ref={hostRef} className="everest-map-canvas" />;
+  return (
+    <>
+      <div ref={hostRef} className="everest-map-canvas" />
+      {mapFailure && (
+        <div role="status" style={{
+          position: 'absolute', top: '40%', left: sidebarOpen ? '55%' : '20%', right: '8%',
+          padding: '16px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8,
+          fontSize: '14px', lineHeight: 1.65,
+        }}>
+          {mapFailure}
+        </div>
+      )}
+    </>
+  );
 }

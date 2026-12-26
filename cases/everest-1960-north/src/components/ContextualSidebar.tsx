@@ -1,9 +1,12 @@
+import { observationsFor, works } from '../routeEvidence';
+import { localAsset } from '../localAsset';
+import { PHASE_NAMES, peopleFor, type Phase } from '../reading';
+import { evidence } from '../evidence';
 import { useState } from 'react';
 import { ArrowLeft, Image as ImageIcon, Info, MapPin, RotateCcw, Users, X } from 'lucide-react';
 import {
-  CORE_SOURCES,
+  CORE_SOURCES, CORRIDOR_DEM,
   EVEREST_1960_NODES,
-  SPATIAL_CERTAINTY_META,
   type EverestNode,
 } from '../data/everest1960';
 import {
@@ -18,6 +21,11 @@ export type SidebarMode = 'detail' | 'people' | 'media';
 
 interface ContextualSidebarProps {
   readonly open: boolean;
+  readonly visible: readonly TimelineBeat[];
+  readonly phase: Phase;
+  readonly onPhase: (phase: Phase) => void;
+  readonly onSelectBeat: (beat: TimelineBeat) => void;
+  readonly onIndex: () => void;
   readonly mode: SidebarMode;
   readonly selectedNode: EverestNode | null;
   readonly selectedBeat: TimelineBeat | null;
@@ -32,8 +40,18 @@ interface ContextualSidebarProps {
 
 type DetailTab = 'overview' | 'people' | 'media' | 'sources';
 
+function sourceLinks(ids: ReadonlySet<string>) {
+  return CORE_SOURCES.filter(ref => ids.has(ref.abbr)).flatMap(ref =>
+    [ref, ...(ref.related ?? [])].map(page =>
+      <a className="ref-external" key={ref.abbr + page.url} href={page.url} target="_blank" rel="noreferrer">
+        {ref.abbr}　{page.title} ↗
+      </a>
+    )
+  );
+}
+
 export function ContextualSidebar({
-  open,
+  open, visible, phase, onPhase, onSelectBeat, onIndex,
   mode,
   selectedNode,
   selectedBeat,
@@ -50,15 +68,27 @@ export function ContextualSidebar({
 
   if (!open) return null;
 
-  const nodePeople = selectedNode
-    ? EVEREST_PEOPLE.filter(
-        (p) =>
-          p.segmentStatuses.some((s) => s.nodeId === selectedNode.id) ||
-          (selectedBeat ? selectedBeat.personIds.includes(p.id) : false),
-      )
-    : [];
-
-  const nodeMedia = selectedNode ? EVEREST_MEDIA.filter((m) => m.nodeId === selectedNode.id) : [];
+  const nodePeople = peopleFor(selectedBeat, selectedNode?.id ?? null, visible);
+  const nodeMedia = selectedNode ? EVEREST_MEDIA.filter(m => m.nodeId === selectedNode.id) : [];
+  const variants = selectedBeat?.variants ?? selectedNode?.variants ?? [];
+  const sources = selectedBeat?.sources ?? selectedNode?.primary1960.sources ?? [];
+  const sourceIds = new Set([...sources, ...variants.flatMap(v => v.sources)]);
+  const notes = observationsFor(selectedBeat, selectedNode?.id ?? null);
+  const excerpts = selectedBeat ? evidence(selectedBeat.id) : [];
+  const related = visible.filter(b => selectedNode && (b.nodeId === selectedNode.id || b.routeNodeIds?.includes(selectedNode.id)));
+  const peopleEvents = visible.filter(b => selectedPerson && b.personIds.includes(selectedPerson.id));
+  const selectedIndex = visible.findIndex(b => b.id === selectedBeat?.id);
+  const dem = selectedNode?.coordinates ? CORRIDOR_DEM.points[CORRIDOR_DEM.anchorIndices[selectedNode.anchorKey]] : null;
+  const listEvents = (events: readonly TimelineBeat[]) => events.map(b => (
+    <button className="event-row" type="button" key={b.id} onClick={() => onSelectBeat(b)}>
+      <span className="event-row-meta">
+        <span>{b.timeLabel.replace(/^1960-/, '')}</span>
+        <span>{b.precision === 'missing' ? '缺项' : b.elevationM !== null ? b.elevationM + ' 米' : '海拔未记'}</span>
+        {b.hasDispute && <span className="event-variant">有异说</span>}
+      </span>
+      <span className="event-row-text">{b.title || '待补标题'}</span>
+    </button>
+  ));
 
   return (
     <aside className="context-sidebar" aria-label="研究对象上下文面板">
@@ -98,47 +128,46 @@ export function ContextualSidebar({
       {/* MODE 1: PLACE & EVENT DETAIL */}
       {mode === 'detail' && (
         <div className="sidebar-body">
-          {selectedNode ? (
+          {selectedBeat || selectedNode ? (
             <>
+              <div className="record-nav">
+                <button className="back-link-btn" type="button" onClick={onIndex}><ArrowLeft size={14}/>{PHASE_NAMES[phase]}</button>
+                {selectedIndex >= 0 && <div>
+                  <button type="button" disabled={!selectedIndex} onClick={() => onSelectBeat(visible[selectedIndex-1])}>上一条</button>
+                  <button type="button" disabled={selectedIndex === visible.length-1} onClick={() => onSelectBeat(visible[selectedIndex+1])}>下一条</button>
+                </div>}
+              </div>
               <div className="detail-header">
+                <div className="record-stamp">{selectedBeat?.timeLabel ?? selectedNode?.keyDateLabel}</div>
                 <div className="detail-title-row">
-                  <h2>{selectedNode.name}</h2>
-                  <button
-                    type="button"
-                    className={`info-trigger ${showTechInfo ? 'is-active' : ''}`}
-                    onClick={() => setShowTechInfo((v) => !v)}
-                    title="查看坐标口径与测绘备注"
-                    aria-label="查看坐标口径与测绘备注"
-                  >
-                    <Info size={14} />
-                  </button>
+                  <h2>{selectedBeat ? selectedBeat.title || '待补标题' : selectedNode?.name}</h2>
+                  {selectedNode && <button type="button" className="info-trigger"
+                    onClick={() => setShowTechInfo(!showTechInfo)} title="查看测绘说明" aria-label="查看测绘说明">
+                    <Info size={14}/>
+                  </button>}
                 </div>
                 <div className="detail-meta-line">
-                  <span>{selectedBeat ? selectedBeat.timeLabel : selectedNode.keyDateLabel}</span>
-                  <span>·</span>
-                  <span>1960 记载 {selectedNode.histElevation1960}</span>
+                  {selectedBeat ? <>
+                    <span>{{exact:'明确记载', approximate:'约略记载', inferred:'推算', missing:'史料缺项'}[selectedBeat.precision]}</span>
+                    {selectedBeat.elevationM !== null && <span>· 记载海拔 {selectedBeat.elevationM} 米</span>}
+                  </> : <span>1960 年记载　{selectedNode?.histElevation1960}</span>}
                 </div>
+                {selectedNode && selectedBeat && <div className="place-summary">{selectedNode.name}</div>}
+                {selectedNode?.coordinates && selectedNode.id !== 'summit_everest' &&
+                  <p className="missing-callout">旧图点位待核。下方「考据」可查定位依据。</p>}
+                {selectedNode && !selectedNode.coordinates && <p className="missing-callout">只知道大致位置，地图不标精确点。</p>}
+                {selectedBeat && !selectedNode && <p className="missing-callout">{selectedBeat.missingNote || '本条未定位。'} 不据此推断行程。</p>}
               </div>
-
-              {showTechInfo && (
+              {selectedNode && showTechInfo && (
                 <div className="tech-info-popover">
-                  <div>
-                    <strong>空间确定性：</strong>
-                    {SPATIAL_CERTAINTY_META[selectedNode.spatialCertainty].label}（
-                    {SPATIAL_CERTAINTY_META[selectedNode.spatialCertainty].geomType}）
-                  </div>
-                  <div>
-                    <strong>现代测绘对照：</strong>
-                    {selectedNode.modernRefElevation}
-                  </div>
-                  <div>
-                    <strong>地貌背景：</strong>
-                    {selectedNode.terrainSummary}
-                  </div>
+                  <div>{selectedNode.id === 'summit_everest' ? '现代峰顶参照' : '历史位置未核定'}</div>
+                  <div>历史记载　{selectedNode.histElevation1960}</div>
+                  <div>现代对照　{selectedNode.modernRefElevation}</div>
+                  {dem && <div>示意路线采样　{dem.demElevM} 米（现代地形，锚点待核）</div>}
+                  <div>{selectedNode.terrainSummary}</div>
                 </div>
               )}
 
-              {/* Forensic Architecture style clean 4-tab strip */}
               <div className="detail-tabs">
                 <button
                   type="button"
@@ -159,7 +188,7 @@ export function ContextualSidebar({
                   className={`detail-tab ${detailTab === 'media' ? 'is-active' : ''}`}
                   onClick={() => setDetailTab('media')}
                 >
-                  影像 ({nodeMedia.length})
+                  对照影像 ({nodeMedia.length})
                 </button>
                 <button
                   type="button"
@@ -173,16 +202,18 @@ export function ContextualSidebar({
               <div className="detail-tab-content">
                 {detailTab === 'overview' && (
                   <div className="detail-section">
-                    {selectedBeat && (
-                      <div className="event-lead">
-                        <div className="event-lead-title">{selectedBeat.title}</div>
-                        <p>{selectedBeat.summary}</p>
-                        {selectedBeat.missingNote && (
-                          <div className="missing-callout">{selectedBeat.missingNote}</div>
-                        )}
-                      </div>
-                    )}
-                    <p className="body-copy">{selectedNode.primary1960.text}</p>
+                    <p className="body-copy">{selectedBeat ? selectedBeat.summary || '正文待补。' : selectedNode?.primary1960.text}</p>
+                    {variants.map((v,i) => <div className="variant-item" key={i}>
+                      <div className="variant-label">{v.label} · {v.sources.join('、') || '出处待补'}</div>
+                      <p className="body-copy">{v.text}</p>
+                    </div>)}
+                    {selectedBeat && <button className="source-link" type="button" onClick={() => setDetailTab('sources')}>
+                      {sources.length ? sources.join(' · ') : '出处待补'}　查看依据 ›
+                    </button>}
+                    {phase === 'summit_daily' && selectedBeat && ['1960-05-23','1960-05-24','1960-05-25'].includes(selectedBeat.date) &&
+                      <button className="go-detail" type="button" onClick={() => onPhase('summit_hourly')}>展开 5 月 23 至 25 日的冲顶与下撤 →</button>}
+                    {selectedNode && !selectedBeat && <div><div className="section-caption">所选区间内的相关行程</div>
+                      {related.length ? listEvents(related) : '当前区间没有关联事件。'}</div>}
                   </div>
                 )}
 
@@ -190,8 +221,8 @@ export function ContextualSidebar({
                   <div className="detail-section">
                     {nodePeople.length ? (
                       <div className="mini-person-list">
+                        <div className="section-caption">{selectedBeat ? '本条记录涉及的人物' : '本时段在此地有记录的人物'}</div>
                         {nodePeople.map((p) => {
-                          const seg = p.segmentStatuses.find((s) => s.nodeId === selectedNode.id);
                           return (
                             <button
                               key={p.id}
@@ -211,7 +242,7 @@ export function ContextualSidebar({
                                   <span className="mini-person-role">{p.role}</span>
                                 </div>
                                 <div className="mini-person-status">
-                                  {seg ? seg.status : p.segmentLabel}
+                                  查看本时段内的关联记录 →
                                 </div>
                               </div>
                             </button>
@@ -219,7 +250,7 @@ export function ContextualSidebar({
                         })}
                       </div>
                     ) : (
-                      <p className="empty-copy">该节点暂无单独记录的队员细目，可切换「人物档案」查看全队分工。</p>
+                      <p className="empty-copy">本条未列明人物。</p>
                     )}
                   </div>
                 )}
@@ -230,7 +261,7 @@ export function ContextualSidebar({
                       <div className="media-card-list">
                         {nodeMedia.map((m) => (
                           <div key={m.id} className="media-card" onClick={() => onOpenLightbox(m)}>
-                            <img src={m.thumbUrl} alt={m.title} className="media-card-thumb" />
+                            <img src={localAsset(m.thumbUrl)} alt={m.title} className="media-card-thumb" />
                             <div className="media-card-info">
                               <div className="media-card-title">{m.title}</div>
                               <div className="media-card-meta">{m.captureYear}</div>
@@ -241,9 +272,9 @@ export function ContextualSidebar({
                       </div>
                     ) : (
                       <div className="empty-copy">
-                        {selectedNode.id === 'summit_everest'
+                        {selectedNode?.id === 'summit_everest'
                           ? '1960 年 5 月 25 日凌晨 04:20 夜间登顶，因无照明设备无法曝光，历史上未留下顶峰现场照片（天明后屈银华于约 8700m 处回拍顶峰方向）。'
-                          : '该节点暂无本地关联影像，可在右上角图层开关中开启「历史影像」查看全走廊影像标记。'}
+                          : '该地点暂无对照影像。可在上方「影像资料」中查阅全部图片。'}
                       </div>
                     )}
                   </div>
@@ -252,65 +283,48 @@ export function ContextualSidebar({
                 {detailTab === 'sources' && (
                   <div className="detail-section">
                     <div className="source-block">
-                      <div className="source-block-title">1960 同时代一手口径</div>
-                      <p className="body-copy">{selectedNode.primary1960.text}</p>
-                      <div className="source-tags">
-                        {selectedNode.primary1960.sources.map((s) => (
-                          <span key={s} className="source-tag">
-                            {s}
-                          </span>
-                        ))}
-                      </div>
+                      <div className="source-block-title">本条记载 · {sources.join('、') || '出处待补'}</div>
+                      <p className="body-copy">{selectedBeat ? selectedBeat.summary : selectedNode?.primary1960.text}</p>
                     </div>
-
-                    {selectedNode.variants.length > 0 && (
-                      <div className="source-block">
-                        <div className="source-block-title">口述与口径异说（并列保留）</div>
-                        {selectedNode.variants.map((v, idx) => (
-                          <div key={idx} className="variant-item">
-                            <div className="variant-label">{v.label}</div>
-                            <p className="body-copy">{v.text}</p>
-                            <div className="source-tags">
-                              {v.sources.map((s) => (
-                                <span key={s} className="source-tag">
-                                  {s}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="source-block">
-                      <div className="source-block-title">核心参考文献对照</div>
-                      <ul className="ref-list">
-                        {CORE_SOURCES.map((ref) => (
-                          <li key={ref.abbr}>
-                            <strong>{ref.abbr}</strong>：{ref.title}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    {variants.map((v,i) => <div className="variant-item" key={i}>
+                      <div className="variant-label">{v.label} · {v.sources.join('、') || '出处待补'}</div>
+                      <p className="body-copy">{v.text}</p>
+                    </div>)}
+                    {notes.length > 0 && <section className="route-notes">
+                      <div className="section-caption">原记录的路线考证 · 营址坐标待核</div>
+                      {notes.map(note => <article key={note.id} data-observation={note.id}>
+                        <strong>{note.date}　{note.title}</strong>
+                        <p>{note.note}</p><p>待查　{note.next}</p>
+                        {note.refs.map(key => <a key={key} className="ref-external" href={works[key].url}
+                          title={works[key].locator} target="_blank" rel="noreferrer">{works[key].label} ↗</a>)}
+                      </article>)}
+                    </section>}
+                    {excerpts.length > 0 && <div className="evidence-block">
+                      <div className="section-caption">项目核验稿 · 原记录对照</div>
+                      {excerpts.map(item => <div className="evidence-line" key={item.line}>
+                        <strong>第 {item.line} 行　{item.fields[0]}</strong>
+                        {item.fields.slice(1).map((text,i) => <p key={i}>{text}</p>)}
+                      </div>)}
+                    </div>}
+                    {sourceLinks(sourceIds)}
                   </div>
                 )}
               </div>
             </>
           ) : (
             <div className="sidebar-section-list">
-              <div className="list-section-hint">点击地图标点、底部时间轴节点或下方列表查看详情</div>
-              {EVEREST_1960_NODES.map((n) => (
-                <button
-                  key={n.id}
-                  type="button"
-                  className="place-list-row"
-                  onClick={() => onSelectNodeById(n.id)}
-                >
-                  <span className="place-order">{n.orderLabel}</span>
-                  <span className="place-name">{n.name}</span>
-                  <span className="place-elev">{n.histElevation1960}</span>
-                </button>
-              ))}
+              <div className="index-heading"><h2>{PHASE_NAMES[phase]}</h2><span>{visible.length} 条记录</span></div>
+              {!visible.length && <p className="empty-copy">所选区间没有记录，可拖动竖线扩大范围。</p>}
+              {listEvents(visible)}
+              <details className="place-index">
+                <summary>全部地点与地段（{EVEREST_1960_NODES.length}）</summary>
+                {EVEREST_1960_NODES.map(n => (
+                  <button key={n.id} className="place-list-row" type="button" onClick={() => onSelectNodeById(n.id)}>
+                    <span className="place-order">{n.orderLabel}</span>
+                    <span className="place-name">{n.name}{!n.coordinates && ' · 位置未定'}</span>
+                  </button>
+                ))}
+              </details>
             </div>
           )}
         </div>
@@ -327,7 +341,6 @@ export function ContextualSidebar({
                   className="back-link-btn"
                   onClick={() => {
                     onSelectPerson(null);
-                    onReturnFullRoute();
                   }}
                 >
                   <ArrowLeft size={14} />
@@ -357,8 +370,12 @@ export function ContextualSidebar({
                 <span className="part-range">{selectedPerson.segmentLabel}</span>
               </div>
 
+              <div className="person-segments-section">
+                <div className="section-caption">所选时段内的关联事件 · {peopleEvents.length} 条</div>
+                {peopleEvents.length ? listEvents(peopleEvents) : <p className="empty-copy">此时段未列出该人物的事件，不据此推断其行程。</p>}
+              </div>
               <div className="person-bio-section">
-                <div className="section-caption">人物简介（点击彩色实体名称联动地图定位）</div>
+                <div className="section-caption">人物简介 · 全期背景</div>
                 <p className="body-copy">
                   {selectedPerson.bioTokens.map((tok, i) => {
                     if (!tok.entity) return <span key={i}>{tok.text}</span>;
@@ -385,7 +402,7 @@ export function ContextualSidebar({
               </div>
 
               <div className="person-segments-section">
-                <div className="section-caption">关键路段状态</div>
+                <div className="section-caption">其他路段资料 · 全期背景</div>
                 {selectedPerson.segmentStatuses.map((seg, i) => (
                   <button
                     key={i}
@@ -402,12 +419,14 @@ export function ContextualSidebar({
               <div className="person-outcome">
                 <div className="section-caption">后续记录</div>
                 <p className="body-copy">{selectedPerson.outcome}</p>
+                <div className="section-caption">人物资料出处</div>
+                {sourceLinks(new Set(selectedPerson.sources))}
               </div>
             </div>
           ) : (
             <div className="people-directory">
               <div className="list-section-hint">
-                选择人物后，地图仅高亮其史料明确记载的参与路段（区分全程与分段参与）
+                选择人物，查看所选时段内与其有关的记录。
               </div>
               {(['突击组', '指挥与侦察', '保障与运输'] as const).map((grp) => (
                 <div key={grp} className="people-group">
@@ -444,7 +463,7 @@ export function ContextualSidebar({
       {mode === 'media' && (
         <div className="sidebar-body">
           <div className="list-section-hint">
-            以下为本地离线地理标记影像（Geotagged Image）；点卡片可打开可缩放原图灯箱，或在地图图层开启缩略图标记。
+            图片按地点关联，拍摄机位待核。拍摄年代和出处见各图说明。
           </div>
           <div className="media-card-list">
             {EVEREST_MEDIA.map((m) => (
@@ -456,7 +475,7 @@ export function ContextualSidebar({
                   onOpenLightbox(m);
                 }}
               >
-                <img src={m.thumbUrl} alt={m.title} className="media-card-thumb" />
+                <img src={localAsset(m.thumbUrl)} alt={m.title} className="media-card-thumb" />
                 <div className="media-card-info">
                   <div className="media-card-title">{m.title}</div>
                   <div className="media-card-meta">{m.captureYear}</div>

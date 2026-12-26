@@ -161,7 +161,9 @@ button {
 }
 
 .map-drawer-card {
-  width: 288px;
+  max-height: calc(100dvh - 300px);
+  overflow-y: auto;
+  width: min(306px, calc(100vw - 28px));
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -810,7 +812,7 @@ button {
   color: var(--text-secondary);
 }
 
-/* ===== Apple Photos Style Map Photo Marker ===== */
+/* MapLibre projects the outer marker on every move. Animate the frame only. */
 .photo-marker {
   border: none;
   background: transparent;
@@ -819,11 +821,9 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: transform 140ms ease-out;
 }
 
 .photo-marker:hover {
-  transform: scale(1.08);
   z-index: 10;
 }
 
@@ -836,6 +836,12 @@ button {
   border: 2.5px solid #ffffff;
   box-shadow: 0 3px 12px rgba(15, 23, 42, 0.28);
   overflow: hidden;
+  transform-origin: bottom center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-marker-frame { transition: transform 140ms ease-out; }
+  .photo-marker:is(:hover, :focus-visible) .photo-marker-frame { transform: scale(1.08); }
 }
 
 .photo-marker.is-cluster .photo-marker-frame {
@@ -1394,3 +1400,97 @@ button {
     grid-column: span 1;
   }
 }
+
+/* Reading order and evidence */
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, .tl-node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.index-heading, .record-nav, .event-row-meta, .axis-note {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; font-size: 12px; color: var(--text-muted);
+}
+.index-heading { padding: 0 2px 12px; }
+.index-heading h2 { margin: 0; color: var(--text); font-size: 17px; }
+.event-row {
+  display: block; width: 100%; text-align: left; padding: 13px 3px;
+  background: white; color: var(--text); border: 0; border-top: 1px solid var(--border);
+  cursor: pointer; font-size: 13px; line-height: 1.65;
+}
+.event-row:hover { background: var(--bg-subtle); color: var(--accent); }
+.event-row-meta { justify-content: flex-start; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+.event-row-meta span:first-child { color: var(--text-secondary); font-weight: 600; }
+.event-row-meta .event-variant { color: var(--accent); margin-left:auto; }
+.place-index { margin-top: 12px; font-size: 13px; }
+.place-index summary { cursor: pointer; color: var(--text-secondary); }
+.record-nav { margin-bottom: 17px; }
+.record-nav div button, .source-link {
+  border: none; background: none; font-size: 12px; color: var(--text-muted); padding: 3px 6px; cursor: pointer;
+}
+.record-nav div button:disabled { color: #a0aabe; cursor: default; }
+.record-stamp { font-size: 13px; font-weight: 600; color: var(--accent); margin: 0 0 7px; }
+.detail-title-row h2 { line-height: 1.55; font-size: 18px; }
+.detail-meta-line { margin-top: 10px; flex-wrap:wrap; }
+.detail-section .body-copy { font-size: 14px; line-height: 1.85; }
+.place-summary { color: var(--text-secondary); font-size: 12px; margin-top: 7px; }
+.source-link, .go-detail { color: var(--accent); padding: 6px 0; text-align: left; line-height: 1.8; }
+.go-detail { font-size: 13px; font-weight: 600; border: 0; background: white; cursor: pointer; }
+.evidence-line, .ref-external {
+  font-size: 12.5px; line-height: 1.75; color: var(--text-secondary);
+  padding: 12px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere;
+}
+.evidence-line p { margin: 5px 0; }
+.ref-external:hover { color: var(--accent); }
+.map-note, .save-alert, .retry-save {
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+  background: white; padding: 5px 9px; font-size: 11px; border-radius: 4px;
+  color: #465266; z-index: 4; white-space: nowrap; box-shadow: var(--shadow-sm);
+}
+.save-alert, .retry-save { top: 65px; bottom: auto; color: var(--accent); z-index: 30; }
+.draft-switch { color: var(--accent); }
+.timeline-dock { height: clamp(175px, 23vh, 222px); padding: 10px 18px 4px; }
+.phase-switch { display: flex; gap: 3px; align-items:center; }
+.phase-switch button {
+  border: 0; border-bottom: 2px solid transparent; background: white; padding: 5px 10px 7px;
+  cursor: pointer; color: var(--text-muted); font-size: 13px; white-space: nowrap;
+}
+.phase-switch button[aria-pressed=true] { border-color: var(--accent); font-weight: 650; color: var(--text); }
+.timeline-stage-strip { gap: 2px; }
+.stage-chip { font-size: 12px; }
+.timeline-actions { white-space: nowrap; }
+.axis-note { font-size: 11px; padding: 6px 6px 0; }
+.timeline-chart-wrap { touch-action: none; }
+.tl-node:hover circle:last-of-type { stroke: #202a3c; }
+.tl-node text { font-variant-numeric: tabular-nums; }
+@media (max-width: 1080px) {
+  .timeline-window-readout { display:none; }
+  .timeline-dock { height: 200px; }
+  .timeline-toolbar { gap: 5px; }
+  .map-note { left: auto; right: 50px; transform: none; }
+}
+@media (max-width: 920px) {
+  .timeline-stage-strip { order: 3; width:100%; }
+  .timeline-toolbar { align-items: center; }
+  .timeline-dock { padding: 5px 8px 0; }
+}
+@media (max-width: 650px) {
+  .top-left-capsule { top: 8px; left: 6px; padding: 0 4px; gap: 0; }
+  .brand-title { font-size: 12px; }
+  .brand-dot { display:none; }
+  .capsule-btn { padding: 4px; font-size: 11px; }
+  .capsule-btn svg, .drawer-toggle-btn span { display:none; }
+  .top-right-drawer-wrap { top: 8px; right: 6px; }
+  .drawer-toggle-btn { padding: 0 8px; }
+  .context-sidebar { top: 52px; left: 6px; width: calc(100vw - 12px); bottom: 6px; }
+  .sidebar-nav-tabs { gap: 8px; }
+  .nav-tab { font-size: 12px; }
+  .phase-switch button { font-size: 12px; padding: 4px 6px; }
+  .timeline-stage-strip { display:none; }
+  .timeline-actions { margin-left:auto; gap: 3px; }
+  .axis-note span:last-child { max-width: 60%; text-align: right; white-space: nowrap; text-overflow:ellipsis; overflow:hidden; }
+  .map-note { bottom: 40px; font-size: 10px; white-space: normal; max-width: 75%; }
+  .timeline-dock { height: 202px; }
+}
+.compare-old { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13px; }
+.route-notes article { border-top: 1px solid var(--border); padding: 12px 0; color: var(--text); line-height: 1.65; font-size: 13px; }
+.route-notes article p { margin: 5px 0; }
+.route-notes article p + p { color: var(--text-muted); }
+@media (max-height: 510px) { .map-drawer-card { max-height: 48dvh; } }

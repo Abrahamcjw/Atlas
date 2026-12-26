@@ -1,4 +1,9 @@
-import { CORRIDOR_DEM, EVEREST_1960_NODES } from './everest1960';
+import {
+  EVEREST_1960_NODES,
+  TIMELINE_ENTRIES,
+  type AccountVariant,
+  type TimelineEntry,
+} from './everest1960';
 
 export type TimelineStageId = 'glacier' | 'ridge' | 'summit' | 'descent';
 
@@ -12,254 +17,185 @@ export interface StageMeta {
 export const TIMELINE_STAGE_META: Record<TimelineStageId, StageMeta> = {
   glacier: {
     id: 'glacier',
-    label: '冰川推进（BC→C3）',
+    label: '建营与冰川推进',
     color: '#2563eb',
     tint: 'rgba(37, 99, 235, 0.14)',
   },
   ridge: {
     id: 'ridge',
-    label: '北坳与山脊（C4→8500m）',
+    label: '北坳与山脊',
     color: '#d97706',
     tint: 'rgba(217, 119, 6, 0.15)',
   },
   summit: {
     id: 'summit',
-    label: '冲顶生死段（8500m→顶峰）',
+    label: '冲顶',
     color: '#b91c1c',
     tint: 'rgba(185, 28, 28, 0.16)',
   },
   descent: {
     id: 'descent',
-    label: '下撤会合（顶峰→BC）',
+    label: '会合与下撤',
     color: '#0f766e',
     tint: 'rgba(15, 118, 110, 0.14)',
   },
 };
 
-export type BeatPrecision = 'exact' | 'inferred' | 'missing';
+export type BeatPrecision = 'exact' | 'approximate' | 'inferred' | 'missing';
 
 export interface TimelineBeat {
   readonly id: string;
+  readonly phase: TimelineEntry['phase'];
+  /** 仅用于同层日期排序。区间取首日，时刻和异说按原文呈现。 */
+  readonly date: string;
   readonly timeLabel: string;
   readonly shortLabel: string;
   readonly title: string;
-  readonly nodeId: string;
-  readonly elevationM: number;
-  /** Non-linear X position in 0..100 (expands May 23-25 hourly summit push smoothly) */
+  readonly nodeId: string | null;
+  readonly elevationM: number | null;
+  /** 叙事顺序中的地形参照，允许回到同一处。无精确坐标的地段仅能用作示意。 */
+  readonly routeNodeIds?: readonly string[];
+  /** 本层内的阅读位置，不代表实际时刻或行进速度。 */
   readonly nonlinearX: number;
   readonly stage: TimelineStageId;
   readonly precision: BeatPrecision;
   readonly hasDispute: boolean;
   readonly summary: string;
   readonly sources: readonly string[];
+  readonly variants: readonly AccountVariant[];
   readonly personIds: readonly string[];
   readonly missingNote?: string;
 }
 
-export const INITIAL_TIMELINE_BEATS: readonly TimelineBeat[] = [
-  {
-    id: 'b_0517',
-    timeLabel: '05-17 09:30',
-    shortLabel: '05-17',
-    title: '大本营誓师出发',
-    nodeId: 'base_camp_1960',
-    elevationM: 5120,
-    nonlinearX: 3,
-    stage: 'glacier',
-    precision: 'exact',
-    hasDispute: false,
-    summary: '第四次行军（总攻）自 5120m 绒布寺大本营出发，向东绒布冰川推进。',
-    sources: ['郭60', '史61', '人日0602'],
-    personIds: ['han_fudong', 'xu_jing', 'wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo'],
-  },
-  {
-    id: 'b_0518',
-    timeLabel: '05-18',
-    shortLabel: '05-18',
-    title: '经 C1/C2 进抵东绒布冰川',
-    nodeId: 'c2_5900',
-    elevationM: 5900,
-    nonlinearX: 10,
-    stage: 'glacier',
-    precision: 'exact',
-    hasDispute: false,
-    summary: '沿冰塔林与侧碛台地依次通过第一、二号营地，保持体力为高海拔留足余力。',
-    sources: ['郭60', '李王04'],
-    personIds: ['xu_jing', 'wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo', 'zhang_luo'],
-  },
-  {
-    id: 'b_0519',
-    timeLabel: '05-19',
-    shortLabel: '05-19',
-    title: '抵达 C3 前进营地（6400m）',
-    nodeId: 'c3_6400',
-    elevationM: 6400,
-    nonlinearX: 17,
-    stage: 'glacier',
-    precision: 'exact',
-    hasDispute: false,
-    summary: '抵达北坳底部的第三号营地；流动气象台与医务站均前出至 6400m 一线保障。',
-    sources: ['郭60', '北凌19'],
-    personIds: ['xu_jing', 'wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo', 'qian_zengjin', 'weng_qingzhang'],
-  },
-  {
-    id: 'b_0520',
-    timeLabel: '05-20（缺项）',
-    shortLabel: '05-20*',
-    title: '公开逐日记录缺项',
-    nodeId: 'c3_6400',
-    elevationM: 6680,
-    nonlinearX: 23,
-    stage: 'glacier',
-    precision: 'missing',
-    hasDispute: false,
-    summary: '公开逐日史料未明确记载 5 月 20 日行军细节，显式保留空缺，不编造位置。',
-    sources: ['缺项'],
-    personIds: ['xu_jing', 'wang_fuzhou'],
-    missingNote: '1960 年公开报道与后续整理均未单列 5 月 20 日具体行程。',
-  },
-  {
-    id: 'b_0521',
-    timeLabel: '05-21',
-    shortLabel: '05-21',
-    title: '翻越北坳（7007m）建 C4',
-    nodeId: 'c4_north_col',
-    elevationM: 7007,
-    nonlinearX: 30,
-    stage: 'ridge',
-    precision: 'exact',
-    hasDispute: false,
-    summary: '攀越 400 米高冰壁与冰裂缝区抵达北坳顶部（1960 口径 7007m），进入东北山脊。',
-    sources: ['郭60', '史61'],
-    personIds: ['xu_jing', 'wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo'],
-  },
-  {
-    id: 'b_0522',
-    timeLabel: '05-22',
-    shortLabel: '05-22',
-    title: '过大风口抵 8100m 营地',
-    nodeId: 'camp_8100',
-    elevationM: 8100,
-    nonlinearX: 38,
-    stage: 'ridge',
-    precision: 'exact',
-    hasDispute: false,
-    summary: '迎强风过大风口与 7600m 段，运输队将关键物资顶至 8100m 营地。',
-    sources: ['郭60', '人日0529'],
-    personIds: ['xu_jing', 'wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo', 'zhang_luo'],
-  },
-  {
-    id: 'b_0523',
-    timeLabel: '05-23 22:00',
-    shortLabel: '05-23 22h',
-    title: '越黄带抵 8500m · 信号弹确认好天气',
-    nodeId: 'c8_8500',
-    elevationM: 8500,
-    nonlinearX: 47,
-    stage: 'ridge',
-    precision: 'exact',
-    hasDispute: false,
-    summary: '穿越黄带进驻 8500m 突击营地；22:00 见 C3 信号弹确认 24 日天气窗口，清点余氧仅 8 筒。',
-    sources: ['郭60', '李王04'],
-    personIds: ['xu_jing', 'wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo', 'qian_zengjin', 'shi_jing_laba'],
-  },
-  {
-    id: 'b_0524_0930',
-    timeLabel: '05-24 09:30',
-    shortLabel: '24 09:30',
-    title: '8500m 出发 · 许竞退出、屈银华顶替',
-    nodeId: 'c8_8500',
-    elevationM: 8500,
-    nonlinearX: 55,
-    stage: 'summit',
-    precision: 'exact',
-    hasDispute: true,
-    summary: '1960 原稿记 09:30 出发（另说 09:00）；行约 10 米许竞体力不支退回，王富洲接任组长、屈银华补入。',
-    sources: ['郭60', '史61', '人日0602', '李王04'],
-    personIds: ['xu_jing', 'wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo'],
-  },
-  {
-    id: 'b_0524_1400',
-    timeLabel: '05-24 ~11:30–17:00',
-    shortLabel: '24 台阶2',
-    title: '第二台阶鏖战 5 小时 · 刘连满搭人梯',
-    nodeId: 'second_step',
-    elevationM: 8600,
-    nonlinearX: 64,
-    stage: 'summit',
-    precision: 'inferred',
-    hasDispute: false,
-    summary: '面对顶部 3–4 米光滑绝壁，刘连满甘当人梯底座，屈银华脱高山靴踩肩打锥拉绳，约 17:00 全员翻越。',
-    sources: ['郭60', '史61', '人日0602', '李王04'],
-    personIds: ['wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo'],
-  },
-  {
-    id: 'b_0524_1900',
-    timeLabel: '05-24 ~19:00',
-    shortLabel: '24 19:00',
-    title: '8700m 刘连满留守关阀存氧写绝笔',
-    nodeId: 'liu_niche_8700',
-    elevationM: 8700,
-    nonlinearX: 72,
-    stage: 'summit',
-    precision: 'inferred',
-    hasDispute: false,
-    summary: '刘连满连跌力竭，党小组会决定其留守背风岩凹；刘关死氧气阀将余氧留给战友并写铅笔信。',
-    sources: ['郭60', '李王04', '刘17'],
-    personIds: ['wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo'],
-  },
-  {
-    id: 'b_0525_0420',
-    timeLabel: '05-25 04:20',
-    shortLabel: '25 04:20',
-    title: '凌晨 04:20 夜间登顶（1960 口径 8882m）',
-    nodeId: 'summit_everest',
-    elevationM: 8848,
-    nonlinearX: 81,
-    stage: 'summit',
-    precision: 'exact',
-    hasDispute: true,
-    summary: '无照明星光夜攀越过近顶岩坎，04:20 三人登顶停留约 15 分钟，安放国旗、石膏像与纸条，因天黑未拍顶峰照。',
-    sources: ['人日0602', '郭60', '史61', '北凌19'],
-    personIds: ['wang_fuzhou', 'qu_yinhua', 'gonpo'],
-  },
-  {
-    id: 'b_0525_day',
-    timeLabel: '05-25 天亮后 → 18:00/21:00',
-    shortLabel: '25 会合返营',
-    title: '8700m 回拍会合刘连满 · 返抵 8500m',
-    nodeId: 'c8_8500',
-    elevationM: 8500,
-    nonlinearX: 89,
-    stage: 'descent',
-    precision: 'inferred',
-    hasDispute: true,
-    summary: '天明后屈银华回拍顶峰方向，于 8700m 会合生还的刘连满分吸余氧，四人结组返抵 8500m（18:00 / 21:00 两说并列）。',
-    sources: ['郭60', '人日0602', '屈00', '李王04'],
-    personIds: ['wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo'],
-  },
-  {
-    id: 'b_0530',
-    timeLabel: '05-26 → 05-30 13:30',
-    shortLabel: '05-30 凯旋',
-    title: '冒风雪分批下撤 · 全员返抵大本营',
-    nodeId: 'base_camp_1960',
-    elevationM: 5120,
-    nonlinearX: 97,
-    stage: 'descent',
-    precision: 'exact',
-    hasDispute: false,
-    summary: '26–28 日分批撤至北坳与 6400m（29 日逐日记录缺项），30 日 13:30 全体参与第四次行军人员安全返抵 5120m 大本营。',
-    sources: ['郭60', '人日0602', '史61'],
-    personIds: ['han_fudong', 'wang_fuzhou', 'liu_lianman', 'qu_yinhua', 'gonpo', 'weng_qingzhang'],
-  },
-];
-
-export function getNodeCorridorIndex(nodeId: string): number {
-  const node = EVEREST_1960_NODES.find((n) => n.id === nodeId);
-  if (!node) return 0;
-  return CORRIDOR_DEM.anchorIndices[node.anchorKey] ?? 0;
+// 仅补充 TIMELINE_ENTRIES 没有的阅读布局与关联，不另写事件、时间、海拔或文献。
+interface ReadingLink {
+  readonly x: number;
+  readonly stage: TimelineStageId;
+  readonly tick?: string;
+  readonly focus?: string;
+  readonly people?: readonly string[];
+  readonly route?: readonly string[];
 }
+
+const summitParty = ['wang_fuzhou', 'qu_yinhua', 'gonpo'];
+const stepParty = [...summitParty, 'liu_lianman'];
+const departureParty = ['xu_jing', ...stepParty];
+
+const links: Readonly<Record<string, ReadingLink>> = {
+  // 核验稿 §2.1、§4.1。仅标明可核实的关联者，人员空缺不表示无人参与。
+  acc_0: { x: 3, stage: 'glacier', tick: '先遣建营', people: ['zhang_luo'] },
+  acc_1: {
+    x: 35, stage: 'glacier', tick: '第一次行军', people: ['xu_jing'],
+    route: ['base_camp_1960', 'c1_5400', 'c2_5900', 'c3_6400'],
+  },
+  acc_2: {
+    x: 61, stage: 'ridge', tick: '第二次行军', people: ['xu_jing', 'liu_lianman'],
+    route: ['base_camp_1960', 'c3_6400', 'c4_north_col'],
+  },
+  acc_3: {
+    x: 97, stage: 'ridge', tick: '第三次行军',
+    people: ['shi_zhanchun', 'wang_fengtong', 'gonpo', 'shi_jing_laba', 'xu_jing', 'liu_lianman'],
+    route: ['base_camp_1960', 'c4_north_col', 'camp_7400', 'camp_7600', 'camp_8100', 'c8_8500', 'second_step'],
+  },
+
+  // §2.2。5 月 17 日原记录关联出发地，逐日图显示当晚抵达的 C3。
+  day_0517: {
+    x: 3, stage: 'glacier', focus: 'c3_6400', people: ['xu_jing', 'wang_fuzhou', 'liu_lianman'],
+    route: ['base_camp_1960', 'c3_6400'],
+  },
+  day_0518: { x: 9, stage: 'ridge', route: ['c3_6400', 'c4_north_col'] },
+  day_0519: { x: 15, stage: 'ridge', route: ['c4_north_col', 'camp_7400'] },
+  day_0520: { x: 21, stage: 'ridge' },
+  day_0521: { x: 27, stage: 'ridge', route: ['camp_7400', 'camp_7600'] },
+  day_0522: { x: 33, stage: 'ridge', route: ['camp_7600', 'camp_8100'] },
+  day_0523: { x: 41, stage: 'ridge', people: departureParty, route: ['camp_8100', 'c8_8500'] },
+  day_0524: {
+    x: 54, stage: 'summit', people: departureParty,
+    route: ['c8_8500', 'second_step', 'liu_niche_8700'],
+  },
+  day_0525: {
+    x: 69, stage: 'summit', people: stepParty,
+    route: ['liu_niche_8700', 'summit_everest', 'liu_niche_8700', 'second_step', 'c8_8500'],
+  },
+  day_0526_28: {
+    x: 83, stage: 'descent', people: stepParty,
+    route: ['c8_8500', 'c4_north_col', 'c3_6400'],
+  },
+  day_0529: { x: 90, stage: 'descent' },
+  // 29 日逐人行程未明，30 日只标返抵 BC，不补画出发地。
+  day_0530: { x: 97, stage: 'descent' },
+
+  // §3。三人登顶、四人会合与四人返营各自独立。信号由 C3 发往 C8，不能画成行军。
+  hr_01: { x: 3, stage: 'ridge', tick: '信号弹', people: departureParty },
+  hr_02: { x: 16, stage: 'summit', tick: '出发', people: departureParty },
+  hr_03: {
+    x: 31, stage: 'summit', tick: '第二台阶', people: stepParty,
+    route: ['c8_8500', 'second_step'],
+  },
+  hr_04: {
+    x: 45, stage: 'summit', tick: '留守', people: stepParty,
+    route: ['second_step', 'liu_niche_8700'],
+  },
+  hr_05: {
+    x: 56, stage: 'summit', tick: '夜攀', people: summitParty,
+    route: ['liu_niche_8700', 'third_step'],
+  },
+  hr_06: {
+    x: 70, stage: 'summit', tick: '登顶', people: summitParty,
+    route: ['third_step', 'summit_everest'],
+  },
+  hr_07: {
+    x: 83, stage: 'descent', tick: '天亮会合', people: stepParty,
+    route: ['summit_everest', 'liu_niche_8700'],
+  },
+  hr_08: {
+    x: 97, stage: 'descent', tick: '返营', people: stepParty,
+    route: ['liu_niche_8700', 'second_step', 'c8_8500'],
+  },
+};
+
+function toReadingBeat(entry: TimelineEntry): TimelineBeat {
+  const link = links[entry.id];
+  const start = /^(?:1960-)?(\d{2}-\d{2})/.exec(entry.timeLabel);
+  if (!link || !start) throw new Error(`请核对事件日期和阅读关联：${entry.id}`);
+
+  // 旧记录中缺项日也存了邻近营地的关联键，仅供索引，不能作为当天的时空证据。
+  const missing = entry.timeCertainty === 'unknown';
+  const nodeId = missing ? null : link.focus ?? entry.linkedNodeId;
+  const node = EVEREST_1960_NODES.find((n) => n.id === nodeId);
+  if (nodeId && !node) throw new Error(`事件 ${entry.id} 的地点不存在：${nodeId}`);
+
+  const hour = /^(?:1960-)?\d{2}-\d{2} (~?\d{2}:\d{2})/.exec(entry.timeLabel);
+  const dailyRange = /^1960-05-(\d{2}) → 05-(\d{2})/.exec(entry.timeLabel);
+  const tick = dailyRange ? `${dailyRange[1]}–${dailyRange[2]}日` : link.tick ?? start[1];
+  // 轴上仅缩写有明确单一钟点的事件，存在时间异说时仍用动作标签。
+  const clock = entry.phase === 'summit_hourly' && hour && !/[／/]|另说|–/.test(entry.timeLabel)
+    ? `${hour[1].replace('~', '约')} `
+    : '';
+
+  return {
+    id: entry.id,
+    phase: entry.phase,
+    date: `1960-${start[1]}`,
+    timeLabel: entry.timeLabel,
+    shortLabel: clock + tick,
+    title: entry.title,
+    nodeId,
+    elevationM: node?.histElevationNumM ?? null,
+    routeNodeIds: missing ? [] : link.route ?? (nodeId ? [nodeId] : []),
+    nonlinearX: link.x,
+    stage: link.stage,
+    precision: entry.timeCertainty === 'unknown' ? 'missing' : entry.timeCertainty,
+    hasDispute: Boolean(entry.variants?.length),
+    summary: entry.primaryText,
+    sources: entry.primarySources,
+    variants: entry.variants ?? [],
+    personIds: missing ? [] : link.people ?? [],
+    missingNote: entry.missingNote,
+  };
+}
+
+export const INITIAL_TIMELINE_BEATS: readonly TimelineBeat[] = TIMELINE_ENTRIES.map(toReadingBeat);
 
 export interface InlineBioToken {
   readonly text: string;
@@ -631,11 +567,12 @@ export const EVEREST_PEOPLE: readonly PersonProfile[] = [
 export interface GeoMediaItem {
   readonly id: string;
   readonly nodeId: string;
-  readonly coordinates: readonly [number, number];
-  readonly locationCertainty: 'exact_photo' | 'associated_area';
+  // Old place index for opt-in comparisons only. Never a camera position.
+  readonly legacyCoordinates: readonly [number, number];
+  readonly locationCertainty: 'associated_area';
   readonly title: string;
   readonly captureYear: string;
-  readonly mediaCategory: 'geotagged_photo' | 'historical_plate';
+  readonly mediaCategory: 'reference_photo' | 'historical_plate';
   readonly caption: string;
   readonly archiveNote: string;
   readonly sourceLabel: string;
@@ -647,11 +584,11 @@ export const EVEREST_MEDIA: readonly GeoMediaItem[] = [
   {
     id: 'media_rongbuk_monastery',
     nodeId: 'rongbuk_monastery',
-    coordinates: [86.8278, 28.1972],
-    locationCertainty: 'exact_photo',
+    legacyCoordinates: [86.8278, 28.1972],
+    locationCertainty: 'associated_area',
     title: '绒布寺与珠穆朗玛峰北坡远景',
     captureYear: '实景地貌对照',
-    mediaCategory: 'geotagged_photo',
+    mediaCategory: 'reference_photo',
     caption: '位于绒布河谷下游的绒布寺远望珠峰北壁。1960 年登山队大本营位于绒布寺以南谷地，二者并非同一点。',
     archiveNote: '实景地貌对照图（Wikimedia Commons），用于区分绒布寺与 1960 年 5120m 登山队大本营。',
     sourceLabel: 'Wikimedia Commons (CC BY-SA 3.0)',
@@ -661,11 +598,11 @@ export const EVEREST_MEDIA: readonly GeoMediaItem[] = [
   {
     id: 'media_bc_north',
     nodeId: 'base_camp_1960',
-    coordinates: [86.8519, 28.1415],
-    locationCertainty: 'exact_photo',
+    legacyCoordinates: [86.8519, 28.1415],
+    locationCertainty: 'associated_area',
     title: '绒布河谷大本营望珠峰北壁全景',
     captureYear: '2006 实景地貌对照',
-    mediaCategory: 'geotagged_photo',
+    mediaCategory: 'reference_photo',
     caption: '自北坡绒布河谷大本营方向正望珠穆朗玛峰北壁与中绒布冰川谷口，可直观理解 1960 年 5120m 大本营所处谷地地貌。',
     archiveNote: '1960 年《人民画报》第 13 期载有大本营誓师与营地原照（见 Internet Archive CP197301）；此处本地离线配图为 Wikimedia Commons 实景地貌对照图。',
     sourceLabel: 'Luca Galuzzi / Wikimedia Commons (CC BY-SA 2.5)',
@@ -675,11 +612,11 @@ export const EVEREST_MEDIA: readonly GeoMediaItem[] = [
   {
     id: 'media_north_col',
     nodeId: 'c4_north_col',
-    coordinates: [86.9275, 28.0176],
-    locationCertainty: 'exact_photo',
+    legacyCoordinates: [86.9275, 28.0176],
+    locationCertainty: 'associated_area',
     title: '北坳（Chang La · 7007m）冰雪陡壁实景',
     captureYear: '地貌实景对照',
-    mediaCategory: 'geotagged_photo',
+    mediaCategory: 'reference_photo',
     caption: '连接东绒布冰川与东北山脊的咽喉隘口——北坳 400 米高冰雪陡壁与冰裂缝区。1960 年许竞、刘连满等在此反复修路架梯。',
     archiveNote: '1960 年《人民画报》第 13 期封面为陈雷生摄影《攀登珠穆朗玛峰》（北坳冰壁攀登）；此处本地离线配图为北坳实景地貌对照图。',
     sourceLabel: 'Wikimedia Commons (CC BY-SA)',
@@ -689,11 +626,11 @@ export const EVEREST_MEDIA: readonly GeoMediaItem[] = [
   {
     id: 'media_1922_expedition',
     nodeId: 'c3_6400',
-    coordinates: [86.9122, 28.0531],
+    legacyCoordinates: [86.9122, 28.0531],
     locationCertainty: 'associated_area',
     title: '1922 年早期北坡摄影测绘设备历史照',
     captureYear: '1922 历史档案照（公版）',
-    mediaCategory: 'geotagged_photo',
+    mediaCategory: 'historical_plate',
     caption: '1922 年英国珠峰北坡考察队摄影师 John Noel 在东绒布冰川区域架设摄影器材的历史原照，与本切片叠加的 1922 RGS 地形图同属早期北坡测绘史料。',
     archiveNote: '公版历史照片（Public Domain），关联至东绒布冰川 C3 区域。',
     sourceLabel: 'Wikimedia Commons / Public Domain (1922)',
@@ -703,11 +640,11 @@ export const EVEREST_MEDIA: readonly GeoMediaItem[] = [
   {
     id: 'media_iss_north',
     nodeId: 'second_step',
-    coordinates: [86.9274, 27.9918],
+    legacyCoordinates: [86.9274, 27.9918],
     locationCertainty: 'associated_area',
     title: '空间站视角：东绒布冰川、北坳与东北山脊全走廊',
     captureYear: 'NASA ISS066 航拍实景',
-    mediaCategory: 'geotagged_photo',
+    mediaCategory: 'reference_photo',
     caption: '国际空间站斜拍珠峰北侧完整地形：清晰呈现东绒布冰川、章子峰、北坳与东北山脊（黄带、8500m、第二台阶至顶峰）的空间关系。',
     archiveNote: 'NASA 公版影像（ISS066-E-86251），用于对照 1960 年 8500m→第二台阶→顶峰山脊走向；1960 年 5 月 25 日 04:20 夜间登顶因无照明未拍顶峰照，天明后屈银华于约 8700m 处回拍顶峰方向（见史61附评论）。',
     sourceLabel: 'NASA Earth Observatory / Wikimedia Commons (Public Domain)',

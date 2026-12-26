@@ -72,6 +72,7 @@ export interface TimelineEntry {
 
 export interface SourceReference {
   readonly abbr: string;
+  readonly related?: readonly { readonly title: string; readonly url: string }[];
   readonly title: string;
   readonly url: string;
 }
@@ -843,11 +844,11 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
 
 export const HISTORICAL_MAP_CONFIG = {
   title: 'Preliminary Map of Mount Everest (RGS, 1922)',
-  subtitle: '1921年 E.O. Wheeler 摄影测量 · 1922年英国皇家地理学会出版（Wikimedia 公版高清本地托管）',
+  subtitle: '据 1921 年全景照片和草图编制 · 英国皇家地理学会 1922 年图 II',
   localUrl: '/maps/rgs-1922-everest-north.jpg',
   tpsUrl: '/maps/rgs-1922-everest-tps.png',
   disclaimer:
-    '本图为 1922 年英国 RGS 早期实测地形对照底图（非 1960 年中方测绘图），用于直观对照东绒布冰川、北坳与东北山脊的历史测绘形态。实测显示四角线性配准在 10 座内部主峰平均偏差约 950m（北坳偏 895m、珠峰偏 658m）；经 14 控制点薄板样条（TPS）非线性纠偏并裁去白边与图例框后，控制点残差降至 <0.03 像素。国内 1968 年 1:25,000 与 1975 年 1:50,000 / 总参 1:25,000 目前无全网合法免费全幅高清扫描。',
+    '用于历史地形对照。线性与薄板样条图均为加工版本，控制点、独立检查点及误差待核。制图来源见 Hinks (1922), Alpine Journal 34, p.229。不能由本图判定 1960 年营址。',
   boundsCorners: [
     [86.703, 28.186],
     [87.173, 28.186],
@@ -874,12 +875,44 @@ export const CORE_SOURCES: readonly SourceReference[] = [
     url: 'https://www.himalayanclub.org/hj/23/16/the-conquest-of-mount-everest-by-the-chinese-mountaineering-team/',
   },
   {
+    abbr: '人日0528',
+    title: '《人民日报》1960-05-28 第 1 版登顶消息（报道日期不代表队员抵营日期）',
+    url: 'https://zh.wikisource.org/zh-hans/人民日報/1960/05/28',
+  },
+  {
+    abbr: '人日0529',
+    title: '《人民日报》1960-05-29 队员名单及分工（维基文库转录）',
+    url: 'https://zh.wikisource.org/zh-hans/人民日報/1960/05/29',
+  },
+  {
+    abbr: '王富葆',
+    title: '王富葆回忆北坡登山与大本营（南京大学校友网）',
+    url: 'https://alumni.nju.edu.cn/32/37/c34402a471607/pagem.htm',
+  },
+  {
+    abbr: '新华社2008',
+    title: '北坡传统路线营地说明（2008 年现代对照，核验稿转载链接待复核）',
+    url: 'http://2008.sina.com.cn/dt/other/2008-05-01/215277762.shtml',
+  },
+  {
+    abbr: '气象96',
+    title: '《登山离不开气象保障》（中国气象报，1996 年，中国气象局重刊）',
+    url: 'https://www.cma.gov.cn/kppd/kppdqxyr/kppdtyqx/201211/t20121125_192145.html',
+  },
+  {
+    abbr: '气象20',
+    title: '中国气象报 2020 年珠峰气象保障回顾（核验稿转载链接待复核）',
+    url: 'http://news.weather.com.cn/2020/05/3332679.shtml',
+  },
+  {
     abbr: '人日0602',
     title: '《人民日报》1960-06-02 第2版：王富洲等直接受访稿（维基文库）',
     url: 'https://zh.wikisource.org/zh-hans/%E4%BA%BA%E6%B0%91%E6%97%A5%E5%A0%B1/1960/06/02',
   },
   {
     abbr: '李王04',
+    related: [{ title: '《九死一生攀高峰》第十一章（核验稿所列前章）',
+      url: 'https://sports.sohu.com/2004/04/30/71/news220007192.shtml' }],
     title: '李致新、王勇峰《九死一生攀高峰》第十二章《突击主峰》（搜狐 2004 连载）',
     url: 'https://sports.sohu.com/2004/04/30/72/news220007228.shtml',
   },
@@ -895,6 +928,8 @@ export const CORE_SOURCES: readonly SourceReference[] = [
   },
   {
     abbr: '北凌19',
+    related: [{ title: '第 5 页 · 登顶、下撤与返营（核验稿转载链接待复核）',
+      url: 'http://news.china.com.cn/2019-10/03/content_75269577_5.htm' }],
     title: '杨丽娟《北凌绝顶——1960年中国首次登顶珠穆朗玛峰始末》（《北京日报》2019-10-03）',
     url: 'http://news.china.com.cn/2019-10/03/content_75269577_4.htm',
   },
