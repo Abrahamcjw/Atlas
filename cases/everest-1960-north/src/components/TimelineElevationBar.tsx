@@ -26,6 +26,7 @@ interface TimelineElevationBarProps {
   readonly onSelectBeat: (beat: TimelineBeat) => void;
   readonly onReset: () => void;
   readonly canEdit: boolean;
+  readonly missingFromDraft: boolean;
   readonly onOpenEditor: () => void;
 }
 
@@ -60,7 +61,7 @@ function windowText(timed: readonly TimelineBeat[], count: number) {
 export function TimelineElevationBar({
   beats, phase, onPhase, even, onScale, person, onClearPerson,
   rangePct, selectedBeatId, collapsed, onToggleCollapsed, onChangeRange,
-  onSelectBeat, onReset, onOpenEditor, canEdit,
+  onSelectBeat, onReset, onOpenEditor, canEdit, missingFromDraft,
 }: TimelineElevationBarProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -246,9 +247,10 @@ export function TimelineElevationBar({
           <button type="button" className="mini-btn" onClick={onScale} title="切换非线性时间尺度 / 等距事件序">
             {even ? '等距事件' : '分段时间'}
           </button>
-          <button type="button" className="mini-btn" onClick={onOpenEditor} disabled={!canEdit || needsEvent}
-            title={needsEvent ? '请先在全程中选择一条记录，再编辑所属层' : '编辑本层事件的本地草稿'}>
-            <SlidersHorizontal size={12} /><span>编辑事件</span>
+          <button type="button" className="mini-btn" onClick={onOpenEditor} disabled={!canEdit || needsEvent || missingFromDraft}
+            title={missingFromDraft ? '这条原始记录已从草稿删除，请在草稿中选择其他记录'
+              : needsEvent ? '请先在全程中选择一条记录，再编辑所属层' : '编辑本层事件的本地草稿'}>
+            <SlidersHorizontal size={12} /><span>{missingFromDraft ? '草稿中已删除' : '编辑事件'}</span>
           </button>
           <button type="button" className="icon-btn-sm" onClick={onReset} title="重置全段时间轴">
             <RotateCcw size={13} />

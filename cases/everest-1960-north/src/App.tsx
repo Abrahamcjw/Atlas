@@ -54,6 +54,8 @@ export function App() {
   const placeId = selectedBeat ? readingFocus(selectedBeat, selectedPerson).nodeId : selectedNodeId;
   const selectedNode = EVEREST_1960_NODES.find(n => n.id === placeId) ?? null;
   const sourcePhase = phase === 'all' ? selectedBeat?.phase : phase;
+  const missingFromDraft = !!selectedBeat && !draft.some(b =>
+    b.phase === sourcePhase && b.id === selectedBeat.id);
   const mappedBeats = useMemo(() => selectedBeat ? [selectedBeat] : visible, [visible, selectedBeat]);
 
   const handleSelectNode = useCallback((node: EverestNode) => {
@@ -143,7 +145,8 @@ export function App() {
       onSelectBeat={handleSelectBeat}
       onReset={handleReturnFullRoute}
       canEdit={!!sourcePhase && store !== 'loading' && store !== 'protected'}
-      onOpenEditor={() => sourcePhase && setEditPhase(sourcePhase)}
+      missingFromDraft={missingFromDraft}
+      onOpenEditor={() => sourcePhase && !missingFromDraft && setEditPhase(sourcePhase)}
     />
   );
 
@@ -246,7 +249,10 @@ export function App() {
           }}
           onSelectPerson={changePerson}
           onOpenLightbox={setLightboxMedia}
-          onReturnFullRoute={handleReturnFullRoute}
+          onReturnFullRoute={() => {
+            setPhase('all');
+            handleReturnFullRoute();
+          }}
           onClose={() => setSidebarOpen(false)}
         />
 

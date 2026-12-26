@@ -219,7 +219,7 @@ function Chart({ beats, selected, select, space }: {
 
 export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap, initialId, saveStatus }: TimelineEditorPageProps) {
   const [selectedId, select] = useState(initialId ?? beats[0]?.id);
-  const selected = Math.max(0, beats.findIndex(b => b.id === selectedId));
+  const selected = beats.findIndex(b => b.id === selectedId);
   const beat = beats[selected];
   const list = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLElement>(null);

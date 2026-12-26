@@ -388,7 +388,7 @@ export function ContextualSidebar({
                 <span className="part-kind">
                   {selectedPerson.participationType === 'full_route' ? '全程参与' : '分段参与'}
                 </span>
-                <span className="part-range">{selectedPerson.segmentLabel}</span>
+                <span className="part-range">{selectedPerson.segmentLabel.replace(/^(全程|分段)参与：/, '')}</span>
               </div>
 
               <div className="person-segments-section">

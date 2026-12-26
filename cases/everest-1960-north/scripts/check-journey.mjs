@@ -292,6 +292,26 @@ async function checkPage(page, url, phone, first) {
     await evidence([/18:00/, earlier], [/约21:00/, later]);
     assert.equal(await by('.source-block .body-copy').innerText(), oldSummary);
     console.log('PASS all-layer edit, 24 records intact, same reloaded revision via timeline, map click and person, original unchanged');
+
+    // A deletion in this disposable draft must never redirect an edit of
+    // the original record to the first surviving row in the same layer.
+    await button('编辑事件');
+    assert.equal(await by('.ed-compact').inputValue(), 'hr_08');
+    page.once('dialog', dialog => dialog.accept());
+    await button('删除');
+    await page.getByText('已保存到本地项目', {exact: true}).waitFor();
+    await button('返回地图');
+    await button('草稿预览 · 看原稿');
+    await time('hr_08');
+    await selected('hr_08');
+    assert.equal(await by('.detail-title-row h2').innerText(), oldTitle);
+    assert.ok(await page.getByRole('button', {name: '草稿中已删除'}).isDisabled());
+    assert.equal(await by('.editor-page').count(), 0);
+    await button('人物档案');
+    await button('返回完整路线');
+    assert.equal((await active()).length, 22);
+    assert.equal(await by('.tl-person').count(), 0);
+    console.log('PASS deleted draft cannot redirect editing, full journey restores all people');
   }
 
   try {
@@ -432,7 +452,12 @@ async function checkPage(page, url, phone, first) {
         const cdp = await page.context().newCDPSession(page);
         const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints});
         await touch('touchStart', [{x, y}]);
-        await touch('touchMove', [{x: target, y}]);
+        // Slow the finger before release. A single 156px jump in one frame
+        // can be treated as a fling, consuming the next tap to stop it.
+        for (let i = 1; i <= 8; i++) {
+          await touch('touchMove', [{x: target - (target - x) * (1 - i / 8) ** 2, y}]);
+          await page.evaluate(() => new Promise(requestAnimationFrame));
+        }
         await touch('touchEnd', []);
         await cdp.detach();
       } else {
@@ -445,6 +470,7 @@ async function checkPage(page, url, phone, first) {
       assert.ok(!(await scene()).nodes.includes('camp_7400'));
       for (const id of ['day_0529', 'day_0520']) {
         await reset();
+        await page.waitForFunction(() => document.querySelectorAll('.tl-node[aria-disabled=false]').length === 12);
         const days = await active();
         assert.equal(days.length, 12);
         const i = days.indexOf(id);
