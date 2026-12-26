@@ -7,6 +7,7 @@
 核对本轮指示、分支、提交与未提交改动。接续查[任务](TASKS.md)对应行，只读变化。涉及案例才进该案。冲突追原题与证据。
 
 - 考证按[资料规则](data/README.md)或案内 sources 保留原文、原位、语言、时间、坐标、异说和缺项，另列推断。
+- 主仓与案例选型先查[开源复用顺序](engineering/reuse.md#选择顺序)。可直接用成熟实现或源码，架构不兼容时保留可用核心，只改有证据的缺口。
 - 讨论按[提问规则](discovery/question-protocol.md)先独立分析再查只读参考库，一次一题。答复归专题，确认行为与验收条件归规格，重大取舍归 ADR。
 - 从验收条件查实现与测试，按[工程规则](engineering/README.md)和[工作流程](engineering/workflow.md)分工。主仓运行 `npm run check`，案例独验，推广须回主项目复验。
 - 按[检查要求](engineering/testing.md)区分候选、确认、实测、合入与上线。正式结果只写[分版本验收表](specs/acceptance-checklist.md)，未测不得标通过。

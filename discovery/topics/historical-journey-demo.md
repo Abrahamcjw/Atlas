@@ -62,10 +62,10 @@
 | 优先顺序（建议） | 技术 | 用途与限制 |
 | --- | --- | --- |
 | 首轮 | MapLibre Terrain + DEM | [官方三维地形示例](https://maplibre.org/maplibre-gl-js/docs/examples/3d-terrain/)；数据来源、覆盖、精度、历史与现代地貌差异及性能待验 |
-| 首轮 | QGIS / GDAL | 外部专业配准与栅格预处理；符合 ADR-0008，具体导出格式待试用 |
+| 首轮 | Allmaps | 按 [Q05.07](spatiotemporal-interaction.md#q0507-历史原图的地理配准与叠加) 验证内置转换和二维叠加。手绘图、IIIF 标注、三维倾斜与地形、失效处理分别验证 |
+| 辅助 | QGIS / GDAL | 专业配准、独立校验与栅格预处理，具体导出格式待试用 |
 | 首轮 | D3-scale | 按 Q08.01 建议实现日级比例及多轨道，不改变既有界面约束 |
 | 首轮 | Turf.js | [lineIntersect](https://turfjs.org/docs/api/lineIntersect)、[booleanIntersects](https://turfjs.org/docs/api/booleanIntersects)；几何查询结果不等于历史关系 |
-| 后续候选 | Allmaps | [MapLibre 插件](https://docs.allmaps.org/guides/plugins)；IIIF 配准标注可加载，三维地形组合、手绘图兼容与失效处理待验 |
 | 后续候选 | IIIF、W3C Web Annotation、OpenSeadragon | [IIIF](https://iiif.io/api/presentation/3.0/)、[Web Annotation](https://www.w3.org/TR/annotation-model/)、[OpenSeadragon](https://openseadragon.github.io/)；高分辨率原件与片段定位，具体格式、许可和使用流程未定 |
 | 后续候选 | Cytoscape.js | Q08.02 已确认总体方向；本 Demo 可延后关系图，优先核对时空与原文 |
 
