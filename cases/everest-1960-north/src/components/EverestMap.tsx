@@ -1,11 +1,8 @@
 import { localAsset } from '../localAsset';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {
-  EVEREST_1960_NODES,
-  type EverestNode,
-} from '../data/everest1960';
+import type { EverestNode } from '../data/everest1960';
 import {
   EVEREST_MEDIA,
   type GeoMediaItem,
@@ -16,15 +13,30 @@ import {
 import { BASE_BOUNDS, OFFLINE_RASTERS } from './offlineLayers';
 import { readingScene, displayPoint } from './mapScene';
 
-import { focusPoint, focusView, moveCamera, pivotOptions } from './camera';
+import {
+  focusTarget, focusView, moveCamera, pivotOptions, suggestedBearing,
+  syncTerrainHeight, terrainUpdate, visiblePadding,
+} from './camera';
 
 export type LayerFilterMode = 'routes_only' | 'media_only' | 'both';
 export type HistoricalOverlayMode = 'off' | 'tps' | 'linear';
 
+// Held by the current App only. The editor unmounts the WebGL map.
+export interface MapView {
+  center: [number, number];
+  zoom: number;
+  bearing: number;
+  pitch: number;
+  selectedNodeId: string | null;
+  selectedBeatId: string | null;
+}
+
 interface EverestMapProps {
+  readonly mapView: RefObject<MapView | null>;
   readonly beats: readonly TimelineBeat[];
   readonly rangePct: readonly [number, number];
   readonly selectedNodeId: string | null;
+  readonly selectedBeatId: string | null;
   readonly selectedPerson: PersonProfile | null;
   readonly layerFilterMode: LayerFilterMode;
   readonly historicalMode: HistoricalOverlayMode;
@@ -38,23 +50,23 @@ interface EverestMapProps {
 }
 
 const TERRAIN = { source: 'dem_terrain', exaggeration: 1 };
+const OVERVIEW_ZOOM = 11.0;
 
-function mapPadding(map: maplibregl.Map, sidebarOpen: boolean) {
+function mapPadding(map: maplibregl.Map) {
   const host = map.getContainer();
-  const panel = host.parentElement?.querySelector('.context-sidebar');
-  const edge = sidebarOpen && panel ? panel.getBoundingClientRect().right - host.getBoundingClientRect().left : 0;
-  return {
-    top: Math.min(68, host.clientHeight * .2),
-    bottom: Math.min(44, host.clientHeight * .15),
-    left: edge && edge < host.clientWidth - 110 ? edge + 16 : 28,
-    right: Math.min(52, host.clientWidth * .15),
-  };
+  const rect = (selector: string) => host.parentElement?.querySelector(selector)?.getBoundingClientRect();
+  return visiblePadding(host.getBoundingClientRect(), {
+    header: rect('.top-left-capsule'), panel: rect('.context-sidebar'),
+    drawer: rect('.map-drawer-card'), note: rect('.map-note'),
+  });
 }
 
 export function EverestMap({
+  mapView,
   beats,
   rangePct,
   selectedNodeId,
+  selectedBeatId,
   selectedPerson,
   layerFilterMode,
   historicalMode,
@@ -68,12 +80,22 @@ export function EverestMap({
 }: EverestMapProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const restored = useRef(mapView.current).current;
+  const lastPitch = useRef(restored?.pitch ?? 36);
+  const lastRequest = useRef<{
+    map: maplibregl.Map; ticket: number; selectedBeatId: string | null; selectedNodeId: string | null;
+  } | null>(null);
   const [readyMap, setReadyMap] = useState<maplibregl.Map | null>(null);
   const [mapFailure, setMapFailure] = useState('');
+  const [avoidance, setAvoidance] = useState<{ bearing: number; left: number; top: number } | null>(null);
+  const cancelRotation = useRef<(() => void) | null>(null);
   const photoMarkersRef = useRef<maplibregl.Marker[]>([]);
   const scene = useMemo(() => readingScene(beats, rangePct, selectedPerson, compareLegacy), [beats, rangePct, selectedPerson, compareLegacy]);
 
   const showRoutes = layerFilterMode === 'routes_only' || layerFilterMode === 'both';
+  const target = useMemo(() => focusTarget(scene.nodes, selectedNodeId, {
+    showRoutes, compareLegacy, placeIndex: !selectedBeatId && !selectedPerson,
+  }), [scene, selectedNodeId, selectedBeatId, selectedPerson, showRoutes, compareLegacy]);
   // Photo coordinates are old place-index anchors, not verified camera positions.
   // These DOM markers bypass the GeoJSON layers, so gate their lifecycle separately.
   const showMedia = compareLegacy && layerFilterMode !== 'routes_only';
@@ -86,14 +108,15 @@ export function EverestMap({
       container: hostRef.current,
       ...pivotOptions,
       transformRequest: (url) => ({ url: localAsset(url) }),
-      center: [86.895, 28.064],
-      zoom: 10.8,
+      transformCameraUpdate: view => terrainUpdate(mapRef.current, view.center),
+      center: restored?.center ?? [86.895, 28.064],
+      zoom: restored?.zoom ?? OVERVIEW_ZOOM,
       minZoom: 9.5,
       maxZoom: 16.5,
       maxBounds: BASE_BOUNDS,
       renderWorldCopies: false,
-      pitch: is3D ? 36 : 0,
-      bearing: 0,
+      pitch: is3D ? lastPitch.current : 0,
+      bearing: restored?.bearing ?? 0,
       pixelRatio: Math.min(2, window.devicePixelRatio || 1),
       attributionControl: false,
       style: {
@@ -213,6 +236,7 @@ export function EverestMap({
             id: 'nodes-circle',
             type: 'circle',
             source: 'nodes',
+            layout: { 'circle-sort-key': ['case', ['get', 'selected'], 1, 0] },
             paint: {
               'circle-radius': ['case', ['==', ['get', 'selected'], true], 7, 5.2],
               'circle-color': [
@@ -233,6 +257,9 @@ export function EverestMap({
             source: 'nodes',
             layout: {
               'text-field': ['get', 'shortName'],
+              'symbol-sort-key': ['case', ['get', 'selected'], 0,
+                ['match', ['get', 'id'], 'summit_everest', 1, 'c4_north_col', 2, 'base_camp_1960', 3, 'c8_8500', 4, 5]],
+              'text-padding': 6,
               'text-size': ['case', ['==', ['get', 'selected'], true], 12.5, 11],
               'text-offset': [0, 1.35],
               'text-anchor': 'top',
@@ -266,27 +293,26 @@ export function EverestMap({
     // 'load' only fires once. Subsequent tile/GeoJSON updates must not queue
     // brush or layer changes waiting for an event that will never recur.
     map.once('styledata', () => setReadyMap(map));
-
-    map.on('click', 'nodes-circle', (e) => {
-      const id = e.features?.[0]?.properties?.id as string | undefined;
-      if (!id) return;
-      const found = EVEREST_1960_NODES.find((n) => n.id === id);
-      if (found) onSelectNode(found);
-    });
-    map.on('mouseenter', 'nodes-circle', () => {
+    map.on('idle', () => syncTerrainHeight(map));
+    map.on('mouseenter', ['nodes-circle', 'nodes-label'], () => {
       map.getCanvas().style.cursor = 'pointer';
     });
-    map.on('mouseleave', 'nodes-circle', () => {
+    map.on('mouseleave', ['nodes-circle', 'nodes-label'], () => {
       map.getCanvas().style.cursor = '';
     });
 
     mapRef.current = map;
 
-    const ro = new ResizeObserver(() => map.resize());
-    ro.observe(hostRef.current);
-
     return () => {
-      ro.disconnect();
+      const request = lastRequest.current;
+      if (request?.map === map) {
+        mapView.current = {
+          center: map.getCenter().toArray(), zoom: map.getZoom(), bearing: map.getBearing(),
+          pitch: map.getTerrain() ? map.getPitch() : lastPitch.current,
+          selectedBeatId: request.selectedBeatId, selectedNodeId: request.selectedNodeId,
+        };
+      }
+      map.stop();
       photoMarkersRef.current.forEach((m) => m.remove());
       photoMarkersRef.current = [];
       map.remove();
@@ -294,6 +320,20 @@ export function EverestMap({
       setReadyMap(null);
     };
   }, []);
+
+  useEffect(() => {
+    if (!readyMap || !showRoutes) return;
+    const select = (e: maplibregl.MapLayerMouseEvent) => {
+      const features = e.features ?? [];
+      const hit = features.find(f => f.layer.id === 'nodes-circle') ?? features[0];
+      // The worker can finish a previous frame after a brush or layer change.
+      const found = scene.nodes.find(n => n.id === hit?.properties?.id);
+      if (found) onSelectNode(found);
+    };
+    const layers = ['nodes-circle', 'nodes-label'];
+    readyMap.on('click', layers, select);
+    return () => { readyMap.off('click', layers, select); };
+  }, [readyMap, showRoutes, scene, onSelectNode]);
 
   useEffect(() => {
     if (!readyMap) return;
@@ -337,7 +377,6 @@ export function EverestMap({
     }
   }, [readyMap, historicalMode, historicalOpacity]);
 
-  const lastPitch = useRef(36);
   useEffect(() => {
     if (!readyMap || Boolean(readyMap.getTerrain()) === is3D) return;
     if (!is3D) lastPitch.current = readyMap.getPitch();
@@ -347,38 +386,71 @@ export function EverestMap({
 
   // Only an explicit selection or reset requests travel. Changing the time
   // window, loading a tile or opening a panel never resets the user's view.
-  const lastRequest = useRef<{ map: maplibregl.Map; ticket: number } | null>(null);
   useEffect(() => {
     if (!readyMap) return;
     const previous = lastRequest.current;
     const first = previous?.map !== readyMap;
     const requested = first || previous.ticket !== focusTicket;
-    lastRequest.current = { map: readyMap, ticket: focusTicket };
-    const padding = mapPadding(readyMap, sidebarOpen);
-    const node = scene.nodes.find(n => n.id === selectedNodeId);
-    const center = focusPoint(node, compareLegacy, BASE_BOUNDS);
-    if (requested && center) {
-      return moveCamera(readyMap, { ...focusView(center, readyMap.getZoom()), padding });
+    lastRequest.current = { map: readyMap, ticket: focusTicket, selectedBeatId, selectedNodeId };
+    if (!requested) return;
+    if (first && restored?.selectedBeatId === selectedBeatId && restored.selectedNodeId === selectedNodeId) return;
+    const padding = mapPadding(readyMap);
+    if (target) {
+      return moveCamera(readyMap, { ...focusView(target.center, readyMap.getZoom()), padding });
     }
-    if (!first && requested && !selectedNodeId && !selectedPerson && beats.length > 1) {
-      return moveCamera(readyMap, { center: [86.895, 28.064], zoom: 10.8, padding, duration: 520 });
+    if (!first && !selectedBeatId && !selectedNodeId && !selectedPerson) {
+      return moveCamera(readyMap, { center: [86.895, 28.064], zoom: OVERVIEW_ZOOM, padding, duration: 520 });
     }
-    const current = readyMap.getPadding();
-    if (Object.keys(padding).some(key => {
-      const k = key as keyof typeof padding;
-      return current[k] !== padding[k];
-    })) {
-      return moveCamera(readyMap, { padding, duration: first ? 0 : 220 });
-    }
-  }, [readyMap, selectedNodeId, focusTicket, sidebarOpen, compareLegacy]);
+  }, [readyMap, selectedBeatId, selectedNodeId, selectedPerson, focusTicket, compareLegacy, showRoutes]);
+
+  useEffect(() => {
+    if (!readyMap) return;
+    // MapLibre observes the canvas. Our overlaid controls can resize independently.
+    // Preserve the current geographic center, even after an interrupted move.
+    const sync = () => {
+      if (readyMap.isMoving() || !readyMap.getContainer().isConnected) return;
+      const padding = mapPadding(readyMap);
+      const current = readyMap.getPadding();
+      if (Object.entries(padding).some(([key, value]) => Math.abs((current[key as keyof typeof padding] ?? 0) - value) > .5)) {
+        readyMap.setPadding(padding);
+      }
+    };
+    const observer = new ResizeObserver(sync);
+    readyMap.getContainer().parentElement?.querySelectorAll(
+      '.context-sidebar, .top-left-capsule, .top-right-drawer-wrap, .map-note',
+    ).forEach(el => observer.observe(el));
+    readyMap.on('moveend', sync);
+    sync();
+    return () => { observer.disconnect(); readyMap.off('moveend', sync); };
+  }, [readyMap, sidebarOpen, selectedBeatId, selectedNodeId, selectedPerson]);
+
+  useEffect(() => {
+    if (!readyMap || !target || !is3D) return;
+    const clear = () => setAvoidance(null);
+    const inspect = () => {
+      const bearing = suggestedBearing(readyMap, target.center);
+      if (bearing === null) return clear();
+      const pad = mapPadding(readyMap);
+      const left = (readyMap.getContainer().clientWidth + pad.left - pad.right) / 2;
+      setAvoidance({ bearing, left, top: pad.top });
+    };
+    readyMap.on('movestart', clear);
+    readyMap.on('idle', inspect);
+    if (readyMap.loaded()) inspect();
+    return () => {
+      readyMap.off('movestart', clear);
+      readyMap.off('idle', inspect);
+      cancelRotation.current?.();
+      cancelRotation.current = null;
+      clear();
+    };
+  }, [readyMap, target, is3D]);
 
   // Browsing the complete place index is independent from event membership.
   // Show a separate reference without inserting it into the filtered GeoJSON.
   useEffect(() => {
-    if (!readyMap || !compareLegacy || !showRoutes || !selectedNodeId || scene.nodes.some(n => n.id === selectedNodeId)) return;
-    const node = EVEREST_1960_NODES.find(n => n.id === selectedNodeId);
-    const point = node && displayPoint(node);
-    if (!node || !point) return;
+    if (!readyMap || !target?.external) return;
+    const { node, center: point } = target;
     const tag = document.createElement('span');
     tag.textContent = '旧点待核 · ' + node.name.replace(/（.*?）/g, '');
     Object.assign(tag.style, {
@@ -387,7 +459,7 @@ export function EverestMap({
     });
     const marker = new maplibregl.Marker({ element: tag, anchor: 'bottom' }).setLngLat(point).addTo(readyMap);
     return () => { marker.remove(); };
-  }, [readyMap, showRoutes, selectedNodeId, scene, compareLegacy]);
+  }, [readyMap, target]);
 
   // C01.Q08 Apple Photos-style Photo Marker Layer (Marker Anchoring + Marker Offset + Zoom-dependent Clustering)
   useEffect(() => {
@@ -404,7 +476,11 @@ export function EverestMap({
       return;
     }
 
+    let cancelZoom: (() => void) | undefined;
     const rebuildClusters = () => {
+      if (!map.getContainer().isConnected) return;
+      const focused = photoMarkersRef.current.find(m => m.getElement() === document.activeElement)
+        ?.getElement().dataset.photo;
       clearMarkers();
       const clusterRadiusPx = 68;
       const projected = EVEREST_MEDIA.map((item) => ({
@@ -440,6 +516,7 @@ export function EverestMap({
         const lead = c.items[0];
         const el = document.createElement('button');
         el.type = 'button';
+        el.dataset.photo = lead.id;
         el.className = `photo-marker ${c.items.length > 1 ? 'is-cluster' : ''}`;
         const label = c.items.length > 1 ? `${lead.title} 等 ${c.items.length} 张影像（点击放大展开）` : lead.title;
         el.title = `旧图影像索引 · 拍摄机位待核 · ${label}`;
@@ -469,9 +546,9 @@ export function EverestMap({
         el.addEventListener('click', (ev) => {
           ev.stopPropagation();
           if (c.items.length > 1) {
-            moveCamera(map, {
+            cancelZoom = moveCamera(map, {
               center: c.anchor,
-              zoom: Math.min(15.2, map.getZoom() + 1.6),
+              zoom: Math.min(map.getMaxZoom(), map.getZoom() + 1.6),
               duration: 480,
             });
           } else {
@@ -487,15 +564,15 @@ export function EverestMap({
           .setLngLat(c.anchor)
           .addTo(map);
         photoMarkersRef.current.push(marker);
+        if (focused && c.items.some(item => item.id === focused)) el.focus({ preventScroll: true });
       }
     };
 
     rebuildClusters();
-    map.on('zoomend', rebuildClusters);
     map.on('moveend', rebuildClusters);
     return () => {
-      map.off('zoomend', rebuildClusters);
       map.off('moveend', rebuildClusters);
+      cancelZoom?.();
       clearMarkers();
     };
   }, [showMedia, layerFilterMode, onOpenLightbox]);
@@ -503,6 +580,16 @@ export function EverestMap({
   return (
     <>
       <div ref={hostRef} className="everest-map-canvas" />
+      {readyMap && avoidance && target && is3D && (
+        <button type="button" className="map-avoidance" style={{
+          position: 'absolute', left: avoidance.left, top: avoidance.top, transform: 'translateX(-50%)',
+          border: '1px solid #cbd5e1', background: 'white', color: '#0f172a', borderRadius: 6,
+          padding: '9px 12px', fontSize: 13, cursor: 'pointer',
+        }} onClick={() => {
+          readyMap.getCanvas().focus({ preventScroll: true });
+          cancelRotation.current = moveCamera(readyMap, { bearing: avoidance.bearing, duration: 360 });
+        }}>转动视角避开山体</button>
+      )}
       {mapFailure && (
         <div role="status" style={{
           position: 'absolute', top: '40%', left: sidebarOpen ? '55%' : '20%', right: '8%',

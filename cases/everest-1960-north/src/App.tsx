@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useDraft } from './useDraft';
-import { projectBeats, reprojectWindow, within, type Phase, type WindowPct } from './reading';
+import { readingBeats, readingFocus, reprojectWindow, visibleBeats, type Phase, type WindowPct } from './reading';
 import { ChevronDown, ChevronUp, Layers, Map as MapIcon, Users } from 'lucide-react';
 import { EVEREST_1960_NODES, type EverestNode } from './data/everest1960';
 import {
@@ -12,6 +12,7 @@ import {
 import {
   EverestMap,
   type HistoricalOverlayMode,
+  type MapView,
   type LayerFilterMode,
 } from './components/EverestMap';
 import { TimelineElevationBar } from './components/TimelineElevationBar';
@@ -20,24 +21,25 @@ import { ContextualSidebar, type SidebarMode } from './components/ContextualSide
 import { LightboxModal } from './components/LightboxModal';
 
 export function App() {
-  const [viewMode, setViewMode] = useState<'map' | 'editor'>('map');
+  // Freeze the source layer even when the current event is deleted or filtered out.
+  const [editPhase, setEditPhase] = useState<TimelineBeat['phase'] | null>(null);
   const {rows: draft, save, store, status, preview, setPreview, pending} = useDraft();
   const [phase, setPhase] = useState<Phase>('summit_daily');
   const [even, setEven] = useState(false);
   const records = preview ? draft : INITIAL_TIMELINE_BEATS;
-  const phaseRows = useMemo(() => records.filter(b => b.phase === phase), [phase, records]);
-  const beats = useMemo(() => projectBeats(phaseRows, even), [phaseRows, even]);
+  const [selectedPerson, setSelectedPerson] = useState<PersonProfile | null>(null);
+  const beats = useMemo(() => readingBeats(records, phase, even), [records, phase, even]);
   const hasDraft = draft !== INITIAL_TIMELINE_BEATS;
-  const [rangePct, setRangePct] = useState<readonly [number, number]>([0, 100]);
-  const visible = useMemo(() => beats.filter(b => within(b, rangePct)), [beats, rangePct]);
+  const [rangePct, setRangePct] = useState<WindowPct>([0, 100]);
+  const visible = useMemo(() => visibleBeats(beats, rangePct, selectedPerson), [beats, rangePct, selectedPerson]);
   const [timelineCollapsed, setTimelineCollapsed] = useState(false);
 
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1080);
   const [sidebarMode, setSidebarMode] = useState<SidebarMode>('detail');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedBeatId, setSelectedBeatId] = useState<string | null>(null);
-  const [selectedPerson, setSelectedPerson] = useState<PersonProfile | null>(null);
   const [focusTicket, setFocusTicket] = useState(0);
+  const mapView = useRef<MapView | null>(null);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [layerFilterMode, setLayerFilterMode] = useState<LayerFilterMode>('routes_only');
@@ -48,84 +50,78 @@ export function App() {
 
   const [lightboxMedia, setLightboxMedia] = useState<GeoMediaItem | null>(null);
 
-  const selectedNode = useMemo(
-    () => EVEREST_1960_NODES.find((n) => n.id === selectedNodeId) ?? null,
-    [selectedNodeId],
-  );
-
-  const selectedBeat = useMemo(
-    () => beats.find((b) => b.id === selectedBeatId) ?? null,
-    [beats, selectedBeatId],
-  );
-
-  // Opening an event narrows the geometry only. Keep the list and the timeline
-  // available for the previous/next links, even for days without a location.
-  const mappedBeats = useMemo(() => selectedBeat ? [selectedBeat] : beats, [beats, selectedBeat]);
+  const selectedBeat = visible.find(b => b.id === selectedBeatId) ?? null;
+  const placeId = selectedBeat ? readingFocus(selectedBeat, selectedPerson).nodeId : selectedNodeId;
+  const selectedNode = EVEREST_1960_NODES.find(n => n.id === placeId) ?? null;
+  const sourcePhase = phase === 'all' ? selectedBeat?.phase : phase;
+  const mappedBeats = useMemo(() => selectedBeat ? [selectedBeat] : visible, [visible, selectedBeat]);
 
   const handleSelectNode = useCallback((node: EverestNode) => {
-    setSelectedPerson(null);
     setSelectedNodeId(node.id);
     setSelectedBeatId(null);
     setSidebarMode('detail');
     setSidebarOpen(true);
-    setFocusTicket((t) => t + 1);
-  }, []);
-
-  const handleSelectNodeById = useCallback((nodeId: string) => {
-    const found = EVEREST_1960_NODES.find((n) => n.id === nodeId);
-    if (!found) return;
-    setSelectedBeatId(null);
-    setSelectedNodeId(found.id);
-    setFocusTicket((t) => t + 1);
-    // Keep person card open when clicking an Inline Entity Link inside person profile!
-    setSidebarOpen(true);
-  }, []);
-
-  const handleSelectBeat = useCallback((beat: TimelineBeat) => {
-    setSelectedPerson(null);
-    if (!within(beat, rangePct)) setRangePct([0, 100]);
-    setSelectedBeatId(beat.id);
-    setSelectedNodeId(beat.nodeId);
-    setSidebarMode('detail');
-    setSidebarOpen(true);
-    setFocusTicket((t) => t + 1);
-  }, [rangePct]);
-
-  const handleReturnFullRoute = useCallback(() => {
-    setSelectedPerson(null);
-    setSelectedNodeId(null);
-    setSelectedBeatId(null);
-    setRangePct([0, 100]);
     setFocusTicket(t => t + 1);
   }, []);
 
-  const clearSelection = () => {
-    setSelectedPerson(null);
-    setSelectedBeatId(null);
+  function openEvent(id: string) {
+    setSelectedBeatId(id);
     setSelectedNodeId(null);
     setSidebarMode('detail');
-  };
+    setSidebarOpen(true);
+    setFocusTicket(t => t + 1);
+  }
 
-  const changeRange = (next: WindowPct) => {
-    setRangePct(next);
-    if (selectedPerson) {
-      setSelectedNodeId(null);
-    } else {
-      clearSelection();
-    }
-  };
+  function handleSelectBeat(beat: TimelineBeat) {
+    if (visible.some(b => b.id === beat.id)) openEvent(beat.id);
+  }
 
-  const changePhase = (next: Phase) => {
-    if (phase === next) return;
-    clearSelection();
-    setPhase(next);
+  function clearDetail() {
+    setSelectedBeatId(null);
+    setSelectedNodeId(null);
+  }
+
+  function showIndex() {
+    clearDetail();
+    setSidebarMode('detail');
+  }
+
+  function changePerson(person: PersonProfile | null) {
+    clearDetail();
+    setSelectedPerson(person);
+  }
+
+  function handleReturnFullRoute() {
+    showIndex();
+    setSelectedPerson(null);
     setRangePct([0, 100]);
-  };
+    setFocusTicket(t => t + 1);
+  }
 
-  const saveDraft = (next: readonly TimelineBeat[]) => {
-    const updated = [...draft.filter(b => b.phase !== phase), ...next];
-    save(updated);
-  };
+  function changeRange(next: WindowPct) {
+    setRangePct(next);
+    if (!selectedBeat || !visibleBeats([selectedBeat], next, selectedPerson).length) clearDetail();
+  }
+
+  // Move the same time window across original records, drafts and reading layers.
+  function projectView(rows: readonly TimelineBeat[], next: Phase, scale: boolean) {
+    const projection = readingBeats(rows, next, scale);
+    const range = reprojectWindow(beats, projection, rangePct);
+    setRangePct(range);
+    const candidates = visibleBeats(projection, range, selectedPerson);
+    if (!candidates.some(b => b.id === selectedBeatId)) clearDetail();
+    return candidates;
+  }
+
+  function changePhase(next: Phase) {
+    if (phase === next) return;
+    projectView(records, next, even);
+    setPhase(next);
+  }
+
+  function saveDraft(next: readonly TimelineBeat[]) {
+    if (editPhase) save([...draft.filter(b => b.phase !== editPhase), ...next]);
+  }
 
   const timeline = (
     <TimelineElevationBar
@@ -134,35 +130,37 @@ export function App() {
       onPhase={changePhase}
       even={even}
       onScale={() => {
-        setRangePct(reprojectWindow(beats, projectBeats(phaseRows, !even), rangePct));
+        projectView(records, phase, !even);
         setEven(!even);
       }}
       rangePct={rangePct}
-      selectedBeatId={selectedBeatId}
+      selectedBeatId={selectedBeat?.id ?? null}
+      person={selectedPerson}
+      onClearPerson={() => changePerson(null)}
       collapsed={timelineCollapsed}
       onToggleCollapsed={() => setTimelineCollapsed(v => !v)}
       onChangeRange={changeRange}
       onSelectBeat={handleSelectBeat}
       onReset={handleReturnFullRoute}
-      canEdit={store !== 'loading' && store !== 'protected'}
-      onOpenEditor={() => setViewMode('editor')}
+      canEdit={!!sourcePhase && store !== 'loading' && store !== 'protected'}
+      onOpenEditor={() => sourcePhase && setEditPhase(sourcePhase)}
     />
   );
 
-  if (viewMode === 'editor') {
+  if (editPhase) {
     return (<>
       {pending && status.includes('重试') && <button className="retry-save" onClick={() => save(draft)}>重试保存</button>}
       <TimelineEditorPage
-        beats={draft.filter(b => b.phase === phase)}
-        initialId={selectedBeatId}
+        beats={draft.filter(b => b.phase === editPhase)}
+        initialId={selectedBeat?.id ?? null}
         saveStatus={status}
         onChangeBeats={saveDraft}
         onBackToMap={(id) => {
-          setViewMode('map');
+          setEditPhase(null);
           setPreview(hasDraft);
-          clearSelection();
-          const target = projectBeats(draft.filter(b => b.phase === phase), even).find(b => b.id === id);
-          if (target) handleSelectBeat(target);
+          const candidates = projectView(draft, phase, even);
+          if (id && candidates.some(b => b.id === id)) openEvent(id);
+          else showIndex();
         }}
       />
     </>);
@@ -174,7 +172,8 @@ export function App() {
         <EverestMap
           beats={mappedBeats}
           rangePct={rangePct}
-          selectedNodeId={selectedNodeId}
+          selectedNodeId={selectedNode?.id ?? null}
+          selectedBeatId={selectedBeat?.id ?? null}
           selectedPerson={selectedPerson}
           layerFilterMode={layerFilterMode}
           historicalMode={historicalMode}
@@ -183,6 +182,7 @@ export function App() {
           compareLegacy={compareLegacy}
           sidebarOpen={sidebarOpen}
           focusTicket={focusTicket}
+          mapView={mapView}
           onSelectNode={handleSelectNode}
           onOpenLightbox={setLightboxMedia}
         />
@@ -196,14 +196,17 @@ export function App() {
           <div className="capsule-divider" />
           {hasDraft && <button type="button" className="capsule-btn draft-switch"
             title={preview ? '切换到原始记录，保留草稿' : '查看已保存的草稿'}
-            onClick={() => { handleReturnFullRoute(); setPreview(!preview); }}>
+            onClick={() => {
+              projectView(preview ? INITIAL_TIMELINE_BEATS : draft, phase, even);
+              setPreview(!preview);
+            }}>
             {preview ? '草稿预览 · 看原稿' : '原稿 · 看草稿'}
           </button>}
           <button
             type="button"
             className={`capsule-btn ${sidebarOpen && sidebarMode === 'detail' ? 'is-active' : ''}`}
             onClick={() => {
-              clearSelection();
+              showIndex();
               setSidebarOpen(!sidebarOpen || sidebarMode !== 'detail' || !!selectedBeat || !!selectedNode);
             }}
           >
@@ -225,29 +228,23 @@ export function App() {
 
         {/* Single Shared Contextual Sidebar (Object-centric Navigation) */}
         <ContextualSidebar
-          key={selectedBeatId ?? selectedNodeId ?? 'index'}
+          key={[preview, selectedPerson?.id, selectedBeat?.id, selectedNodeId].join('/')}
           visible={visible}
           phase={phase}
           onPhase={changePhase}
           onSelectBeat={handleSelectBeat}
-          onIndex={clearSelection}
+          onIndex={showIndex}
           open={sidebarOpen}
           mode={sidebarMode}
           selectedNode={selectedNode}
           selectedBeat={selectedBeat}
           selectedPerson={selectedPerson}
-          onChangeMode={(m) => {
-            setSidebarMode(m);
-            if (m !== 'people') setSelectedPerson(null);
+          onChangeMode={setSidebarMode}
+          onSelectNodeById={id => {
+            const node = EVEREST_1960_NODES.find(n => n.id === id);
+            if (node) handleSelectNode(node);
           }}
-          onSelectNodeById={handleSelectNodeById}
-          onSelectPerson={(p) => {
-            setSelectedPerson(p);
-            if (p) {
-              setSelectedNodeId(null);
-              setSelectedBeatId(null);
-            }
-          }}
+          onSelectPerson={changePerson}
           onOpenLightbox={setLightboxMedia}
           onReturnFullRoute={handleReturnFullRoute}
           onClose={() => setSidebarOpen(false)}

@@ -39,4 +39,18 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:store
       - run: npm run build
+      - name: 安装主仓浏览器测试依赖
+        working-directory: .
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+      - name: 复查本地草稿、人物与行程
+        env:
+          CASE_2D: '1'
+        run: |
+          npm run test:reading
+          npm run test:journey
+      - name: 复查桌面和窄屏三维视角
+        run: npm run test:journey -- --map-only

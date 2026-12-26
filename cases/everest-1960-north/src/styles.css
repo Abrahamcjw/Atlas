@@ -1421,7 +1421,15 @@ button:focus-visible, .tl-node:focus-visible { outline: 2px solid var(--accent);
 .event-row-meta .event-variant { color: var(--accent); margin-left:auto; }
 .place-index { margin-top: 12px; font-size: 13px; }
 .place-index summary { cursor: pointer; color: var(--text-secondary); }
-.record-nav { margin-bottom: 17px; }
+.record-nav { margin-bottom: 10px; }
+.record-nav button, .person-filter button { min-height: 34px; }
+.person-filter {
+  display: flex; justify-content: space-between; padding: 0 12px;
+  background: var(--bg-subtle); border-bottom: 1px solid var(--border);
+}
+.person-filter button { border: 0; background: none; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+.person-filter button:last-child { color: var(--accent); }
+.personal-place { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
 .record-nav div button, .source-link {
   border: none; background: none; font-size: 12px; color: var(--text-muted); padding: 3px 6px; cursor: pointer;
 }
@@ -1444,6 +1452,7 @@ button:focus-visible, .tl-node:focus-visible { outline: 2px solid var(--accent);
   background: white; padding: 5px 9px; font-size: 11px; border-radius: 4px;
   color: #465266; z-index: 4; white-space: nowrap; box-shadow: var(--shadow-sm);
 }
+.map-stage:has(.timeline-collapsed-pill) .map-note { bottom: 54px; }
 .save-alert, .retry-save { top: 65px; bottom: auto; color: var(--accent); z-index: 30; }
 .draft-switch { color: var(--accent); }
 .timeline-dock { height: clamp(175px, 23vh, 222px); padding: 10px 18px 4px; }
@@ -1479,7 +1488,16 @@ button:focus-visible, .tl-node:focus-visible { outline: 2px solid var(--accent);
   .capsule-btn svg, .drawer-toggle-btn span { display:none; }
   .top-right-drawer-wrap { top: 8px; right: 6px; }
   .drawer-toggle-btn { padding: 0 8px; }
-  .context-sidebar { top: 52px; left: 6px; width: calc(100vw - 12px); bottom: 6px; }
+  .context-sidebar { top: auto; left: 6px; width: calc(100vw - 12px); bottom: 6px; height: 50%; }
+  .map-stage:has(.context-sidebar) .map-note { bottom: calc(50% + 12px); left: 6px; right: auto; pointer-events: none; }
+  .map-stage:has(.context-sidebar) .maplibregl-ctrl-bottom-right { bottom: calc(50% + 6px); }
+  .map-stage:has(.context-sidebar) .maplibregl-ctrl-bottom-left { bottom: calc(50% + 48px); }
+  .map-stage:has(.context-sidebar) .timeline-collapsed-pill { left: 6px; right: auto; bottom: calc(50% + 44px); }
+  .map-stage:has(.context-sidebar):has(.timeline-collapsed-pill) .maplibregl-ctrl-bottom-left { bottom: calc(50% + 78px); }
+  .sidebar-body { padding: 10px 12px; overscroll-behavior: contain; }
+  .sidebar-nav-bar { padding: 0 7px; }
+  .capsule-btn { min-height: 34px; }
+  .top-left-capsule:has(.draft-switch) .brand-block, .top-left-capsule:has(.draft-switch) .capsule-divider { display:none; }
   .sidebar-nav-tabs { gap: 8px; }
   .nav-tab { font-size: 12px; }
   .phase-switch button { font-size: 12px; padding: 4px 6px; }

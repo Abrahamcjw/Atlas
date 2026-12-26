@@ -3,6 +3,9 @@ import type { RasterSourceSpecification, RasterDEMSourceSpecification } from 'ma
 // Use only the continuous intersection of each offline pyramid. Detailed satellite
 // tiles are smaller overlays so the z13 base remains visible outside their coverage.
 export const BASE_BOUNDS: [number, number, number, number] = [86.6163, 27.8003, 87.2314, 28.2656];
+// The complete z12 DEM reaches beyond the z13 image crop. Keep this extra rim
+// available for a tilted view without expanding the camera's panning limits.
+const DEM_BOUNDS: [number, number, number, number] = [86.572354, 27.761408, 87.275303, 28.304303];
 const SAT_14: [number, number, number, number] = [86.814, 27.9556, 86.9677, 28.1688];
 const SAT_15: [number, number, number, number] = [86.9019, 27.975, 86.9567, 28.0428];
 // The westernmost TPS z14 column has four holes. Both comparisons use the same
@@ -36,7 +39,7 @@ export const OFFLINE_RASTERS = {
     encoding: 'terrarium',
     minzoom: 9,
     maxzoom: 12,
-    bounds: BASE_BOUNDS,
+    bounds: DEM_BOUNDS,
   },
   dem_hillshade: {
     type: 'raster-dem',
@@ -45,7 +48,7 @@ export const OFFLINE_RASTERS = {
     encoding: 'terrarium',
     minzoom: 9,
     maxzoom: 12,
-    bounds: BASE_BOUNDS,
+    bounds: DEM_BOUNDS,
   },
   rgs_tps: {
     type: 'raster',

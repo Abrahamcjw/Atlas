@@ -87,6 +87,7 @@ try {
   assert.doesNotMatch((await list.allInnerTexts()).join(' '),/04:20/);
   await list.filter({hasText:'天亮后'}).click();
   await check('.context-sidebar','不标精确点');
+  await by('[title="取消人物筛选"]').click();
   await text('会合与下撤').click();
   await text('分段时间').click();
   await event('hr_08').click();
@@ -122,6 +123,16 @@ try {
   await check('.source-block', citation);
   await check('.variant-item', alternative);
   assert.doesNotMatch(await by('.evidence-block').innerText(), /试验用出处/);
+  await text('人物档案').click();
+  await by('.people-directory [data-person="liu_lianman"]').click();
+  assert.equal(await by('.person-detail [data-record="hr_08"]').count(), 0);
+  await text('人物目录').click();
+  await by('.people-directory [data-person="wang_fuzhou"]').click();
+  await by('.person-detail [data-record="hr_08"]').click();
+  await check('.detail-header', name);
+  await text('考据').click();
+  await check('.source-block', citation);
+  await check('.variant-item', alternative);
   await text('草稿预览 · 看原稿').click();
   await event('hr_08').click();
   assert.equal(await by('.detail-title-row h2').innerText(),old);

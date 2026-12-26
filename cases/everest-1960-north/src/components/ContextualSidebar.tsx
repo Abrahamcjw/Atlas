@@ -1,6 +1,7 @@
 import { observationsFor, works } from '../routeEvidence';
 import { localAsset } from '../localAsset';
-import { PHASE_NAMES, peopleFor, type Phase } from '../reading';
+import { eventRoute } from './mapScene';
+import { PHASE_NAMES, peopleFor, readingFocus, type Phase } from '../reading';
 import { evidence } from '../evidence';
 import { useState } from 'react';
 import { ArrowLeft, Image as ImageIcon, Info, MapPin, RotateCcw, Users, X } from 'lucide-react';
@@ -75,20 +76,33 @@ export function ContextualSidebar({
   const sourceIds = new Set([...sources, ...variants.flatMap(v => v.sources)]);
   const notes = observationsFor(selectedBeat, selectedNode?.id ?? null);
   const excerpts = selectedBeat ? evidence(selectedBeat.id) : [];
-  const related = visible.filter(b => selectedNode && (b.nodeId === selectedNode.id || b.routeNodeIds?.includes(selectedNode.id)));
-  const peopleEvents = visible.filter(b => selectedPerson && b.personIds.includes(selectedPerson.id));
+  const related = visible.filter(b => selectedNode && eventRoute(b, selectedPerson).includes(selectedNode.id));
+  const focus = selectedBeat && readingFocus(selectedBeat, selectedPerson);
   const selectedIndex = visible.findIndex(b => b.id === selectedBeat?.id);
   const dem = selectedNode?.coordinates ? CORRIDOR_DEM.points[CORRIDOR_DEM.anchorIndices[selectedNode.anchorKey]] : null;
-  const listEvents = (events: readonly TimelineBeat[]) => events.map(b => (
-    <button className="event-row" type="button" key={b.id} onClick={() => onSelectBeat(b)}>
-      <span className="event-row-meta">
-        <span>{b.timeLabel.replace(/^1960-/, '')}</span>
-        <span>{b.precision === 'missing' ? '缺项' : b.elevationM !== null ? b.elevationM + ' 米' : '海拔未记'}</span>
-        {b.hasDispute && <span className="event-variant">有异说</span>}
-      </span>
-      <span className="event-row-text">{b.title || '待补标题'}</span>
-    </button>
-  ));
+  const delta = dem && selectedNode?.histElevationNumM != null
+    ? Math.round(dem.demElevM - selectedNode.histElevationNumM) : null;
+  function personalPlace(beat: TimelineBeat, nodeId: string | null) {
+    if (!selectedPerson) return null;
+    if (nodeId === beat.nodeId && nodeId) return null;
+    const place = EVEREST_1960_NODES.find(n => n.id === nodeId);
+    return <span className="personal-place">{selectedPerson.name} · {place?.name ?? '个人位置待核'}</span>;
+  }
+  const listEvents = (events: readonly TimelineBeat[]) => events.map(b => {
+    const { nodeId, elevationM } = readingFocus(b, selectedPerson);
+    const place = personalPlace(b, nodeId);
+    return (
+      <button className="event-row" type="button" data-record={b.id} key={b.id} onClick={() => onSelectBeat(b)}>
+        <span className="event-row-meta">
+          <span>{b.timeLabel.replace(/^1960-/, '')}</span>
+          <span>{b.precision === 'missing' ? '缺项' : elevationM !== null ? elevationM + ' 米' : '海拔未记'}</span>
+          {b.hasDispute && <span className="event-variant">有异说</span>}
+        </span>
+        {place}
+        <span className="event-row-text">{place && '全队记录 · '}{b.title || '待补标题'}</span>
+      </button>
+    );
+  });
 
   return (
     <aside className="context-sidebar" aria-label="研究对象上下文面板">
@@ -125,6 +139,10 @@ export function ContextualSidebar({
         </button>
       </div>
 
+      {mode === 'detail' && selectedPerson && <div className="person-filter">
+        <button type="button" onClick={() => onChangeMode('people')}>{selectedPerson.name} · {visible.length} 条关联记录</button>
+        <button type="button" onClick={() => onSelectPerson(null)}>查看全队</button>
+      </div>}
       {/* MODE 1: PLACE & EVENT DETAIL */}
       {mode === 'detail' && (
         <div className="sidebar-body">
@@ -137,10 +155,11 @@ export function ContextualSidebar({
                   <button type="button" disabled={selectedIndex === visible.length-1} onClick={() => onSelectBeat(visible[selectedIndex+1])}>下一条</button>
                 </div>}
               </div>
-              <div className="detail-header">
+              <div className="detail-header" data-record={selectedBeat?.id}>
                 <div className="record-stamp">{selectedBeat?.timeLabel ?? selectedNode?.keyDateLabel}</div>
+                {selectedBeat && focus && personalPlace(selectedBeat, focus.nodeId)}
                 <div className="detail-title-row">
-                  <h2>{selectedBeat ? selectedBeat.title || '待补标题' : selectedNode?.name}</h2>
+                  <h2>{selectedBeat && selectedPerson && focus?.nodeId !== selectedBeat.nodeId && '全队记录 · '}{selectedBeat ? selectedBeat.title || '待补标题' : selectedNode?.name}</h2>
                   {selectedNode && <button type="button" className="info-trigger"
                     onClick={() => setShowTechInfo(!showTechInfo)} title="查看测绘说明" aria-label="查看测绘说明">
                     <Info size={14}/>
@@ -149,21 +168,22 @@ export function ContextualSidebar({
                 <div className="detail-meta-line">
                   {selectedBeat ? <>
                     <span>{{exact:'明确记载', approximate:'约略记载', inferred:'推算', missing:'史料缺项'}[selectedBeat.precision]}</span>
-                    {selectedBeat.elevationM !== null && <span>· 记载海拔 {selectedBeat.elevationM} 米</span>}
+                    {focus?.elevationM != null && <span>· {focus.nodeId === selectedBeat.nodeId ? '记载海拔' : '营地记载海拔'} {focus.elevationM} 米</span>}
                   </> : <span>1960 年记载　{selectedNode?.histElevation1960}</span>}
                 </div>
-                {selectedNode && selectedBeat && <div className="place-summary">{selectedNode.name}</div>}
+                {selectedNode && selectedBeat && selectedNode.id === selectedBeat.nodeId && <div className="place-summary">{selectedNode.name}</div>}
                 {selectedNode?.coordinates && selectedNode.id !== 'summit_everest' &&
                   <p className="missing-callout">旧图点位待核。下方「考据」可查定位依据。</p>}
                 {selectedNode && !selectedNode.coordinates && <p className="missing-callout">只知道大致位置，地图不标精确点。</p>}
-                {selectedBeat && !selectedNode && <p className="missing-callout">{selectedBeat.missingNote || '本条未定位。'} 不据此推断行程。</p>}
+                {selectedBeat && !selectedNode && <p className="missing-callout">{selectedBeat.missingNote || (selectedPerson ? '本条未定位到个人。' : '本条未定位。')} 不据此推断行程。</p>}
               </div>
               {selectedNode && showTechInfo && (
                 <div className="tech-info-popover">
                   <div>{selectedNode.id === 'summit_everest' ? '现代峰顶参照' : '历史位置未核定'}</div>
                   <div>历史记载　{selectedNode.histElevation1960}</div>
                   <div>现代对照　{selectedNode.modernRefElevation}</div>
-                  {dem && <div>示意路线采样　{dem.demElevM} 米（现代地形，锚点待核）</div>}
+                  {dem && <div>示意路线采样　{dem.demElevM} 米（{CORRIDOR_DEM.demSource}）</div>}
+                  {delta !== null && <div>现代采样减历史标注约 {delta > 0 ? '+' : ''}{delta} 米。采样点仅供对照，无法据此定位营址。</div>}
                   <div>{selectedNode.terrainSummary}</div>
                 </div>
               )}
@@ -202,6 +222,7 @@ export function ContextualSidebar({
               <div className="detail-tab-content">
                 {detailTab === 'overview' && (
                   <div className="detail-section">
+                    {selectedPerson && selectedBeat && <div className="section-caption">全队摘要</div>}
                     <p className="body-copy">{selectedBeat ? selectedBeat.summary || '正文待补。' : selectedNode?.primary1960.text}</p>
                     {variants.map((v,i) => <div className="variant-item" key={i}>
                       <div className="variant-label">{v.label} · {v.sources.join('、') || '出处待补'}</div>
@@ -227,7 +248,7 @@ export function ContextualSidebar({
                             <button
                               key={p.id}
                               type="button"
-                              className="mini-person-card"
+                              className="mini-person-card" data-person={p.id}
                               onClick={() => {
                                 onSelectPerson(p);
                                 onChangeMode('people');
@@ -314,7 +335,7 @@ export function ContextualSidebar({
           ) : (
             <div className="sidebar-section-list">
               <div className="index-heading"><h2>{PHASE_NAMES[phase]}</h2><span>{visible.length} 条记录</span></div>
-              {!visible.length && <p className="empty-copy">所选区间没有记录，可拖动竖线扩大范围。</p>}
+              {!visible.length && <p className="empty-copy">{selectedPerson ? '该人物在所选区间没有关联记录。' : '所选区间没有记录，可拖动竖线扩大范围。'}</p>}
               {listEvents(visible)}
               <details className="place-index">
                 <summary>全部地点与地段（{EVEREST_1960_NODES.length}）</summary>
@@ -371,8 +392,8 @@ export function ContextualSidebar({
               </div>
 
               <div className="person-segments-section">
-                <div className="section-caption">所选时段内的关联事件 · {peopleEvents.length} 条</div>
-                {peopleEvents.length ? listEvents(peopleEvents) : <p className="empty-copy">此时段未列出该人物的事件，不据此推断其行程。</p>}
+                <div className="section-caption">所选时段内的关联事件 · {visible.length} 条</div>
+                {visible.length ? listEvents(visible) : <p className="empty-copy">此时段未列出该人物的事件，不据此推断其行程。</p>}
               </div>
               <div className="person-bio-section">
                 <div className="section-caption">人物简介 · 全期背景</div>
@@ -435,7 +456,7 @@ export function ContextualSidebar({
                     <button
                       key={p.id}
                       type="button"
-                      className="person-dir-row"
+                      className="person-dir-row" data-person={p.id}
                       onClick={() => onSelectPerson(p)}
                     >
                       <span className="avatar-badge" style={{ background: p.accentColor }}>
@@ -471,7 +492,6 @@ export function ContextualSidebar({
                 key={m.id}
                 className="media-card"
                 onClick={() => {
-                  onSelectNodeById(m.nodeId);
                   onOpenLightbox(m);
                 }}
               >

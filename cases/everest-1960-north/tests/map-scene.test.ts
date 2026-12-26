@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMapScene, clearSightLine, displayPoint, eventRoute, nearestClearBearing } from '../src/components/mapScene';
+import { buildMapScene, clearSightLine, displayPoint, eventRoute, nearestClearBearing, readingScene } from '../src/components/mapScene';
 import { CORRIDOR_DEM, EVEREST_1960_NODES } from '../src/data/everest1960';
 import { EVEREST_PEOPLE, INITIAL_TIMELINE_BEATS, TIMELINE_STAGE_META } from '../src/data/everestEntities';
 import { projectBeats } from '../src/reading';
@@ -88,6 +88,58 @@ describe('C01.Q01/Q05/Q08 地图按事件、时窗和人物共同取交集', () 
     const scene = buildMapScene([{ ...hourly[0], routeNodeIds: ['second_step', 'unknown', 'summit_everest'] }, hourly[1]], [0, 100], null);
     expect(scene.lines.features).toEqual([]);
     expect(scene.nodes.some(n => n.id === 'rongbuk_monastery')).toBe(false);
+  });
+});
+
+describe('C01.AC.journey 实际阅读图层', () => {
+  it('旧点对照也不把留守、会合或缺记当作已定位的行程', () => {
+    for (const beat of [...hourly, ...daily].filter(b =>
+      b.nodeId === 'liu_niche_8700' || b.precision === 'missing')) {
+      for (const compare of [false, true]) {
+        const scene = readingScene([beat], [0, 100], null, compare);
+        expect(scene.extentPoints, beat.id).toEqual([]);
+        expect(scene.nodes).toEqual([]);
+        expect(scene.lines.features).toEqual([]);
+      }
+    }
+  });
+
+  it('逐人过滤后，错误键、无坐标和不属于本人的站点仍会断开旧线', () => {
+    for (const gap of ['unknown', 'liu_niche_8700', 'summit_everest']) {
+      const edited = { ...hourly[2], routeNodeIds: ['c8_8500', gap, 'second_step'] };
+      const scene = readingScene([edited], [0, 100], person('liu_lianman'), true);
+      expect(scene.nodes.map(n => n.id)).toEqual(['c8_8500', 'second_step']);
+      expect(scene.lines.features, gap).toEqual([]);
+    }
+  });
+
+  it('人物与时间共同筛选，刘连满没有登顶段，王富洲有。折返保留下撤方向和旧线声明', () => {
+    for (const name of ['liu_lianman', 'wang_fuzhou']) {
+      const p = person(name);
+      const old = readingScene(hourly, [0, 100], p, true);
+      const lines = old.lines.features;
+      const summit = name === 'wang_fuzhou';
+      expect(old.nodes.some(n => n.id === 'summit_everest')).toBe(summit);
+      expect(lines.some(f => f.properties?.to === 'summit_everest')).toBe(summit);
+      expect(lines.every(f => f.properties?.origin === 'legacy' && f.properties.approximate)).toBe(true);
+      expect(lines.every(f => f.properties?.start !== index.liu_niche_8700
+        && f.properties?.end !== index.liu_niche_8700)).toBe(true);
+      expect(lines.at(-1)?.properties).toMatchObject({
+        eventId: 'hr_08', from: 'second_step', to: 'c8_8500', stage: 'descent',
+      });
+      expect(lines.at(-1)?.geometry.coordinates).toEqual([...lines[0].geometry.coordinates].reverse());
+      expect(lines.at(-1)?.properties?.offset).toBeGreaterThan(0);
+      const returned = readingScene(hourly, [83, 97], p, true);
+      expect(returned.lines.features).toHaveLength(1);
+      expect(returned.lines.features[0].properties?.offset).toBe(0);
+      expect(readingScene(hourly, [56, 70], p).nodes.length).toBe(summit ? 1 : 0);
+    }
+  });
+
+  it('无效、倒置、超出覆盖的坐标不能进入显示图层', () => {
+    const base = EVEREST_1960_NODES[0];
+    for (const coordinates of [[NaN, 28], [Infinity, 28], [28, 86], [87, 40]] as const)
+      expect(displayPoint({ ...base, coordinates })).toBeNull();
   });
 });
 

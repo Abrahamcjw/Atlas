@@ -10,6 +10,7 @@
     "test": "vitest run",
     "start": "node scripts/serve.mjs",
     "test:reading": "node scripts/verify-reading.mjs",
+    "test:journey": "node scripts/check-journey.mjs",
     "test:store": "node --test scripts/draft-store.test.mjs"
   },
   "dependencies": {

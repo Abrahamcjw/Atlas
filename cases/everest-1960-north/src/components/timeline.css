@@ -1,0 +1,71 @@
+.timeline-dock .axis-note {
+  min-width: 0;
+  min-height: 25px;
+  padding: 0 5px;
+  white-space: nowrap;
+}
+.timeline-dock .tl-selection {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+}
+.timeline-dock .tl-selection .timeline-window-readout { max-width: none; }
+.timeline-dock .timeline-window-readout,
+.timeline-collapsed-pill .timeline-collapsed-meta,
+.timeline-dock .tl-person span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-dock .tl-selection button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 12px;
+  padding: 5px 0;
+}
+.timeline-dock .tl-person {
+  max-width: 130px;
+  color: var(--accent);
+}
+.timeline-dock .tl-person svg { flex-shrink: 0; }
+.timeline-dock .tl-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.timeline-dock .tl-node[aria-disabled=true],
+.timeline-dock .tl-node[aria-disabled=true] + .tl-caption { cursor: default; }
+.timeline-dock .tl-node[aria-disabled=true] circle { pointer-events: none; }
+.timeline-dock .tl-caption { cursor: pointer; font-variant-numeric: tabular-nums; }
+button.timeline-collapsed-pill { max-width: calc(100vw - 80px); white-space: nowrap; }
+@media (max-width: 1120px) {
+  .timeline-dock .timeline-stage-strip { order: 3; width: 100%; }
+  .timeline-dock .timeline-toolbar { gap: 4px; }
+}
+@media (max-width: 760px) {
+  .timeline-dock .tl-hint { display: none; }
+  .timeline-dock .timeline-stage-strip {
+    display: flex;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .timeline-dock .stage-chip { padding: 5px; }
+  .timeline-dock .tl-person { max-width: 90px; }
+  .timeline-dock .timeline-actions { margin-left: auto; }
+}
+@media (max-width: 600px) {
+  section.timeline-dock { position: relative; height: clamp(202px, 28dvh, 228px); }
+  .timeline-dock .tl-edit-hint { position: absolute; right: 10px; top: 11px; }
+  .timeline-dock .timeline-toolbar { margin-bottom: 0; }
+  .timeline-dock .timeline-stage-strip { order: 0; }
+  .timeline-dock .timeline-actions { width: 100%; justify-content: flex-end; }
+  .timeline-dock .timeline-actions .tl-person { margin-right: auto; }
+  .timeline-dock .mini-btn { padding: 0 5px; }
+  .timeline-dock .axis-note { gap: 5px; }
+  .timeline-dock .tl-selection { gap: 3px; }
+}
+@media (max-width: 360px) {
+  .timeline-dock .stage-chip { font-size: 11px; padding: 5px 2px; gap: 3px; }
+  .timeline-dock .phase-switch button { padding-inline: 4px; }
+}
