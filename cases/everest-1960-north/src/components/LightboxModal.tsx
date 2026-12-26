@@ -1,3 +1,4 @@
+import { localAsset } from '../localAsset';
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, RotateCcw, X } from 'lucide-react';
 import type { GeoMediaItem } from '../data/everestEntities';
@@ -94,7 +95,7 @@ export function LightboxModal({ media, onClose }: LightboxModalProps) {
           }}
         >
           <img
-            src={media.fullUrl}
+            src={localAsset(media.fullUrl)}
             alt={media.title}
             draggable={false}
             className="lightbox-img"

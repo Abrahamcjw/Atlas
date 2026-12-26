@@ -170,25 +170,27 @@
 
 ## Case-01 独立案例
 
+此处只登记独立案例，主仓验收另计。[路线核查](../cases/everest-1960-north/route-research.md)优先。按[维护与互查场景](../cases/everest-1960-north/alignment.md#用一段行程验收)检查草稿重载、旧版本写入拒绝、参与者、缺项与异说。定位、配准、地形显示与[前端体验](../design/README.md#前端与交互)分别核实。旧分支的程序检查不代表当前组合或人工验收通过。
+
 [验收条件](everest-1960.md) · [任务与返工去向](../cases/everest-1960-north/TASKS.md#当前状态)。2026-12-26 由 Codex 复核记录，基准为 `9f0973e` 的案例数据。其他版本按各自材料登记，另行抽测的范围在对应行说明。不得跨版本拼接通过结论。
 
-未合入的 [a32833e 路线分支](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/a32833e4eeef636a6457511e33a638754a3a9716/cases/everest-1960-north/TASKS.md#推送前复核)有独立的工程检查和[试读步骤](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/a32833e4eeef636a6457511e33a638754a3a9716/cases/everest-1960-north/README.md#先走一遍这段行程)。本次只在隔离目录以该提交的 `everest1960.ts` 和 `corridor-dem.json` 运行[会合与返营测试](../cases/everest-1960-north/tests/event-sources.test.ts)，未运行该分支应用。
+原 [a32833e 路线分支](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/a32833e4eeef636a6457511e33a638754a3a9716/cases/everest-1960-north/TASKS.md#推送前复核)有独立的工程检查和[试读步骤](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/a32833e4eeef636a6457511e33a638754a3a9716/cases/everest-1960-north/README.md#先走一遍这段行程)。当时只在隔离目录以该提交的 `everest1960.ts` 和 `corridor-dem.json` 运行[会合与返营测试](../cases/everest-1960-north/tests/event-sources.test.ts)，未运行该分支应用。
 
 | 验收项 | 版本 | 状态 | 证据 |
 | --- | --- | --- | --- |
-| C01.AC.route-source | 9f0973e | 待核 | [示意走廊](../cases/everest-1960-north/src/data/corridor-dem.json)的 28 个锚点间有 144 个直线等分中间点。八号营采样 7899 米，比[史载高度](../cases/everest-1960-north/src/data/everest1960.ts#L379-L387)低 601 米，位置待证 |
+| C01.AC.route-source | 9f0973e | 待核 | [示意走廊](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/data/corridor-dem.json)的 28 个锚点间有 144 个直线等分中间点。八号营采样 7899 米，比[史载高度](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/data/everest1960.ts#L379-L387)低 601 米，位置待证 |
 | C01.AC.route-source | patch-0f17c5b9ffb9 | 待核 | 《路线考证》分别追查两次八号营，三号营至北坳的地形高差与史载方向相反。候选地形仍缺同期影像佐证 |
 | C01.AC.route-source | a32833e | 待核 | [分支记录](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/a32833e4eeef636a6457511e33a638754a3a9716/cases/everest-1960-north/TASKS.md#L7-L12)区分两次八号营，9 处旧营址仍缺独立定位依据 |
-| C01.AC.map-fit | 9f0973e | 待核 | [实际图层](../cases/everest-1960-north/src/components/EverestMap.tsx#L292-L305)使用本地瓦片，原始控制点、变换记录和独立检查点尚不足以复核精度 |
+| C01.AC.map-fit | 9f0973e | 待核 | [实际图层](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/components/EverestMap.tsx#L292-L305)使用本地瓦片，原始控制点、变换记录和独立检查点尚不足以复核精度 |
 | C01.AC.map-fit | a32833e | 待核 | 分支复算了古图纹理，尚缺控制点、独立检查点与跨视角误差 |
-| C01.AC.edit-read | 9f0973e | 失败 | 静态核查 [App.tsx](../cases/everest-1960-north/src/App.tsx#L21-L23) 和 [编辑回调](../cases/everest-1960-north/src/App.tsx#L87-L90)，仅更新页面状态，缺少重开读取 |
+| C01.AC.edit-read | 9f0973e | 失败 | 静态核查 [App.tsx](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/App.tsx#L21-L23) 和 [编辑回调](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/App.tsx#L87-L90)，仅更新页面状态，缺少重开读取 |
 | C01.AC.edit-read | e4b7813 | 失败 | [该版本编辑边界](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/e4b7813d22bb7d0827e0a5440009ad0b17f8d442/specs/everest-1960.md#L29)仅支持内存草稿，刷新恢复 |
 | C01.AC.edit-read | patch-8bbfc0f17562 | 待复验 | 《验证记录》记载本机服务的无头 Chromium 草稿保存、重载和原稿对照。独立试读页存储与本机服务分离，需在同一目标版本复验 |
 | C01.AC.edit-read | a32833e | 待复验 | 分支报告浏览器编辑重载通过，仍需按本项完整复核同一修订和原稿对照 |
-| C01.AC.journey | 9f0973e | 失败 | 静态核查 [b_0525_day](../cases/everest-1960-north/src/data/everestEntities.ts#L226-L241) 把会合和返营合在同一显示条目 |
+| C01.AC.journey | 9f0973e | 失败 | 静态核查 [b_0525_day](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/data/everestEntities.ts#L226-L241) 把会合和返营合在同一显示条目 |
 | C01.AC.journey | e4b7813 | 待复验 | [分支记录](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/e4b7813d22bb7d0827e0a5440009ad0b17f8d442/specs/acceptance-checklist.md#L174-L184)记载两种视口的分队、会合及异说核查。未覆盖整合版编辑后反查 |
 | C01.AC.journey | a32833e | 待复验 | 数据层抽测 2/2 通过，确认会合地点关联及返营两组出处。人物和时间窗切换后的显示另验 |
-| C01.AC.timeline | 9f0973e | 待复验 | [旧测试](../cases/everest-1960-north/tests/everest-data.test.ts#L31-L44)检查日期数据，尚需对照时间窗内实际显示 |
+| C01.AC.timeline | 9f0973e | 待复验 | [旧测试](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/tests/everest-data.test.ts#L31-L44)检查日期数据，尚需对照时间窗内实际显示 |
 | C01.AC.timeline | a32833e | 待复验 | 分支记录覆盖日期校验，仍需核对缺项、切换粒度与选区恢复 |
 | C01.AC.interface | 9f0973e | 待复验 | [用户反馈](../discovery/topics/everest-1960.md#route)为现有前端不合格。反馈未细分提交，需按新标准在实际设备复测 |
 | C01.AC.interface | patch-0f17c5b9ffb9 | 未测 | 《验证记录》只记录 Chromium 回归，真实设备的旋转、手势、遮挡和轨迹未验 |
