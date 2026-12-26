@@ -1,5 +1,17 @@
 # D05：AI 辅助工程约束
 
+<a id="scoped-reading"></a>
+
+## 2026-12-26 如何减少每轮重复阅读并保留考证依据
+
+用户先要求核对上下文消耗和文档污染，再选择「按B方案来」，要求用珠峰案例说明讨论、开发和验收的读写位置，随后委托多 Agent 执行、验证、推送。
+
+A 只缩短入口，C 大量删除说明，B 让每类信息有一个维护位置，按问题查证。采用 B 的工程理由及适用范围见 [ADR-0029](../../adr/0029-scoped-project-records.md)。[珠峰两道同号问题](everest-1960.md#原号-c01q09-的两道题)分别保留。只按实际读取量与任务质量评估效果，仓库字节数不等于上下文消耗。
+
+珠峰交接抽查采用同一批路线、事件和版本材料。首轮按范围读取的三份回答都列出两个返营时间，但漏掉各自出处。补充[行程验收条件](../../specs/everest-1960.md#journey)后，三次独立复查均保留两组出处。[回归用例](../../cases/everest-1960-north/tests/event-sources.test.ts)另查地点与出处关联。仅此案例，未测实际计费量。
+
+以下为旧工作记录，涉及临时会话、互评和旧队列的操作不作为新任务指令。
+
 状态：探索中。关联 ADR-0003、engineering/。
 
 来源：用户 2026-12-15 提供的两张破壁 BreakingWall 截图，标题为「05 给 AI 穿『紧身衣』：确定性 > 提示词」与「03 抄作业：5 步开源 Skills 闭环」。截图提及 Matt Pocock、NetworkChuck、aihero.dev/skills、grill-with-docs、retro、improve-codebase-architecture。仅依据截图整理，未核查外部 Skills 源码或安装许可。

@@ -4,6 +4,8 @@
 - 状态：Accepted
 - 范围：Repository Structure
 
+现行分工见 [ADR-0029](0029-scoped-project-records.md)。下文保留决定时的语境，关联决定的有效性见[当前索引](README.md)。
+
 ## 背景
 
 原版应用将历史资料、空间数据、多语言、制图和交互集中于 site/index.html。参考路亚日记的文档管理和模块化工程方式，建立独立目录职责。

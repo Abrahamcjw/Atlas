@@ -1,9 +1,9 @@
 # 可执行验收检查表（Q15）
 
-- 原版复刻按 AC-A04 核对原有欢迎步骤与共享口令。正式平台按 [ADR-0019](../adr/0019-scholar-platform.md) 取消两者。AC-P04 关联[多学者平台验收场景](scholar-platform.md#验收场景)。登录页面与表格导入的详细用例待补充。
+- 原版复刻按 AC-A04 核对原有欢迎步骤与共享口令。[ADR-0019](../adr/0019-scholar-platform.md) 中取消两者的正式平台方案已暂停。AC-P04 关联[多学者平台验收场景](scholar-platform.md#验收场景)。登录页面与表格导入的详细用例待补充。
 - 对应决策：[ADR-0018](../adr/0018-acceptance-and-verification-framework.md)（2026-12-16，Codex 受用户授权代为确认）
 - 固定参考基线：[site/index.html](../site/index.html)（提交 `b67eb22ed080363bb19986bfa6769d52c1e20108`）
-- 总体执行状态：**全部待执行（未运行）**。严守纪律：**任何未实际运行、缺少所需实机/浏览器环境、或对应 Specs 阈值尚未定稿的项目，一律不得标记为「通过」**。每轮执行须在 [TASKS.md](../TASKS.md) 留存运行命令、环境、实际输出及未测项清单。
+- 主仓 Q15 执行状态为**全部待执行（未运行）**。[Case-01](#case-01-独立案例) 单列。未运行、环境不足或阈值未定的项目不得标为通过。实际结果按版本登记在本表，关联命令、环境、证据及未测项。
 
 ---
 
@@ -167,3 +167,23 @@
 3. **AC-B06、AC-B09 · 无单站日期的路线**。使用可显示的坐标，保留单站日期为空。核对两条使团按各自站序连线，保存后日期仍为空。按 [Q19.02](research-workflow.md#q19-02) 在测试副本中修改布哈拉坐标。检查自动连线重算及数量提示，手调线形和导入线形保留且提示复核端点。两份原始坐标均不变。尝试删除布哈拉，应阻止删除并列出两条使团，可跳转或合并替换。另用无引用地点检查软删除。
 4. **AC-B01、AC-B09 · 草稿续录**。仅填名称保存测试地点「赫拉特（待考坐标）」。刷新后可检索、关联及续录，显示待补坐标。补录后按[坐标使用条件](coordinate-eligibility.md)分别检查待核和获准显示两种情况。待核点不参与绘图和地图计数。位置已核定且符合当前读取、显示及筛选条件时，检查地图定位。
 5. **AC-B01、AC-B03、AC-P01 · 四表导出与重导**。待关联格式确认后，加入同一记载引用多本文献、同一版本有多个位置、字段留空但附出处的测试数据。按授权范围核对导出与重导前后的稳定标识、各语种原值、缺译状态、引用目标、文献版本、位置及观点。逐项比对关联和数量，检查遗漏、错配及重复。导出后修改项目记录，再重传旧表，检查是否提示冲突并保留新修订。换版后旧核定不得沿用。
+
+## Case-01 独立案例
+
+[验收条件](everest-1960.md) · [任务与返工去向](../cases/everest-1960-north/TASKS.md#当前状态)。2026-12-26 记录复核，基准为 `9f0973e` 的案例数据。分支和外部补丁仅按各自材料登记，未在此应用或重跑。不得跨版本拼接通过结论。
+
+| 验收项 | 版本 | 状态 | 证据 |
+| --- | --- | --- | --- |
+| C01.AC.route-source | 9f0973e | 待核 | [示意走廊](../cases/everest-1960-north/src/data/corridor-dem.json)的 28 个锚点间有 144 个直线等分中间点。八号营采样 7899 米，比[史载高度](../cases/everest-1960-north/src/data/everest1960.ts#L379-L387)低 601 米，位置待证 |
+| C01.AC.route-source | patch-0f17c5b9ffb9 | 待核 | 《路线考证》分别追查两次八号营，三号营至北坳的地形高差与史载方向相反。候选地形仍缺同期影像佐证 |
+| C01.AC.map-fit | 9f0973e | 待核 | [实际图层](../cases/everest-1960-north/src/components/EverestMap.tsx#L292-L305)使用本地瓦片，原始控制点、变换记录和独立检查点尚不足以复核精度 |
+| C01.AC.edit-read | 9f0973e | 失败 | 静态核查 [App.tsx](../cases/everest-1960-north/src/App.tsx#L21-L23) 和 [编辑回调](../cases/everest-1960-north/src/App.tsx#L87-L90)，仅更新页面状态，缺少重开读取 |
+| C01.AC.edit-read | e4b7813 | 失败 | [该版本编辑边界](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/e4b7813d22bb7d0827e0a5440009ad0b17f8d442/specs/everest-1960.md#L29)仅支持内存草稿，刷新恢复 |
+| C01.AC.edit-read | patch-8bbfc0f17562 | 待复验 | 《验证记录》记载本机服务的无头 Chromium 草稿保存、重载和原稿对照。独立试读页存储与本机服务分离，需在同一目标版本复验 |
+| C01.AC.journey | 9f0973e | 失败 | 静态核查 [b_0525_day](../cases/everest-1960-north/src/data/everestEntities.ts#L226-L241) 把会合和返营合在同一显示条目 |
+| C01.AC.journey | e4b7813 | 待复验 | [分支记录](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/e4b7813d22bb7d0827e0a5440009ad0b17f8d442/specs/acceptance-checklist.md#L174-L184)记载两种视口的分队、会合及异说核查。未覆盖整合版编辑后反查 |
+| C01.AC.timeline | 9f0973e | 待复验 | [旧测试](../cases/everest-1960-north/tests/everest-data.test.ts#L31-L44)检查日期数据，尚需对照时间窗内实际显示 |
+| C01.AC.interface | 9f0973e | 待复验 | [用户反馈](../discovery/topics/everest-1960.md#route)为现有前端不合格。反馈未细分提交，需按新标准在实际设备复测 |
+| C01.AC.interface | patch-0f17c5b9ffb9 | 未测 | 《验证记录》只记录 Chromium 回归，真实设备的旋转、手势、遮挡和轨迹未验 |
+
+版本中的 `patch-` 后接各自 `case01.patch` 的 SHA-256 前 12 位。`8bbfc0f17562` 对应本地前后台补丁，`0f17c5b9ffb9` 对应路线核查完整补丁。两份补丁均在仓外。后者另附增量文件，勿与完整补丁重复应用。

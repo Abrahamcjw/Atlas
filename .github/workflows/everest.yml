@@ -1,0 +1,36 @@
+name: 珠峰案例工程检查
+on:
+  push:
+    paths:
+      - 'cases/everest-1960-north/**'
+      - 'specs/everest-1960.md'
+      - '.github/workflows/everest.yml'
+  pull_request:
+    paths:
+      - 'cases/everest-1960-north/**'
+      - 'specs/everest-1960.md'
+      - '.github/workflows/everest.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  everest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: cases/everest-1960-north
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cases/everest-1960-north/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

@@ -2,53 +2,28 @@
 
 ## 当前状态与下一步
 
-**当前开发方法已按 [ADR-0028](adr/0028-case-driven-vertical-slices.md) 切换为「单案例高密度独立垂直切片驱动」**。
-
-**下一步是对 [Case-01（1960 人类首次从北坡登顶珠峰）](cases/everest-1960-north/README.md) 完成人工核验与交互手感反馈**，随后按案例矩阵推进下一个边界压力案例。
-
-- **ADR 清理已完成**：[adr/README.md](adr/README.md) 共 28 份，其中 14 份为 `Accepted`（13 份通用底层标准 + `ADR-0028`），9 份过早进入通用大平台/多人权限/部署/双端适配的 ADR 已置 `Suspended`，5 份为 `Superseded`（`ADR-0021–0023` 由 `ADR-0024` 替代，`ADR-0025–0026` 由 `ADR-0028` 替代）。
-- **旧任务清零归档**：此前积压的 114 条通用大平台待办（Q01–Q15 细化、PALL-01–08、D06 权限与 Q19.03–Q25 队列）已完整归档至 [tasks-2026-12-23.md](discovery/archive/tasks-2026-12-23.md)，零丢失、按需查阅，不再拖累当前迭代。
-- **主仓与原版基线**：原版《大博弈》复刻基线（[site/index.html](site/index.html)）及主仓现有代码保持干净可运行，暂不向主仓全量页面叠加未经单案例验证的复杂功能。
-
----
+按 [ADR-0028](adr/0028-case-driven-vertical-slices.md) 推进独立案例。当前主线为 [Case-01 珠峰北坡](cases/everest-1960-north/TASKS.md#当前状态)，优先核对历史路线与营址。具体进度、阻塞和下一步只在案例任务维护。切换专题时查[探索索引](discovery/index.md)。
 
 ## 垂直案例压力测试矩阵（核心工作主线）
 
-每个案例以**干净、独立的最小可行小项目**运行，零全量数据干扰，逐条可人工核实，专门攻克对应维度的专项技术与最舒服的前端交互。积累 N 个案例后再收敛回通用平台。
-
-| 编号 | 案例议题 | 边界 / 压力维度 | 专项技术验证重点 | 状态 |
-| --- | --- | --- | --- | --- |
-| **Case-01** | **1960 人类首次从北坡登顶珠峰** | 极小空间范围 + 极高高程/地形密度（时间跨度短） | 真·贴合 DEM 地形的 3D 路线（禁止穿山直线）、高程剖面图联动、历史测绘图/等高线图真实叠加对照、营地级最小史料卡片 | **MVP 已交付待核验（`5181`）** |
-| **Case-02** | **丝绸之路**（候选） | 大时空双向跨度（长时段、跨洲多文明） | 多尺度语义缩放、多语古今地名对齐、跨历法与模糊时间 | 待定 |
-| **Case-03** | **潮汕番客 / 红头船去泰国**（候选） | 跨海迁徙与航线网络 | 季风航线、港口节点、人物/家族谱系与双向关联 | 待定 |
-
----
+| 案例 | 验证边界 | 去向 |
+| --- | --- | --- |
+| Case-01 珠峰北坡 | 短时段、大高差、多人分队与历史地图 | [案例任务](cases/everest-1960-north/TASKS.md) |
+| Case-02 丝绸之路 | 跨洲、长时段、多语地名、历法和尺度变化 | 候选 |
+| Case-03 潮汕番客与红头船 | 迁徙、季风航线、港口和家族关系 | 候选 |
 
 ## 探索需求追踪表（自由探索，待按案例或收敛阶段吸收）
 
-本表结构化登记尚未进入正式开发的探索主题，确保收敛为唯一 `main` 后零遗漏。完整索引见 [discovery/index.md](discovery/index.md)。
-
-| ID | 主题 | 状态 | 核心能力与待验方向 | 计划承接位置 |
-| --- | --- | --- | --- | --- |
-| **D08** | [数字资产、原文定位与关联研究工作台](discovery/topics/digital-asset-source-linkage.md) | 探索中 | 斯坦因案例；数字副本/页面/OCR 定位器、全文与语义检索、双向回查原图与并列研究工作台 | 后续数字史料案例 / 通用平台收敛阶段（关联 Q16–Q25） |
-| **D09** | [局部历史旅行研究 Demo](discovery/topics/historical-journey-demo.md) | 探索中 | 叙事顺序与历史时间分离、多源对照、点/线/可能区域/无几何表达、时空交汇假设核查 | 与 Case-01/Case-02 垂直切片对照验证（关联 Q03–Q08、Q21–Q25） |
-| **D10** | [Plain 可配置研究工作空间](discovery/topics/configurable-research-workspace.md) | 探索中 | 空白工作空间 + 标准化可视化组件注册表、全局/局部联动契约、双端独立布局与序列化 | 多案例范式沉淀后进入通用平台收敛阶段（关联 Q06–Q09、Q16.01、Q20–Q25） |
-
----
+| 议题 | 拟承接范围 |
+| --- | --- |
+| [D08 数字资产与原文定位](discovery/topics/digital-asset-source-linkage.md) | 数字史料案例或平台收敛阶段 |
+| [D09 局部历史旅行研究](discovery/topics/historical-journey-demo.md) | 与珠峰、丝绸之路对照 |
+| [D10 可配置工作空间](discovery/topics/configurable-research-workspace.md) | 多案例验证后评估 |
 
 ## 当前待办
 
-- [x] 2026-12-23 删除未贴合地形且混入全量页面的旧切片 A，恢复主仓干净状态。
-- [x] 2026-12-23 新建 [ADR-0028](adr/0028-case-driven-vertical-slices.md)，关停/暂停过时 ADR（9 份 `Suspended`、2 份 `Superseded`），归档旧任务表并精简 `TASKS.md` 与 [engineering/workflow.md](engineering/workflow.md)。
-- [x] **Case-01 颗粒度对齐**：2026-12-23 完成 `C01.Q01–Q03`（全部确认 C），2026-12-24 完成 `C01.Q04–Q08`，确定 RFC 7946 四级空间确定度、主次分层时间与透气前端、本地 1922 RGS 高清 TPS 瓦片金字塔与影像/人物档案。
-- [x] **Case-01 史料与测绘核验**：完成 [1960-珠穆朗玛峰北坡首登-史料核验.md](data/references/1960-珠穆朗玛峰北坡首登-史料核验.md)，采样 172 点 AWS Terrarium z12 真实 DEM 走廊并本地下载 1922 RGS 高清原图。
-- [ ] **Case-01 最小可行垂直切片交付与人工核验**：独立切片已纳入主仓 [cases/everest-1960-north/](cases/everest-1960-north/README.md)（独立运行于 `http://127.0.0.1:5181/`，详细对齐表见 [Case-01 TASKS](cases/everest-1960-north/TASKS.md)），待用户逐条核验并反馈交互手感。
-
----
+跨案例复用需有其他案例的输入、边界和反例。通用平台、账号权限和部署仍暂停。候选主题不构成开发授权。
 
 ## 历史归档索引
 
-| 归档范围 | 位置 |
-| --- | --- |
-| 2026-12-23 切换单案例垂直切片前的完整任务与 114 条通用大平台待办 | [discovery/archive/tasks-2026-12-23.md](discovery/archive/tasks-2026-12-23.md) |
-| 截至 `9f8fc2c`（2026-12-22）的早期决策原答复与各阶段检查记录 | [discovery/archive/tasks-2026-12-22.md](discovery/archive/tasks-2026-12-22.md) |
+[转向单案例前的 114 项待办](discovery/archive/tasks-2026-12-23.md) · [早期答复与检查](discovery/archive/tasks-2026-12-22.md) · [统一前后的主线记录](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/TASKS.md)

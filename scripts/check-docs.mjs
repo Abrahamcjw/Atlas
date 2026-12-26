@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { checkRecords, readAdrStatus } from './check-records.mjs';
 
 const ROOT = process.cwd();
 const errors = [];
@@ -53,9 +54,12 @@ function getAnchors(absPath) {
 
 // 1. Check all markdown files for unresolved Git conflict markers
 const allMd = walkMarkdown(ROOT);
+const currentDocs = new Map();
+const adrStatuses = new Map();
 const conflictRe = /^(<{7} |={7}$|>{7} )/m;
 for (const rel of allMd) {
   const text = readText(rel);
+  if (!rel.startsWith('discovery/archive/')) currentDocs.set(rel, text);
   if (conflictRe.test(text)) {
     errors.push(`[conflict-marker] Unresolved merge conflict marker in ${rel}`);
   }
@@ -79,25 +83,21 @@ for (const rel of allMd) {
 // 3. Check adr/README.md ADR-xxxx uniqueness, completeness, and status consistency
 {
   const text = readText('adr/README.md');
-  const seen = new Set();
+  const indexedFiles = new Set();
   for (const line of text.split(/\r?\n/)) {
     const m = line.match(/^\|\s*\[(\d{4}-[^\]]+\.md)\]\((\1)\)\s*\|\s*([^|]+?)\s*\|/);
     if (!m) continue;
     const [, file, , idxStatus] = m;
     const num = file.slice(0, 4);
     const id = `ADR-${num}`;
-    if (seen.has(id)) {
+    if (adrStatuses.has(id)) {
       errors.push(`[duplicate-id] Duplicate ADR ID ${id} in adr/README.md`);
     }
-    seen.add(id);
-    const absAdr = path.join(ROOT, 'adr', file);
-    if (fs.existsSync(absAdr)) {
-      const body = fs.readFileSync(absAdr, 'utf8');
-      const bm = body.match(/^-\s*状态[：:]\s*([^\r\n]+)/m);
-      const bodyStatus = bm ? bm[1].trim() : '(MISSING)';
-      if (!bodyStatus.startsWith(idxStatus)) {
-        errors.push(`[adr-status-mismatch] adr/${file}: index="${idxStatus}" vs body="${bodyStatus}"`);
-      }
+    adrStatuses.set(id, idxStatus);
+    indexedFiles.add(file);
+    const bodyStatus = readAdrStatus(currentDocs.get('adr/' + file) ?? '');
+    if (bodyStatus !== idxStatus) {
+      errors.push(`[adr-status-mismatch] adr/${file}: index="${idxStatus}" vs body="${bodyStatus}"`);
     }
   }
   const adrFiles = fs
@@ -105,19 +105,15 @@ for (const rel of allMd) {
     .filter((f) => /^\d{4}-.*\.md$/.test(f))
     .sort();
   for (const file of adrFiles) {
-    const num = file.slice(0, 4);
-    const expectedId = `ADR-${num}`;
-    if (!seen.has(expectedId)) {
-      errors.push(`[missing-index] adr/${file} (${expectedId}) is not indexed in adr/README.md`);
+    if (!indexedFiles.has(file)) {
+      errors.push(`[missing-index] adr/${file} is not indexed in adr/README.md`);
     }
   }
 }
 
 // 4. Check relative file links and #anchors across all non-archive markdown files
 const linkRe = /\[[^\]]*\]\(([^)]+)\)/g;
-for (const rel of allMd) {
-  if (rel.startsWith('discovery/archive/')) continue;
-  const text = readText(rel);
+for (const [rel, text] of currentDocs) {
   const baseDir = path.dirname(path.join(ROOT, rel));
   for (const match of text.matchAll(linkRe)) {
     const rawTarget = match[1].trim();
@@ -151,6 +147,9 @@ for (const rel of allMd) {
   }
 }
 
+// 5. Only formal declarations are authoritative. A historical reference may be inactive.
+errors.push(...checkRecords(currentDocs, adrStatuses));
+
 if (errors.length > 0) {
   console.error(`check-docs FAILED (${errors.length} issue(s)):`);
   for (const err of errors) {
@@ -160,5 +159,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `check-docs PASS (${allMd.length} markdown files scanned, 0 conflicts, unique Dxx/ADR IDs, ADR statuses & all non-archive links/anchors valid).`,
+  `check-docs PASS (${allMd.length} markdown files scanned, conflicts, IDs, ADRs, links, case evidence and source ownership checked).`,
 );

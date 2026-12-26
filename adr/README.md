@@ -1,6 +1,6 @@
 # 架构决策管理规则与索引
 
-ADR（Architecture Decision Record，架构决策记录）用于记录重要产品和架构决策、决策原因、适用范围及影响。具体需求和验收条件记录于 `specs/`，实施任务及检查结果记录于 `TASKS.md`。
+ADR（Architecture Decision Record，架构决策记录）用于记录重要产品和架构决策、决策原因、适用范围及影响。具体需求和验收条件记录于 `specs/`，进度归对应任务，正式检查结果归[验收表](../specs/acceptance-checklist.md)。
 
 ## 状态定义
 
@@ -109,7 +109,8 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | [0026-demo-version-retention.md](0026-demo-version-retention.md) | Superseded | D07.02 独立原型版本保存（已被 [ADR-0028](0028-case-driven-vertical-slices.md) 替代） |
 | [0027-place-based-route-authoring.md](0027-place-based-route-authoring.md) | Accepted | 基于地点库的路线自动连线与微调、基础实体一次建档复用、地形拐点不计站及人文界面原则 |
 | [0028-case-driven-vertical-slices.md](0028-case-driven-vertical-slices.md) | Accepted | 单案例高密度独立垂直切片驱动开发方法（替代 [ADR-0025](0025-technical-prototype-evaluation.md)、[ADR-0026](0026-demo-version-retention.md)） |
+| [0029-scoped-project-records.md](0029-scoped-project-records.md) | Accepted | 单案例按需读取，研究、决策、实现与验收分别维护 |
 
-原 ADR-0001 的“已确认”对应 Accepted，原文件保持不变。
+ADR-0001 的“已确认”对应 Accepted，任务与检查分工见 [ADR-0029](0029-scoped-project-records.md)。
 
 本索引记录决策状态。实施进度与待决事项见[当前状态与下一步](../TASKS.md#当前状态与下一步)。未确定的选型不作为实施要求。
