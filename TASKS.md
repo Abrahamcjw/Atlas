@@ -8,8 +8,10 @@
 | --- | --- | --- |
 | 研究 · 大博弈与中亚 | 核心课题。保留[原件待核位置](data/source-findings.md)及[查询差异](data/demo-findings.md) | 按所问人物、行程、事件或文献[追查来源](data/README.md#资料处理规则)，区分缺项、异说和工程转换问题。 |
 | 产品 · 通用历史时空研究平台 | 持续研发目标。已有[主应用](README.md#新应用与自动化工程检查)、[共享查询](shared/query.ts)及[回归用例](tests/shared/query.test.ts) | 按授权从[规格](specs/README.md)进入相关模块。案例能力推广前用中亚资料和反例[在主项目复验](engineering/workflow.md#主项目回验)。 |
-| 技术验证 · Case-01 珠峰北坡 | 本轮只验证 1922 年历史地图配准及三维地形叠加 | 仅修复妨碍配准验证的故障。其余工作见[案例任务](cases/everest-1960-north/TASKS.md#当前状态)。 |
+| 技术验证 · Case-01 珠峰北坡 | 本轮只验证 1922 年历史地图配准及三维地形叠加 | 已迁入仓外独立仓库。主仓通过[案例索引](cases/README.md)接收问题和结果，通过[经验记录](business-experience.md#珠峰历史地图配准)供后续案例查用。 |
 | 工程维护 · 记录与工具 | 按 [ADR-0029](adr/0029-scoped-project-records.md) 分工，按 [D05](discovery/topics/ai-engineering-workflow.md#question-first) 复核提问流程 | 按[工程检查](engineering/testing.md)复核记录、检索和各范围的独立性。 |
+
+迁移记录：仓外原版 `41125f9`，迁移版 `2f6ae29`。已逐文件核对来自主仓 `9921c0a` 的 1,525 个文件。主仓完整检查通过。仓外类型检查、78 项测试、6 项草稿存储测试和构建通过。浏览器读写、桌面与窄屏二维行程及三维地图检查通过。配准精度仍待实测。
 
 ## 候选技术验证
 

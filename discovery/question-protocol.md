@@ -34,7 +34,7 @@
 | 重大架构取舍、定义或设计变化 | 分别按[决策规则](../adr/README.md#变更决策)、[本仓术语](../glossary.md)或[设计文档](../design/README.md)维护。仅变化部分写入。 |
 | 待办、转交或阻塞变化 | 原任务指出责任、阶段、下一步及完成条件，链接问题和 AC。正式结果只在[验收表](../specs/acceptance-checklist.md)按版本维护。 |
 
-主仓已有 Q、AC 沿用原编号。案例专题和规格分别以三级标题定义题目与 AC。例如[原号 C01.Q09](topics/everest-1960.md#原号-c01q09-的两道题)保留作别名，产品目标用 `C01.Q09.edit-read`，验收场景用 `C01.Q09.journey`。对应规格如 `### C01.AC.edit-read 编辑后重开并反查`，下一段写 `关联问题　C01.Q09.edit-read`。多项以顿号或空格分隔，标题以外只做引用。新增 AC 在验收表登记[对应版本和状态](../engineering/testing.md#试用与正式验收)，尚未测试的说明缺口。
+主仓已有 Q、AC 沿用原编号。案例专题和规格分别以三级标题定义题目与 AC。例如[原号 C01.Q09](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9921c0a4f9d1e115f2375b198a2cdd9cf12b8809/discovery/topics/everest-1960.md#原号-c01q09-的两道题)保留作别名，产品目标用 `C01.Q09.edit-read`，验收场景用 `C01.Q09.journey`。对应规格如 `### C01.AC.edit-read 编辑后重开并反查`，下一段写 `关联问题　C01.Q09.edit-read`。多项以顿号或空格分隔，标题以外只做引用。新增 AC 在验收表登记[对应版本和状态](../engineering/testing.md#试用与正式验收)，尚未测试的说明缺口。
 
 每次答复后核对决定、适用条件、保留与变更项、未决项、标准来源和后续检查。按已有授权只更新涉及的文件。新增或修订定义时同步[对应术语分册](../glossary.md)，已有定义直接引用。可复用经验按[主项目回验](../engineering/workflow.md#主项目回验)区分案例和主仓。进入下一题前读回核对，说明本轮实际更新、未写入内容与原因。找不到原答或证据时标明缺口，不替用户补理由。纯解释或无变化不写入。
 

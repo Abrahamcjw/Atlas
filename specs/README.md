@@ -10,7 +10,7 @@
 
 ## 独立案例
 
-[珠峰规格](everest-1960.md) · [分版本验收](acceptance-checklist.md#case-01-独立案例) · [讨论与原答](../discovery/topics/everest-1960.md)。问题、验收项与旧号映射见[记录规则](../discovery/question-protocol.md#确认后的记录与核对)。
+珠峰专用规格、讨论和逐版本验收记录保存在仓外。见[案例索引](../cases/README.md)。
 
 ## 平台参考资料
 

@@ -3,7 +3,7 @@
 - 原版复刻按 AC-A04 核对原有欢迎步骤与共享口令。[ADR-0019](../adr/0019-scholar-platform.md) 中取消两者的正式平台方案已暂停。AC-P04 关联[多学者平台验收场景](scholar-platform.md#验收场景)。登录页面与表格导入的详细用例待补充。
 - 对应决策：[ADR-0018](../adr/0018-acceptance-and-verification-framework.md)（2026-12-16，Codex 受用户授权代为确认）
 - 固定参考基线：[site/index.html](../site/index.html)（提交 `b67eb22ed080363bb19986bfa6769d52c1e20108`）
-- 主仓 Q15 执行状态为**全部待执行（未运行）**。[Case-01](#case-01-独立案例) 单列。未运行、环境不足或阈值未定的项目不得标为通过。实际结果按版本登记在本表，关联命令、环境、证据及未测项。
+- 主仓 Q15 执行状态为**全部待执行（未运行）**。案例验收记录随各自版本保存，见[案例索引](../cases/README.md)。未运行、环境不足或阈值未定的项目不得标为通过。实际结果按版本登记在本表，关联命令、环境、证据及未测项。
 
 ---
 
@@ -167,41 +167,3 @@
 3. **AC-B06、AC-B09 · 无单站日期的路线**。使用可显示的坐标，保留单站日期为空。核对两条使团按各自站序连线，保存后日期仍为空。按 [Q19.02](research-workflow.md#q19-02) 在测试副本中修改布哈拉坐标。检查自动连线重算及数量提示，手调线形和导入线形保留且提示复核端点。两份原始坐标均不变。尝试删除布哈拉，应阻止删除并列出两条使团，可跳转或合并替换。另用无引用地点检查软删除。
 4. **AC-B01、AC-B09 · 草稿续录**。仅填名称保存测试地点「赫拉特（待考坐标）」。刷新后可检索、关联及续录，显示待补坐标。补录后按[坐标使用条件](coordinate-eligibility.md)分别检查待核和获准显示两种情况。待核点不参与绘图和地图计数。位置已核定且符合当前读取、显示及筛选条件时，检查地图定位。
 5. **AC-B01、AC-B03、AC-P01 · 四表导出与重导**。待关联格式确认后，加入同一记载引用多本文献、同一版本有多个位置、字段留空但附出处的测试数据。按授权范围核对导出与重导前后的稳定标识、各语种原值、缺译状态、引用目标、文献版本、位置及观点。逐项比对关联和数量，检查遗漏、错配及重复。导出后修改项目记录，再重传旧表，检查是否提示冲突并保留新修订。换版后旧核定不得沿用。
-
-## Case-01 独立案例
-
-本轮仅按[历史地图配准与三维叠加条件](everest-1960.md#map)核验 C01.AC.map-fit。[路线核查](../cases/everest-1960-north/route-research.md)、[维护与互查](../cases/everest-1960-north/alignment.md#用一段行程验收)和[前端体验](../design/README.md#前端与交互)保留历次记录，另行处理。主仓验收另计。旧分支的程序检查不代表当前组合或人工验收通过。
-
-[验收条件](everest-1960.md) · [任务与返工去向](../cases/everest-1960-north/TASKS.md#当前状态)。2026-12-26 由 Codex 复核记录，基准为 `9f0973e` 的案例数据。其他版本按各自材料登记，另行抽测的范围在对应行说明。不得跨版本拼接通过结论。
-
-原 [a32833e 路线分支](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/a32833e4eeef636a6457511e33a638754a3a9716/cases/everest-1960-north/TASKS.md#推送前复核)有独立的工程检查和[试读步骤](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/a32833e4eeef636a6457511e33a638754a3a9716/cases/everest-1960-north/README.md#先走一遍这段行程)。当时只在隔离目录以该提交的 `everest1960.ts` 和 `corridor-dem.json` 运行[会合与返营测试](../cases/everest-1960-north/tests/event-sources.test.ts)，未运行该分支应用。
-
-| 验收项 | 版本 | 状态 | 证据 |
-| --- | --- | --- | --- |
-| C01.AC.route-source | 9f0973e | 待核 | [示意走廊](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/data/corridor-dem.json)的 28 个锚点间有 144 个直线等分中间点。八号营采样 7899 米，比[史载高度](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/data/everest1960.ts#L379-L387)低 601 米，位置待证 |
-| C01.AC.route-source | patch-0f17c5b9ffb9 | 待核 | 《路线考证》分别追查两次八号营，三号营至北坳的地形高差与史载方向相反。候选地形仍缺同期影像佐证 |
-| C01.AC.route-source | a32833e | 待核 | [分支记录](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/a32833e4eeef636a6457511e33a638754a3a9716/cases/everest-1960-north/TASKS.md#L7-L12)区分两次八号营，9 处旧营址仍缺独立定位依据 |
-| C01.AC.map-fit | 9f0973e | 待核 | [实际图层](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/components/EverestMap.tsx#L292-L305)使用本地瓦片，原始控制点、变换记录和独立检查点尚不足以复核精度 |
-| C01.AC.map-fit | a32833e | 待核 | 分支复算了古图纹理，尚缺控制点、独立检查点与跨视角误差 |
-| C01.AC.edit-read | 9f0973e | 失败 | 静态核查 [App.tsx](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/App.tsx#L21-L23) 和 [编辑回调](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/App.tsx#L87-L90)，仅更新页面状态，缺少重开读取 |
-| C01.AC.edit-read | e4b7813 | 失败 | [该版本编辑边界](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/e4b7813d22bb7d0827e0a5440009ad0b17f8d442/specs/everest-1960.md#L29)仅支持内存草稿，刷新恢复 |
-| C01.AC.edit-read | patch-8bbfc0f17562 | 待复验 | 《验证记录》记载本机服务的无头 Chromium 草稿保存、重载和原稿对照。独立试读页存储与本机服务分离，需在同一目标版本复验 |
-| C01.AC.edit-read | a32833e | 待复验 | 分支报告浏览器编辑重载通过，仍需按本项完整复核同一修订和原稿对照 |
-| C01.AC.journey | 9f0973e | 失败 | 静态核查 [b_0525_day](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/data/everestEntities.ts#L226-L241) 把会合和返营合在同一显示条目 |
-| C01.AC.journey | e4b7813 | 待复验 | [分支记录](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/e4b7813d22bb7d0827e0a5440009ad0b17f8d442/specs/acceptance-checklist.md#L174-L184)记载两种视口的分队、会合及异说核查。未覆盖整合版编辑后反查 |
-| C01.AC.journey | a32833e | 待复验 | 数据层抽测 2/2 通过，确认会合地点关联及返营两组出处。人物和时间窗切换后的显示另验 |
-| C01.AC.timeline | 9f0973e | 待复验 | [旧测试](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/tests/everest-data.test.ts#L31-L44)检查日期数据，尚需对照时间窗内实际显示 |
-| C01.AC.timeline | a32833e | 待复验 | 分支记录覆盖日期校验，仍需核对缺项、切换粒度与选区恢复 |
-| C01.AC.interface | 9f0973e | 待复验 | [用户反馈](../discovery/topics/everest-1960.md#route)为现有前端不合格。反馈未细分提交，需按新标准在实际设备复测 |
-| C01.AC.interface | patch-0f17c5b9ffb9 | 未测 | 《验证记录》只记录 Chromium 回归，真实设备的旋转、手势、遮挡和轨迹未验 |
-| C01.AC.interface | a32833e | 待复验 | 分支记录有无头 Chromium 二维、三维试读，实机手势、遮挡和运动仍待核对 |
-| C01.AC.route-source | 28f9e10e22 | 待核 | [逐次观察](../cases/everest-1960-north/src/data/route-evidence.json)分开两次八号营。172 个现代高程样本与 6 张地形瓦片一致。28 个锚点间 144 个点均符合直线等分插值。9 处旧营地坐标仍未核定。 |
-| C01.AC.map-fit | 28f9e10e22 | 待核 | 两种 1922 年图层能独立切换、调整透明度，二维及三维可载入本地切片。原始控制点、独立检核误差与跨视角漂移仍缺实测。 |
-| C01.AC.edit-read | 28f9e10e22 | 通过 | 临时草稿改返营正文、人物与两说出处后，重载并从时间轴、旧图八号营点和王富洲档案查回同一修订。24 条仍在，原稿独立。另测删除后禁止从原稿误改别条、并发写入拒绝及损坏草稿保护。 |
-| C01.AC.journey | 28f9e10e22 | 通过 | 限定 5 月 24–25 日，刘连满留守后直接查到次日会合，王富洲有夜攀与登顶。留守和会合不落点。返营保留 18 时（郭60、史61）和约 21 时（屈00、李王04、北凌19），旧图按第二台阶至八号营方向下撤。 |
-| C01.AC.timeline | 28f9e10e22 | 通过 | 全程 22 条，保留两条逐日摘要。5 月 18 日 08:30 为报告时间。单选 20 日或 29 日不补人、点、海拔或线。测试拖动、方向键、按人切换和恢复本层。 |
-| C01.AC.interface | 28f9e10e22 | 待复验 | 按[参考录像和设计说明](../cases/everest-1960-north/README.md#地图与时间轴交互依据)核查浏览器交互。桌面和手机视口下，三维峰顶、八号营及 7400 米焦点可见，影像旧点须主动开启。真实手机、桌面设备的手势与体验仍需实测。 |
-
-整合版 [28f9e10e22](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/commit/28f9e10e22b5aa3c1a37dd6a1ad230487e6745bb) 由 Codex 于 2026-12-26 复核。数据沿用路线版 a32833e 的[核验稿及三层记录](../cases/everest-1960-north/README.md#数据及边界)。[主仓检查](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/actions/runs/51892569363) 与[案例检查](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/actions/runs/51892569324)分开运行。案例在 Ubuntu、Node.js 24、Chromium 161.0.8219.4 上按[独立检查](../cases/everest-1960-north/README.md#案例检查)执行，78 项测试、6 项存储测试通过。完整行程用二维模式，三维另查镜头与图层，视口为 1366×820 和 390×844。
-
-版本中的 `patch-` 后接各自 `case01.patch` 的 SHA-256 前 12 位。`8bbfc0f17562` 对应本地前后台补丁，`0f17c5b9ffb9` 对应路线核查完整补丁。两份补丁均在仓外。后者另附增量文件，勿与完整补丁重复应用。
