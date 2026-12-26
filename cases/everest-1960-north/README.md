@@ -1,6 +1,8 @@
 # Case-01　1960 年珠峰北坡攀登
 
-这次试验要看研究者记录的一次行动，在地图、时间轴和人物档案中能不能被查回，读者能不能辨别哪些结论有争议。项目背景见 [ADR-0028](../../adr/0028-case-driven-vertical-slices.md)，[当时的操作设计](alignment.md)对应维护与互查目标。[两道原号 C01.Q09 的问题](../../discovery/topics/everest-1960.md#原号-c01q09-的两道题)分别说明产品目标与验收场景。
+本轮只核对 1922 年历史地图与现代底图的对齐情况，以及叠加到三维地形后的偏差。打开「地图与图层」，切换历史图并调整透明度。按[配准条件](../../specs/everest-1960.md#map)记录结果。下文的行程、编辑与互查操作保留供回归测试使用。
+
+项目背景见 [ADR-0028](../../adr/0028-case-driven-vertical-slices.md)，[当时的操作设计](alignment.md)对应维护与互查目标。[两道原号 C01.Q09 的问题](../../discovery/topics/everest-1960.md#原号-c01q09-的两道题)分别说明产品目标与验收场景。
 
 [当前任务](TASKS.md#当前状态) · [验收条件](../../specs/everest-1960.md) · [分版本结果](../../specs/acceptance-checklist.md#case-01-独立案例) · [本机运行](#开发与本机运行)
 

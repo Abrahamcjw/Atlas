@@ -170,7 +170,7 @@
 
 ## Case-01 独立案例
 
-此处只登记独立案例，主仓验收另计。[路线核查](../cases/everest-1960-north/route-research.md)优先。按[维护与互查场景](../cases/everest-1960-north/alignment.md#用一段行程验收)检查草稿重载、旧版本写入拒绝、参与者、缺项与异说。定位、配准、地形显示与[前端体验](../design/README.md#前端与交互)分别核实。旧分支的程序检查不代表当前组合或人工验收通过。
+本轮仅按[历史地图配准与三维叠加条件](everest-1960.md#map)核验 C01.AC.map-fit。[路线核查](../cases/everest-1960-north/route-research.md)、[维护与互查](../cases/everest-1960-north/alignment.md#用一段行程验收)和[前端体验](../design/README.md#前端与交互)保留历次记录，另行处理。主仓验收另计。旧分支的程序检查不代表当前组合或人工验收通过。
 
 [验收条件](everest-1960.md) · [任务与返工去向](../cases/everest-1960-north/TASKS.md#当前状态)。2026-12-26 由 Codex 复核记录，基准为 `9f0973e` 的案例数据。其他版本按各自材料登记，另行抽测的范围在对应行说明。不得跨版本拼接通过结论。
 

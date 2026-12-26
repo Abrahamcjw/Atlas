@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 研究 · 大博弈与中亚 | 核心课题。保留[原件待核位置](data/source-findings.md)及[查询差异](data/demo-findings.md) | 按所问人物、行程、事件或文献[追查来源](data/README.md#资料处理规则)，区分缺项、异说和工程转换问题。 |
 | 产品 · 通用历史时空研究平台 | 持续研发目标。已有[主应用](README.md#新应用与自动化工程检查)、[共享查询](shared/query.ts)及[回归用例](tests/shared/query.test.ts) | 按授权从[规格](specs/README.md)进入相关模块。案例能力推广前用中亚资料和反例[在主项目复验](engineering/workflow.md#主项目回验)。 |
-| 技术验证 · Case-01 珠峰北坡 | 独立验证短时段、大高差、分队和历史地图 | 负责角色、进度、阻塞及下一步见[案例任务](cases/everest-1960-north/TASKS.md#当前状态)。 |
+| 技术验证 · Case-01 珠峰北坡 | 本轮只验证 1922 年历史地图配准及三维地形叠加 | 仅修复妨碍配准验证的故障。其余工作见[案例任务](cases/everest-1960-north/TASKS.md#当前状态)。 |
 | 工程维护 · 记录与工具 | 按 [ADR-0029](adr/0029-scoped-project-records.md) 分工 | 按[工程检查](engineering/testing.md)复核记录、检索和各范围的独立性。 |
 
 ## 候选技术验证
