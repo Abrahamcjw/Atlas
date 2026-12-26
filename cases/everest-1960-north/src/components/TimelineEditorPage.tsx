@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { changeDraft, connectHeights } from '../data/timeline';
 import { EVEREST_1960_NODES } from '../data/everest1960';
 import {
   TIMELINE_STAGE_META,
@@ -55,7 +56,7 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
 
   const updateBeat = (id: string, patch: Partial<TimelineBeat>) => {
     const next = beats
-      .map((b) => (b.id === id ? { ...b, ...patch } : b))
+      .map((b) => (b.id === id ? changeDraft(b, patch) : b))
       .sort((a, b) => a.nonlinearX - b.nonlinearX);
     onChangeBeats(next);
   };
@@ -82,19 +83,22 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
 
   const addNode = () => {
     const id = `custom_${Date.now()}`;
-    const last = beats[beats.length - 1];
-    const nextX = Math.min(98, (last?.nonlinearX ?? 80) + 2);
+    const gap = beats.slice(1).map((b, i) => ({ left: beats[i].nonlinearX, width: b.nonlinearX - beats[i].nonlinearX }))
+      .sort((a, b) => b.width - a.width)[0];
+    const nextX = gap ? gap.left + gap.width / 2 : 50;
     const created: TimelineBeat = {
       id,
-      timeLabel: '05-26 新增时刻',
+      phase: selectedBeat?.phase ?? 'summit_daily',
+      timeLabel: '待填时间',
       shortLabel: '新节点',
       title: '新增时间节点',
-      nodeId: last?.nodeId ?? 'c8_8500',
-      elevationM: last?.elevationM ?? 7500,
+      nodeId: null,
+      elevationM: null,
       nonlinearX: nextX,
       stage: 'descent',
       precision: 'inferred',
-      hasDispute: false,
+      variants: [],
+      draft: true,
       summary: '在时间-海拔折线编辑器中新增的草稿节点。',
       sources: ['草稿'],
       personIds: [],
@@ -119,7 +123,7 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
             <span>返回地图视图</span>
           </button>
           <span className="editor-title">时间-海拔折线通用编辑器</span>
-          <span className="editor-hint">提示：可直接拖动上方折线节点调整海拔与时间位置，修改实时同步至地图</span>
+          <span className="editor-hint">仅修改本页草稿。横向拖动调整排版，日期按文字记录。刷新后恢复原记录。</span>
         </div>
         <button type="button" className="btn-primary" onClick={addNode}>
           <Plus size={14} />
@@ -139,7 +143,7 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
           >
-            {[5000, 6000, 7000, 8000, 8848].map((e) => {
+            {[5000, 6000, 7000, 8000, 8882].map((e) => {
               const y = yOfElev(e);
               return (
                 <g key={e}>
@@ -154,6 +158,7 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
             {beats.map((b, i) => {
               if (i === beats.length - 1) return null;
               const next = beats[i + 1];
+              if (!connectHeights(b, next) || b.elevationM === null || next.elevationM === null) return null;
               const x1 = xOfPct(b.nonlinearX);
               const y1 = yOfElev(b.elevationM);
               const x2 = xOfPct(next.nonlinearX);
@@ -169,7 +174,6 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
                     y2={y2}
                     stroke={st.color}
                     strokeWidth={2.5}
-                    strokeDasharray={next.precision === 'missing' ? '5 4' : undefined}
                   />
                 </g>
               );
@@ -177,7 +181,7 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
 
             {beats.map((b) => {
               const x = xOfPct(b.nonlinearX);
-              const y = yOfElev(b.elevationM);
+              const y = b.elevationM === null ? plotBottom - 8 : yOfElev(b.elevationM);
               const st = TIMELINE_STAGE_META[b.stage];
               const isSel = selectedBeat?.id === b.id;
               return (
@@ -187,10 +191,13 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
                   onPointerDown={(e) => {
                     e.stopPropagation();
                     setSelectedId(b.id);
+                    if (b.precision === 'missing') return;
                     dragNodeRef.current = b.id;
                     svgRef.current?.setPointerCapture(e.pointerId);
                   }}
                 >
+                  <title>{b.timeLabel} · {b.title}</title>
+                  {b.elevationM === null ? <text x={x} y={y} fontSize={12} textAnchor="middle">{b.precision === 'missing' ? '缺' : '—'}</text> : <>
                   {isSel && <circle cx={x} cy={y} r={12} fill={st.color} fillOpacity={0.16} />}
                   <circle
                     cx={x}
@@ -200,7 +207,8 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
                     stroke={isSel ? '#0f172a' : '#ffffff'}
                     strokeWidth={2}
                   />
-                  <text
+                  </>}
+                  {(isSel || beats.length * 72 < plotW) && <text
                     x={x}
                     y={plotBottom + 18}
                     textAnchor="middle"
@@ -209,7 +217,7 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
                     fill={isSel ? '#0f172a' : '#64748b'}
                   >
                     {b.shortLabel}
-                  </text>
+                  </text>}
                 </g>
               );
             })}
@@ -242,7 +250,7 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
                       </div>
                     </div>
                   </div>
-                  <span className="editor-node-elev">{b.elevationM}m</span>
+                  <span className="editor-node-elev">{b.elevationM === null ? "未载" : b.elevationM + " m"}</span>
                 </div>
               );
             })}
@@ -291,8 +299,9 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
                     min={4800}
                     max={9050}
                     step={10}
-                    value={selectedBeat.elevationM}
-                    onChange={(e) => updateBeat(selectedBeat.id, { elevationM: Number(e.target.value) || 5000 })}
+                    disabled={selectedBeat.precision === 'missing'}
+                    value={selectedBeat.elevationM ?? ''}
+                    onChange={(e) => updateBeat(selectedBeat.id, { elevationM: e.target.value === '' ? null : Number(e.target.value) })}
                   />
                 </label>
 
@@ -336,9 +345,11 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
                 <label className="form-field">
                   <span>关联地图地点</span>
                   <select
-                    value={selectedBeat.nodeId}
-                    onChange={(e) => updateBeat(selectedBeat.id, { nodeId: e.target.value })}
+                    disabled={selectedBeat.precision === 'missing'}
+                    value={selectedBeat.nodeId ?? ''}
+                    onChange={(e) => updateBeat(selectedBeat.id, { nodeId: e.target.value || null })}
                   >
+                    <option value="">无关联地点</option>
                     {EVEREST_1960_NODES.map((n) => (
                       <option key={n.id} value={n.id}>
                         {n.orderLabel} · {n.name}
@@ -352,7 +363,8 @@ export function TimelineEditorPage({ beats, onChangeBeats, onBackToMap }: Timeli
                     value={selectedBeat.precision}
                     onChange={(e) => updateBeat(selectedBeat.id, { precision: e.target.value as BeatPrecision })}
                   >
-                    <option value="exact">精确时刻</option>
+                    <option value="exact">按原记载</option>
+                    <option value="approximate">约略时间</option>
                     <option value="inferred">约计 / 回推</option>
                     <option value="missing">史料缺失日期</option>
                   </select>

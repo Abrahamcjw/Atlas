@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Layers, Map as MapIcon, Users } from 'lucide-react';
-import { EVEREST_1960_NODES, type EverestNode } from './data/everest1960';
+import { EVEREST_1960_NODES, HISTORICAL_MAP_CONFIG, type EverestNode } from './data/everest1960';
 import {
   INITIAL_TIMELINE_BEATS,
   type GeoMediaItem,
@@ -12,6 +12,8 @@ import {
   type HistoricalOverlayMode,
   type LayerFilterMode,
 } from './components/EverestMap';
+import { inScope, positionBeats, remapRange, visibleEvents, type Range, type Scale, type Scope } from './data/timeline';
+import { routeFor } from './data/route';
 import { TimelineElevationBar } from './components/TimelineElevationBar';
 import { TimelineEditorPage } from './components/TimelineEditorPage';
 import { ContextualSidebar, type SidebarMode } from './components/ContextualSidebar';
@@ -20,7 +22,10 @@ import { LightboxModal } from './components/LightboxModal';
 export function App() {
   const [viewMode, setViewMode] = useState<'map' | 'editor'>('map');
   const [beats, setBeats] = useState<readonly TimelineBeat[]>(INITIAL_TIMELINE_BEATS);
-  const [rangePct, setRangePct] = useState<readonly [number, number]>([0, 100]);
+  const [rangePct, setRangePct] = useState<Range>([0, 100]);
+  const [scale, setScale] = useState<Scale>('nonlinear');
+  const [scope, setScope] = useState<Scope>('all');
+  const [resetTicket, setResetTicket] = useState(0);
   const [timelineCollapsed, setTimelineCollapsed] = useState(false);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -38,18 +43,22 @@ export function App() {
 
   const [lightboxMedia, setLightboxMedia] = useState<GeoMediaItem | null>(null);
 
+  const rows = useMemo(() => positionBeats(beats, scope, scale, selectedPerson), [beats, scope, scale, selectedPerson]);
+  const active = useMemo(() => visibleEvents(rows, rangePct, selectedPerson), [rows, rangePct, selectedPerson]);
+  const full = scope === 'all' && rangePct[0] === 0 && rangePct[1] === 100;
+  const route = useMemo(() => routeFor(active, selectedPerson, full, selectedBeatId), [active, selectedPerson, full, selectedBeatId]);
+
   const selectedNode = useMemo(
     () => EVEREST_1960_NODES.find((n) => n.id === selectedNodeId) ?? null,
     [selectedNodeId],
   );
 
   const selectedBeat = useMemo(
-    () => beats.find((b) => b.id === selectedBeatId) ?? null,
-    [beats, selectedBeatId],
+    () => active.find((b) => b.id === selectedBeatId) ?? null,
+    [active, selectedBeatId],
   );
 
   const handleSelectNode = useCallback((node: EverestNode) => {
-    setSelectedPerson(null);
     setSelectedNodeId(node.id);
     setSelectedBeatId(null);
     setSidebarMode('detail');
@@ -60,6 +69,7 @@ export function App() {
   const handleSelectNodeById = useCallback((nodeId: string) => {
     const found = EVEREST_1960_NODES.find((n) => n.id === nodeId);
     if (!found) return;
+    setSelectedBeatId(null);
     setSelectedNodeId(found.id);
     setFocusTicket((t) => t + 1);
     // Keep person card open when clicking an Inline Entity Link inside person profile!
@@ -67,37 +77,84 @@ export function App() {
   }, []);
 
   const handleSelectBeat = useCallback((beat: TimelineBeat) => {
-    setSelectedPerson(null);
+    if (!active.some(row => row.id === beat.id)) return;
     setSelectedBeatId(beat.id);
     setSelectedNodeId(beat.nodeId);
     setSidebarMode('detail');
     setSidebarOpen(true);
     setFocusTicket((t) => t + 1);
-  }, []);
+  }, [active]);
+
+  const clearDetail = () => {
+    setSelectedNodeId(null);
+    setSelectedBeatId(null);
+  };
 
   const handleReturnFullRoute = useCallback(() => {
     setSelectedPerson(null);
     setSelectedNodeId(null);
     setSelectedBeatId(null);
     setRangePct([0, 100]);
+    setScope('all');
+    setResetTicket(t => t + 1);
   }, []);
 
   if (viewMode === 'editor') {
     return (
       <TimelineEditorPage
-        beats={beats}
-        onChangeBeats={setBeats}
+        beats={beats.filter(b => inScope(b, scope))}
+        onChangeBeats={next => {
+          setBeats([...beats.filter(b => !inScope(b, scope)), ...next].sort((a, b) => a.nonlinearX - b.nonlinearX));
+          setRangePct([0, 100]);
+          clearDetail();
+          setSelectedPerson(null);
+        }}
         onBackToMap={() => setViewMode('map')}
       />
     );
   }
 
+  const timeline = (
+    <TimelineElevationBar
+      beats={rows}
+      active={active}
+      rangePct={rangePct}
+      scope={scope}
+      scale={scale}
+      person={selectedPerson}
+      onClearPerson={() => { setSelectedPerson(null); clearDetail(); }}
+      onChangeScope={next => {
+        setScope(next);
+        if (selectedPerson) setSidebarMode('people');
+        setRangePct([0, 100]);
+        clearDetail();
+      }}
+      onChangeScale={next => {
+        setRangePct(remapRange(rangePct, rows, positionBeats(beats, scope, next)));
+        setScale(next);
+      }}
+      selectedBeatId={selectedBeatId}
+      collapsed={timelineCollapsed}
+      onToggleCollapsed={() => setTimelineCollapsed(v => !v)}
+      onChangeRange={range => {
+        setRangePct(range);
+        if (!selectedBeatId || !visibleEvents(rows, range, selectedPerson).some(b => b.id === selectedBeatId)) {
+          clearDetail();
+        }
+      }}
+      onSelectBeat={handleSelectBeat}
+      onReset={handleReturnFullRoute}
+      onOpenEditor={() => setViewMode('editor')}
+    />
+  );
+
   return (
     <div className="app-root">
       <div className="map-stage">
         <EverestMap
-          beats={beats}
-          rangePct={rangePct}
+          route={route}
+          full={full}
+          resetTicket={resetTicket}
           selectedNodeId={selectedNodeId}
           selectedPerson={selectedPerson}
           layerFilterMode={layerFilterMode}
@@ -144,7 +201,12 @@ export function App() {
         {/* Single Shared Contextual Sidebar (Object-centric Navigation) */}
         <ContextualSidebar
           open={sidebarOpen}
+          key={selectedBeatId ?? selectedNodeId ?? selectedPerson?.id ?? 'directory'}
           mode={sidebarMode}
+          active={active}
+          placeIds={route.ids}
+          allPlaces={full && !selectedPerson}
+          onSelectBeat={handleSelectBeat}
           selectedNode={selectedNode}
           selectedBeat={selectedBeat}
           selectedPerson={selectedPerson}
@@ -152,7 +214,8 @@ export function App() {
           onSelectNodeById={handleSelectNodeById}
           onSelectPerson={(p) => {
             setSelectedPerson(p);
-            if (p) setSelectedNodeId(null);
+            clearDetail();
+            setSidebarMode('people');
           }}
           onOpenLightbox={setLightboxMedia}
           onReturnFullRoute={handleReturnFullRoute}
@@ -165,7 +228,7 @@ export function App() {
             type="button"
             className="drawer-toggle-btn"
             onClick={() => setDrawerOpen((v) => !v)}
-            aria-expanded={drawerOpen}
+            aria-label="地图与图层" aria-expanded={drawerOpen}
           >
             <Layers size={14} />
             <span>地图与图层</span>
@@ -202,7 +265,7 @@ export function App() {
               </div>
 
               <div className="drawer-section">
-                <div className="drawer-label">1922 RGS 历史地形图（高清瓦片金字塔）</div>
+                <div className="drawer-label">1922 年英国皇家地理学会地形图</div>
                 <div className="segmented-3">
                   <button
                     type="button"
@@ -216,7 +279,7 @@ export function App() {
                     className={historicalMode === 'tps' ? 'is-active' : ''}
                     onClick={() => setHistoricalMode('tps')}
                   >
-                    TPS 纠偏
+                    薄板样条纠偏
                   </button>
                   <button
                     type="button"
@@ -227,6 +290,8 @@ export function App() {
                   </button>
                 </div>
                 {historicalMode !== 'off' && (
+                  <>
+                  <p className="map-note">{HISTORICAL_MAP_CONFIG.disclaimer}</p>
                   <label className="opacity-row">
                     <span>透明度</span>
                     <input
@@ -239,6 +304,7 @@ export function App() {
                     />
                     <span>{Math.round(historicalOpacity * 100)}%</span>
                   </label>
+                  </>
                 )}
               </div>
 
@@ -265,43 +331,9 @@ export function App() {
           )}
         </div>
 
-        {/* Bottom-Right Collapsed Pill renders inside map-stage when timeline is collapsed */}
-        {timelineCollapsed && (
-          <TimelineElevationBar
-            beats={beats}
-            rangePct={rangePct}
-            selectedBeatId={selectedBeatId}
-            collapsed={true}
-            onToggleCollapsed={() => setTimelineCollapsed(false)}
-            onChangeRange={(r) => {
-              setSelectedPerson(null);
-              setRangePct(r);
-            }}
-            onSelectBeat={handleSelectBeat}
-            onReset={handleReturnFullRoute}
-            onOpenEditor={() => setViewMode('editor')}
-          />
-        )}
+        {timelineCollapsed && timeline}
       </div>
-
-      {/* Expanded Bottom Dock physically separated from map-stage so MapLibre controls are never occluded */}
-      {!timelineCollapsed && (
-        <TimelineElevationBar
-          beats={beats}
-          rangePct={rangePct}
-          selectedBeatId={selectedBeatId}
-          collapsed={false}
-          onToggleCollapsed={() => setTimelineCollapsed(true)}
-          onChangeRange={(r) => {
-            setSelectedPerson(null);
-            setRangePct(r);
-          }}
-          onSelectBeat={handleSelectBeat}
-          onReset={handleReturnFullRoute}
-          onOpenEditor={() => setViewMode('editor')}
-        />
-      )}
-
+      {!timelineCollapsed && timeline}
       <LightboxModal media={lightboxMedia} onClose={() => setLightboxMedia(null)} />
     </div>
   );

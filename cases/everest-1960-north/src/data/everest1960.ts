@@ -636,7 +636,7 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
     timeLabel: '1960-05-20',
     timeCertainty: 'unknown',
     title: '史料未明（缺项）',
-    linkedNodeId: 'camp_7400',
+    linkedNodeId: null,
     primaryText: '多数公开综述直接跳过此日，按核验原则不凭空补写为“休整日”。',
     primarySources: ['缺项'],
     missingNote: '公开史料缺项，显式保留空白。',
@@ -714,7 +714,7 @@ export const TIMELINE_ENTRIES: readonly TimelineEntry[] = [
     timeLabel: '1960-05-29',
     timeCertainty: 'unknown',
     title: '史料未明（缺项）',
-    linkedNodeId: 'c3_6400',
+    linkedNodeId: null,
     primaryText: '公开逐日记录缺项，各线队员于6400m及以下陆续汇合下行，不补造具体活动。',
     primarySources: ['缺项'],
     missingNote: '公开史料缺项，显式保留空白。',
@@ -846,8 +846,7 @@ export const HISTORICAL_MAP_CONFIG = {
   subtitle: '1921年 E.O. Wheeler 摄影测量 · 1922年英国皇家地理学会出版（Wikimedia 公版高清本地托管）',
   localUrl: '/maps/rgs-1922-everest-north.jpg',
   tpsUrl: '/maps/rgs-1922-everest-tps.png',
-  disclaimer:
-    '本图为 1922 年英国 RGS 早期实测地形对照底图（非 1960 年中方测绘图），用于直观对照东绒布冰川、北坳与东北山脊的历史测绘形态。实测显示四角线性配准在 10 座内部主峰平均偏差约 950m（北坳偏 895m、珠峰偏 658m）；经 14 控制点薄板样条（TPS）非线性纠偏并裁去白边与图例框后，控制点残差降至 <0.03 像素。国内 1968 年 1:25,000 与 1975 年 1:50,000 / 总参 1:25,000 目前无全网合法免费全幅高清扫描。',
+  disclaimer: '1922 年图仅作地形对照。1968、1975 年中方测绘图未叠加。历史图配准精度待独立核对。',
   boundsCorners: [
     [86.703, 28.186],
     [87.173, 28.186],
@@ -872,6 +871,11 @@ export const CORE_SOURCES: readonly SourceReference[] = [
     abbr: '史61',
     title: '史占春 The Conquest of Mount Everest by the Chinese Mountaineering Team (Himalayan Journal 23, 1961)',
     url: 'https://www.himalayanclub.org/hj/23/16/the-conquest-of-mount-everest-by-the-chinese-mountaineering-team/',
+  },
+  {
+    abbr: '人日0528',
+    title: '《人民日报》1960-05-28（维基文库转录）',
+    url: 'https://zh.wikisource.org/zh-hans/%E4%BA%BA%E6%B0%91%E6%97%A5%E5%A0%B1/1960/05/28',
   },
   {
     abbr: '人日0602',
