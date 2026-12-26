@@ -2,7 +2,7 @@
 
 - 日期：2026-12-26
 - 状态：Accepted
-- 范围：项目文档、独立案例、工程检查
+- 范围：研究资料、平台工程、独立验证的项目记录与检查
 
 ## 背景与取舍
 
@@ -10,9 +10,15 @@
 
 ## 决策
 
-采用[方案 B](../discovery/topics/ai-engineering-workflow.md#scoped-reading)。保留 [ADR-0028](0028-case-driven-vertical-slices.md) 的案例边界。根任务负责主线导航，案例任务负责局部进度。专题保存题干、原答与理由，规格保存已确认行为，验收表按版本登记结果，研究主档保留证据和不确定性。具体读写按[工作流程](../engineering/workflow.md)执行。
+采用[方案 B](../discovery/topics/ai-engineering-workflow.md#scoped-reading)。保留 [ADR-0028](0028-case-driven-vertical-slices.md) 的案例边界。根任务按大博弈与中亚研究、通用历史时空研究平台、专项验证和工程维护分流，记录跨范围依赖。具体问题直达对应资料，只有案例任务进入该案记录。专题保存题干、原答与理由，规格保存已确认行为，验收表按版本登记结果，研究主档保留证据和不确定性。具体读写按[工作流程](../engineering/workflow.md)执行。
 
 本决定细化 [ADR-0001](0001-repository-structure.md) 的任务与检查分工和 [ADR-0003](0003-discovery-and-engineering.md) 的队列。旧队列仅追溯。活跃任务指向验收结果，避免重复维护。其他目录分工及 [ADR-0018](0018-acceptance-and-verification-framework.md) 的验收真实性要求继续有效。
+
+## 适用范围补记（2026-12-26）
+
+单案例交接是按需查阅的一种场景。主仓文档检查只核对共用约束及已声明记录的关系，专项史料断言随案例维护。技术与交互词义留在本仓，按需查词。前端标准与采纳方式见[设计入口](../design/README.md)。
+
+案例结果只对受验版本有效。提议复用时记录输入、输出、专题配置和不适用条件，跨案例比较并用真实中亚资料与反例对照。确认采纳范围后按[主项目回验](../engineering/workflow.md#主项目回验)在目标版本另验，保留原案证据。此补记澄清记录分工，不变更 ADR-0028 的阶段安排。
 
 ## 影响
 

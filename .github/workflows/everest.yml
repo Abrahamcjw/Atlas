@@ -4,11 +4,17 @@ on:
     paths:
       - 'cases/everest-1960-north/**'
       - 'specs/everest-1960.md'
+      - 'discovery/topics/everest-1960.md'
+      - 'data/references/**'
+      - 'scripts/check-records.mjs'
       - '.github/workflows/everest.yml'
   pull_request:
     paths:
       - 'cases/everest-1960-north/**'
       - 'specs/everest-1960.md'
+      - 'discovery/topics/everest-1960.md'
+      - 'data/references/**'
+      - 'scripts/check-records.mjs'
       - '.github/workflows/everest.yml'
 
 permissions:

@@ -1,11 +1,13 @@
 # Engineering（工程管理）
 
-依据 [ADR-0003](../adr/0003-discovery-and-engineering.md)，按工作类型查对应小节。需求讨论和考证的入口见[工作流程](workflow.md)。
+按 [ADR-0003](../adr/0003-discovery-and-engineering.md) 和 [ADR-0029](../adr/0029-scoped-project-records.md) 分工。研究与讨论见[工作流程](workflow.md)。
 
 | 工作 | 入口 |
 | --- | --- |
+| 主仓开发与复核 | [主应用运行与检查](../README.md#新应用与自动化工程检查) · [规格与验收](../specs/README.md) |
+| 独立技术验证 | [案例流程](workflow.md#单案例独立垂直切片流程adr-0028) · [主项目回验](workflow.md#主项目回验) |
 | 开发与分工 | [短工单](workflow.md#短工单)、[复用与许可](reuse.md) |
-| 改动模块或界面 | [模块边界](module-design.md)、[编码规范](coding-standards.md) |
+| 改动模块或界面 | [模块边界](module-design.md)、[编码规范](coding-standards.md)、[前端与交互](../design/README.md) |
 | 检查和独立复核 | [工程测试与验收](testing.md)、[评审](review.md) |
 | 高风险操作与恢复 | [风险管理](risk-management.md)、[版本回退](workflow.md#版本管理与回退) |
 | 同类问题再次发生 | [复盘](retrospective.md) |

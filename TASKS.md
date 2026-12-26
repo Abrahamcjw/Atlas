@@ -2,27 +2,35 @@
 
 ## 当前状态与下一步
 
-按 [ADR-0028](adr/0028-case-driven-vertical-slices.md) 推进独立案例。当前主线为 [Case-01 珠峰北坡](cases/everest-1960-north/TASKS.md#当前状态)，优先核对历史路线与营址。具体进度、阻塞和下一步只在案例任务维护。切换专题时查[探索索引](discovery/index.md)。
+按本轮问题选范围。具体执行以用户授权为准。查讨论用[专题索引](discovery/index.md)，查正式结果用[分版本验收表](specs/acceptance-checklist.md)。
 
-## 垂直案例压力测试矩阵（核心工作主线）
-
-| 案例 | 验证边界 | 去向 |
+| 范围 | 状态与依据 | 下一步 |
 | --- | --- | --- |
-| Case-01 珠峰北坡 | 短时段、大高差、多人分队与历史地图 | [案例任务](cases/everest-1960-north/TASKS.md) |
-| Case-02 丝绸之路 | 跨洲、长时段、多语地名、历法和尺度变化 | 候选 |
-| Case-03 潮汕番客与红头船 | 迁徙、季风航线、港口和家族关系 | 候选 |
+| 研究 · 大博弈与中亚 | 核心课题。保留[原件待核位置](data/source-findings.md)及[查询差异](data/demo-findings.md) | 按所问人物、行程、事件或文献[追查来源](data/README.md#资料处理规则)，区分缺项、异说和工程转换问题。 |
+| 产品 · 通用历史时空研究平台 | 持续研发目标。已有[主应用](README.md#新应用与自动化工程检查)、[共享查询](shared/query.ts)及[回归用例](tests/shared/query.test.ts) | 按授权从[规格](specs/README.md)进入相关模块。案例能力推广前用中亚资料和反例[在主项目复验](engineering/workflow.md#主项目回验)。 |
+| 技术验证 · Case-01 珠峰北坡 | 独立验证短时段、大高差、分队和历史地图 | 负责角色、进度、阻塞及下一步见[案例任务](cases/everest-1960-north/TASKS.md#当前状态)。 |
+| 工程维护 · 记录与工具 | 按 [ADR-0029](adr/0029-scoped-project-records.md) 分工 | 按[工程检查](engineering/testing.md)复核记录、检索和各范围的独立性。 |
 
-## 探索需求追踪表（自由探索，待按案例或收敛阶段吸收）
+## 候选技术验证
+
+- Case-02 丝绸之路可检验跨洲尺度、长时段、多语地名与历法。
+- Case-03 潮汕番客与红头船可检验迁徙、季风航线、港口与家族关系。
+
+两项均未立项。按 [ADR-0028](adr/0028-case-driven-vertical-slices.md) 分阶段验证，不把独立案例作为主应用运行依赖。
+
+<a id="探索需求追踪表自由探索待按案例或收敛阶段吸收"></a>
+
+## 待确认的研究与平台需求
 
 | 议题 | 拟承接范围 |
 | --- | --- |
-| [D08 数字资产与原文定位](discovery/topics/digital-asset-source-linkage.md) | 数字史料案例或平台收敛阶段 |
-| [D09 局部历史旅行研究](discovery/topics/historical-journey-demo.md) | 与珠峰、丝绸之路对照 |
+| [D08 数字资产与原文定位](discovery/topics/digital-asset-source-linkage.md) | 数字史料研究与文献工具 |
+| [D09 局部历史旅行研究](discovery/topics/historical-journey-demo.md) | 行程研究与不同尺度的案例对照 |
 | [D10 可配置工作空间](discovery/topics/configurable-research-workspace.md) | 多案例验证后评估 |
 
-## 当前待办
+## 暂缓范围
 
-跨案例复用需有其他案例的输入、边界和反例。通用平台、账号权限和部署仍暂停。候选主题不构成开发授权。
+多学者协作、账号权限、存储与服务隔离、发布部署、双端适配和网页与离线边界等远期方案维持暂停（[ADR 索引](adr/README.md#架构决策索引)中的 0002、0012–0016、0019、0020、0024）。多案例验证后由用户按需确认恢复。已有实现、资料保护和生效的基础规范继续保留。
 
 ## 历史归档索引
 

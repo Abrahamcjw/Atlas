@@ -1,16 +1,23 @@
 # 大博弈历史地图
 
-[当前主线](TASKS.md#当前状态与下一步) · [珠峰案例](cases/everest-1960-north/README.md) · [AI 工作入口](AGENTS.md) · [分版本验收](specs/acceptance-checklist.md)
+本仓开发**通用历史时空研究平台**，以英俄大博弈与中亚历史地理为核心课题。研究者要能整理行程、比较记载和核对出处，读者要能从地图上的路线查到相关事件、人物与文献，再从文献返回对应地点。
 
-保留原版历史地图，按 [ADR-0028](adr/0028-case-driven-vertical-slices.md) 在独立案例中验证研究操作，再把经过跨案例验证的能力提取到公共模块。多学者平台、多人权限和部署方向暂缓。
+平台共用历史模型、查询、制图和视图联动能力。分期、人物、分类、语言、图层与署名按课题配置。例如，[求分期与手工年份的交集](specs/time-intersection.md)是通用规则，第一段 P1 的起止年份由大博弈项目配置。
+
+按 [ADR-0028](adr/0028-case-driven-vertical-slices.md) 在独立案例中验证专项技术和交互。跨案例对照后，候选能力须用真实中亚资料和反例[回到主项目验证](engineering/workflow.md#主项目回验)，再按采纳范围进入平台。多学者协作、权限、发布部署等[暂停事项](TASKS.md#暂缓范围)仍待确认恢复。
+
+[任务与下一步](TASKS.md#当前状态与下一步) · [AI 工作入口](AGENTS.md) · [规格](specs/README.md) · [分版本验收](specs/acceptance-checklist.md)
 
 ## 目录
 
 | 位置 | 职责 |
 | --- | --- |
-| `cases/` | 每个案例有独立任务、史料、运行代码、离线资源和测试 |
-| `data/`、`upstream/`、`site/` | [主项目资料](data/README.md)、只读快照记录和本地复刻页面。原始快照只在恢复机器保存 |
-| `shared/`、`src/`、`server/`、`migrations/` | 共享历史业务、主应用、服务与数据库迁移 |
+| `data/`、`upstream/`、`site/` | [主项目资料](data/README.md)、[只读快照记录](upstream/SNAPSHOT.md)和复刻基线。原始快照仅存于恢复机器，复刻页已断开旧反馈库 |
+| `shared/` | 历史模型、日期、查询、路线计算与校验。共享计算独立于 React 和地图引擎 |
+| [基线适配器](shared/baseline-adapter.ts) | 将大博弈原表转为统一记录，保留原位与回查依据 |
+| `src/` | 主应用界面、状态与地图。组件读取查询结果，交互不覆盖研究原件 |
+| `server/`、`migrations/` | 服务端读写、持久化与数据库迁移 |
+| `cases/` | 独立实验的任务、史料、代码、离线资源和测试。主应用运行与打包不依赖案例 |
 | `engineering/`、`scripts/`、`tests/`、`.github/` | 工程约定、检查程序、自动测试与持续集成 |
 
 ## 本地运行
@@ -44,18 +51,18 @@ npm run dev
 
 ### 独立案例
 
-以[珠峰本地说明](cases/everest-1960-north/README.md)为准。在对应案例目录安装锁定依赖并执行类型检查、测试和构建。主仓测试与独立案例的验证范围分开。
+验证独立案例时按本案说明（如[珠峰北坡](cases/everest-1960-north/README.md)）在案例目录安装锁定依赖，执行类型检查、测试和构建。主仓检查与案例验收分开。
 
-## 工程目录与开发管理（2026-12-14）
+## 工程目录与开发管理
 
 [分层记录决定](adr/0029-scoped-project-records.md)明确谁负责哪份信息。按[任务类型](engineering/workflow.md)读取对应段落。
 
 | 目标 | 入口 |
 | --- | --- |
-| 找到当前问题 | [主线](TASKS.md) → 目标案例任务 → [专题原答](discovery/index.md) |
+| 定位问题 | [任务表](TASKS.md) · [专题原答](discovery/index.md) · [主项目资料](data/README.md) |
 | 查行为和验收 | [规格与验收条件](specs/README.md) → [实际结果](specs/acceptance-checklist.md) |
-| 查跨案例约束 | [决策状态](adr/README.md) · [术语](glossary.md) · [经验适用范围](business-experience.md) |
-| 查设计 | [设计目录](design/README.md) · [前端与交互参考](https://github.com/Abrahamcjw/open-ui) |
+| 查决策与用语 | [决策状态](adr/README.md) · [术语](glossary.md) · [经验适用范围](business-experience.md) |
+| 查设计 | [设计目录](design/README.md) · [前端与交互标准](AGENTS.md#前端与交互) |
 
 ## 原始资料提取
 

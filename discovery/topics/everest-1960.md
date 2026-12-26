@@ -26,7 +26,7 @@
 
 2026-12-26，[修复分支原题](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/e4b7813d22bb7d0827e0a5440009ad0b17f8d442/discovery/topics/everest-1960.md#L3-L13)记载用户选 C「按这段完整操作修正，兼顾数据、地图和交互」。以 5 月 24–25 日分队、登顶、会合与返营为场景，覆盖方案 A 的地形与标点核对。该分支将 B 的新增录入服务另议，未撤销前一题的产品目标。
 
-[基线资料](../../cases/everest-1960-north/src/data/everest1960.ts#L815-L841)按两条事件区分会合与返营，[显示记录](../../cases/everest-1960-north/src/data/everestEntities.ts#L226-L241)却合并到同一地点。案例需检验从来源到界面是否仍能区分两件事。
+[基线资料](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/data/everest1960.ts#L815-L841)按两条事件区分会合与返营，[显示记录](https://github.com/Abrahamcjw/british-russian-central-asia-great-game-yuan-ruoshui/blob/9f0973e570ce1070d2f1a7146d3358a2fb134cab/cases/everest-1960-north/src/data/everestEntities.ts#L226-L241)却合并到同一地点。案例需检验从来源到界面是否仍能区分两件事。
 
 ## 早期决定
 

@@ -82,7 +82,7 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | 文件 | 状态 | 决策 |
 | --- | --- | --- |
 | [0001-repository-structure.md](0001-repository-structure.md) | Accepted | 已确认目录结构 |
-| [0002-adaptive-multi-layout.md](0002-adaptive-multi-layout.md) | Suspended | PC 与移动端独立布局（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停，待通用平台收敛期恢复） |
+| [0002-adaptive-multi-layout.md](0002-adaptive-multi-layout.md) | Suspended | PC 与移动端独立布局（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停，待通用平台收敛期按需确认恢复） |
 | [0003-discovery-and-engineering.md](0003-discovery-and-engineering.md) | Accepted | 自由探索与工程管理目录及工作流程 |
 | [0004-gis-data-standards.md](0004-gis-data-standards.md) | Accepted | Q01 空间数据标准与职责分离 |
 | [0005-historical-object-model.md](0005-historical-object-model.md) | Accepted | Q02 历史对象与关联模型 |
@@ -99,7 +99,7 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | [0016-web-first-and-offline-boundaries.md](0016-web-first-and-offline-boundaries.md) | Suspended | Q13 网页优先与离线能力边界（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停） |
 | [0017-baseline-parity-and-content-boundaries.md](0017-baseline-parity-and-content-boundaries.md) | Accepted | Q14 原版资料、多语言与基线保留边界 |
 | [0018-acceptance-and-verification-framework.md](0018-acceptance-and-verification-framework.md) | Accepted | Q15 分阶段可执行验收体系 |
-| [0019-scholar-platform.md](0019-scholar-platform.md) | Suspended | 多学者平台、登录与在线维护（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停，待多案例积累成熟后恢复） |
+| [0019-scholar-platform.md](0019-scholar-platform.md) | Suspended | 多学者平台、登录与在线维护（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停，待多案例积累成熟后按需确认恢复） |
 | [0020-shared-platform-deployment.md](0020-shared-platform-deployment.md) | Suspended | D06.01 同一平台、前后台分入口与统一部署（2026-12-23 依 [ADR-0028](0028-case-driven-vertical-slices.md) 暂停） |
 | [0021-invitation-registration.md](0021-invitation-registration.md) | Superseded | D06.02 平台账号采用邀请注册（已合并入 [ADR-0024](0024-account-and-project-permissions.md)） |
 | [0022-project-membership.md](0022-project-membership.md) | Superseded | D06.03 项目负责人邀请已注册学者（已合并入 [ADR-0024](0024-account-and-project-permissions.md)） |
@@ -109,7 +109,7 @@ Rejected、Deprecated 和 Superseded 为终止状态。重新考虑相关方向�
 | [0026-demo-version-retention.md](0026-demo-version-retention.md) | Superseded | D07.02 独立原型版本保存（已被 [ADR-0028](0028-case-driven-vertical-slices.md) 替代） |
 | [0027-place-based-route-authoring.md](0027-place-based-route-authoring.md) | Accepted | 基于地点库的路线自动连线与微调、基础实体一次建档复用、地形拐点不计站及人文界面原则 |
 | [0028-case-driven-vertical-slices.md](0028-case-driven-vertical-slices.md) | Accepted | 单案例高密度独立垂直切片驱动开发方法（替代 [ADR-0025](0025-technical-prototype-evaluation.md)、[ADR-0026](0026-demo-version-retention.md)） |
-| [0029-scoped-project-records.md](0029-scoped-project-records.md) | Accepted | 单案例按需读取，研究、决策、实现与验收分别维护 |
+| [0029-scoped-project-records.md](0029-scoped-project-records.md) | Accepted | 研究、平台和独立验证按需读取，分别维护证据、决策、实现与验收 |
 
 ADR-0001 的“已确认”对应 Accepted，任务与检查分工见 [ADR-0029](0029-scoped-project-records.md)。
 

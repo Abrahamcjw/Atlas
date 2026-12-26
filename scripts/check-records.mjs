@@ -1,9 +1,7 @@
 // These checks validate explicit Markdown records, not the truth of a historical claim.
+import { posix as path } from 'node:path';
+
 const checklist = 'specs/acceptance-checklist.md';
-const everest = 'specs/everest-1960.md';
-const register = '1960-珠穆朗玛峰北坡首登-史料核验.md';
-const source = 'cases/everest-1960-north/sources/' + register;
-const index = 'data/references/' + register;
 const version = /^(?:[a-f0-9]{7,40}|patch-[a-f0-9]{7,64})$/i;
 const outcomes = new Set(['通过', '失败', '待核', '未测', '待复验', '不适用']);
 
@@ -15,7 +13,8 @@ function plain(text) {
 export function readAdrStatus(body) {
   const lines = body.split(/\r?\n/).filter(line => /^-\s*状态[：:]/.test(line));
   if (lines.length !== 1) return '(missing or duplicate)';
-  return lines[0].replace(/^-\s*状态[：:]/, '').split(/[（(]/, 1)[0].trim();
+  const status = lines[0].replace(/^-\s*状态[：:]/, '').trim();
+  return status.replace(/\s*(?:（.*）|\(.*\))$/, '');
 }
 
 // Preserve line numbers for diagnostics, but skip fenced examples.
@@ -33,15 +32,84 @@ function* records(text) {
   }
 }
 
+export function isCaseManifest(file) {
+  return /^cases\/[^/]+\/records\.json$/.test(file);
+}
+
+// The declaration uses repository paths. Only Markdown links are relative to the pointer.
+function pointsTo(text, pointer, source) {
+  for (const [, line] of records(text)) {
+    for (const [, href] of line.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+      const target = href.split('#')[0].trim();
+      if (!target || path.isAbsolute(target)) continue;
+      try {
+        if (path.join(path.dirname(pointer), decodeURIComponent(target)) === source) return true;
+      } catch {
+        // A malformed URL cannot identify the declared source.
+      }
+    }
+  }
+  return false;
+}
+
+function readCases(docs, errors) {
+  const cases = new Map();
+  for (const [file, text] of docs) {
+    if (!isCaseManifest(file)) continue;
+    let item;
+    try {
+      item = JSON.parse(text);
+    } catch {
+      errors.push(`[case-manifest] ${file} 不是有效的 JSON`);
+      continue;
+    }
+    if (typeof item?.id !== 'string' || !/^C\d+$/.test(item.id) ||
+        typeof item.entry !== 'string' || typeof item.spec !== 'string' ||
+        !Array.isArray(item.sources) || item.sources.some(pair =>
+          typeof pair?.source !== 'string' || typeof pair.pointer !== 'string')) {
+      errors.push(`[case-manifest] ${file} 请核对 id、entry、spec 和 sources 中的 source、pointer`);
+      continue;
+    }
+    const { id, entry, spec, sources } = item;
+    if (cases.has(id)) {
+      errors.push(`[duplicate-case] ${file} ${id} 已在 ${cases.get(id).file} 登记`);
+      continue;
+    }
+    cases.set(id, { file, spec, hasCriteria: false });
+    const dir = path.dirname(file) + '/';
+    function checkFile(target, local = false) {
+      if (!target.endsWith('.md') || path.normalize(target) !== target || path.isAbsolute(target) ||
+          target.startsWith('../') || target.includes('\\') || !docs.get(target)?.trim() ||
+          ((local || target.startsWith('cases/')) && !target.startsWith(dir))) {
+        errors.push(`[case-file] ${file} ${id} 缺失、为空或不在范围内的文档 ${target}`);
+        return false;
+      }
+      return true;
+    }
+    checkFile(entry, true);
+    checkFile(spec);
+    for (const { source, pointer } of sources) {
+      const hasSource = checkFile(source);
+      const hasPointer = checkFile(pointer);
+      if (hasSource && hasPointer && (pointer === source || !pointsTo(docs.get(pointer), pointer, source))) {
+        errors.push(`[source-pointer] ${file} ${pointer} 缺少指向 ${source} 的链接`);
+      }
+    }
+  }
+  return cases;
+}
+
 export function checkRecords(docs, adrStatuses) {
   const errors = [];
+  const cases = readCases(docs, errors);
+  const caseSpecs = new Set([...cases.values()].map(item => item.spec));
   const questions = new Map();
   const criteria = new Map();
   const results = [];
   let rootBasis = false;
   for (const [file, text] of docs) {
     const topic = file.startsWith('discovery/topics/');
-    const spec = file.startsWith('specs/') && file !== checklist;
+    const spec = (file.startsWith('specs/') || caseSpecs.has(file)) && file !== checklist;
     if (!topic && !spec && file !== checklist && !text.includes('现行依据')) continue;
     let current, section;
     for (const [lineNo, line] of records(text)) {
@@ -61,6 +129,14 @@ export function checkRecords(docs, adrStatuses) {
       if (heading && ((topic && heading[2] === 'Q') || (spec && heading[2] === 'AC'))) {
         const [, id, kind, title] = heading;
         const group = kind === 'Q' ? questions : criteria;
+        const scope = id.split('.')[0];
+        const owner = cases.get(scope);
+        if (!owner) {
+          errors.push(`[unknown-case] ${at} ${scope} 未登记案例`);
+        } else if (kind === 'AC') {
+          if (owner.spec === file) owner.hasCriteria = true;
+          else errors.push(`[case-spec] ${at} ${id} 应在 ${owner.spec} 定义`);
+        }
         if (!/^C\d+\.(?:Q\d+(?:\.[\w-]+)?|AC\.[\w-]+)$/.test(id) || !title) {
           errors.push(`[record-heading] ${at} 请检查 ${id} 的编号和题干`);
         }
@@ -72,10 +148,14 @@ export function checkRecords(docs, adrStatuses) {
       if (spec && current && link) current.refs.push(...plain(link[1]).split(/[\s、，,]+/));
 
       if (file !== checklist) continue;
-      if (/^#{1,2}\s/.test(line)) section = line.match(/^##\s+Case-(\d+)\s+独立案例/)?.[1];
-      if (!section || !line.startsWith('|')) continue;
+      if (/^#{1,2}\s/.test(line)) {
+        section = line.match(/^##\s+Case-(\d+)\s+独立案例/)?.[1];
+        if (section && !cases.has('C' + section)) errors.push(`[unknown-case] ${at} C${section} 未登记案例`);
+      }
+      if (!line.startsWith('|')) continue;
       const cells = line.slice(1).replace(/\|$/, '').split(/(?<!\\)\|/).map(plain);
       const [id, ref, status, evidence] = cells;
+      if (!section && !/^C\d+\.AC\./.test(id)) continue;
       if (id === '验收项' || /^:?-+:?$/.test(id)) continue;
       if (cells.length !== 4 || !id.startsWith('C' + section + '.AC.') || !outcomes.has(status)) {
         errors.push(`[result-row] ${at} ${id} 核对案例编号、验收项、版本、状态和证据`);
@@ -87,8 +167,8 @@ export function checkRecords(docs, adrStatuses) {
     }
   }
   if (!rootBasis) errors.push('[missing-basis] AGENTS.md 缺少现行依据');
-  if (![...criteria].some(([id, item]) => id.startsWith('C01.') && item.at.startsWith(everest + ':'))) {
-    errors.push(`[missing-case] ${everest} 缺少 C01 的正式验收条件`);
+  for (const [id, item] of cases) {
+    if (!item.hasCriteria) errors.push(`[case-spec] ${item.spec} 缺少 ${id} 的正式验收条件`);
   }
   const versions = new Map();
   for (const { id, at, ref, status } of results) {
@@ -112,10 +192,5 @@ export function checkRecords(docs, adrStatuses) {
     if (!versions.has(id)) errors.push(`[missing-result] ${at} ${id} 未登记验收结果，未测也应说明`);
   }
 
-  const pointer = (docs.get(index) ?? '').split(/\r?\n/).filter(line => line.trim());
-  if (!docs.get(source)?.trim() || pointer.length !== 2 || !/^#\s+\S/.test(pointer[0]) ||
-      pointer[1].trim().match(/^\[[^\]]+\]\((.+)\)$/)?.[1] !== '../../' + source) {
-    errors.push(`[source-owner] ${index} 仅留索引，核验内容维护在 ${source}`);
-  }
   return errors;
 }

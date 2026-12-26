@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>历史地图术语读本</title>
+<style>
+:root {
+  --ink: #172f34;
+  --muted: #526766;
+  --line: #d6ded7;
+  --tea: #0c615a;
+  --sun: #98491e;
+  --paper: #fcfcf8;
+  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --bar: 78px;
+  --gutter: clamp(22px, 4vw, 64px);
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; color: var(--ink); background: var(--paper);
+  font: 16px/1.8 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow-wrap: anywhere; line-break: strict;
+}
+button, input { font: inherit; color: inherit }
+button { cursor: pointer; background: transparent; border: 0; padding: 0 }
+button, a { touch-action: manipulation }
+a { color: var(--tea); text-underline-offset: .22em }
+a:hover { color: var(--sun) }
+:focus-visible { outline: 3px solid #b86227; outline-offset: -3px }
+button:disabled { cursor: default; opacity: .6 }
+h1, h2, p { margin: 0 }
+svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round }
+[hidden] { display: none !important }
+.skip { position: fixed; left: 8px; top: -100px; background: white; padding: 12px; z-index: 4 }
+.skip:focus { top: 8px }
+.frame { max-width: 1280px; margin: auto; padding-inline: var(--gutter) }
+.mast { background: #123e3c; color: white; position: sticky; top: 0; z-index: 2 }
+.mast .frame, .brand, .action, .meta, .query, .caption, .dialog-head {
+  display: flex; align-items: center; gap: 12px;
+}
+.mast .frame { height: var(--bar) }
+.brand { margin-right: auto; font: 700 23px/1.3 var(--serif); letter-spacing: .05em }
+.compass { color: #f6d9a1; width: 42px; height: 42px }
+.project { font: 400 14px/1.5 sans-serif; color: #cce0d8; border-left: 1px solid #648682; padding-left: 16px; margin-left: 4px }
+.action { font-size: 14px; gap: 8px; border: 1px solid #80a49f; padding: 8px 14px; border-radius: 5px; min-height: 44px }
+.action:hover { background: #28544f }
+.mast :focus-visible { outline-color: #f6d9a1 }
+#menu, .dialog-head, .print-name { display: none }
+.layout { display: grid; grid-template-columns: clamp(284px, 27vw, 350px) minmax(0, 1fr) }
+aside {
+  display: flex; flex-direction: column; min-width: 0; padding: 34px 23px 0 0;
+  border-right: 1px solid var(--line); position: sticky; top: var(--bar);
+  height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar));
+}
+.query { gap: 10px; background: white; border: 1px solid #99afa8; border-radius: 5px; padding: 0 12px; color: var(--muted) }
+.query:focus-within { outline: 2px solid var(--tea); outline-offset: 1px }
+#search { background: transparent; outline: 0; border: none; width: 100%; min-width: 0; height: 46px; color: var(--ink); padding: 0 }
+#search::placeholder { color: var(--muted); opacity: 1 }
+#clear { font-size: 14px; color: var(--tea); min-width: 40px; min-height: 44px }
+#contents { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 35px 0; scrollbar-width: thin }
+.caption { margin: 25px 0 11px; color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: .08em; gap: 9px }
+.caption::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+#contents a { display: block; padding: 10px 9px; font-size: 15px; line-height: 1.6; color: var(--ink); text-decoration: none }
+#contents a:hover { background: #eef3eb }
+#contents a[aria-current] { color: #064b46; background: #e2eee8; box-shadow: inset 3px 0 var(--tea); font-weight: 650 }
+#contents .story { display: grid; grid-template-columns: 24px 1fr; gap: 5px; padding-block: 13px }
+.number { font: 13px/24px var(--mono); color: var(--sun) }
+#contents small { display: block; margin-top: 3px; font: 12px/1.55 var(--mono); color: var(--muted) }
+.empty { padding: 15px 0; color: var(--muted); font-size: 15px }
+main { min-width: 0; padding: 43px 0 80px clamp(36px, 5vw, 76px); max-width: 855px; scroll-margin-top: var(--bar) }
+.meta { flex-wrap: wrap; font-size: 14px; line-height: 1.6; gap: 6px 14px; color: var(--muted) }
+#place { font-weight: 650; letter-spacing: .05em; color: var(--sun) }
+#key { font: 13px/1.6 var(--mono); margin-left: auto }
+h1 { font: 700 clamp(30px, 2.65vw, 39px)/1.48 var(--serif); text-wrap: balance; margin-top: 15px; color: #102f31 }
+h1 span, .story span span { display: inline-block; max-width: 100% }
+h1:focus-visible { outline-offset: 5px; outline-width: 2px }
+#title { color: var(--tea); margin-top: 9px; font-weight: 650; font-size: 18px }
+#brief { font-size: 19px; line-height: 1.9; margin-top: 20px; padding-bottom: 24px; border-bottom: 1px solid #a3b8ae; white-space: pre-wrap }
+article section { margin-top: 28px }
+h2 { font-size: 19px; line-height: 1.5; color: var(--tea); margin-bottom: 10px; letter-spacing: .03em }
+article section p { font-size: 17px; line-height: 1.95; white-space: pre-wrap }
+article section p + p { margin-top: 13px }
+.example { padding: 20px 24px; background: #edf4ef; border-left: 3px solid #6b9b86 }
+.counter h2 { color: var(--sun) }
+.sources { border-top: 1px solid var(--line); padding-top: 20px }
+.sources h2, #related h2 { color: var(--muted); font-size: 15px }
+.sources p, #aliases, #version { color: var(--muted); font-size: 14px; line-height: 1.8 }
+#aliases, #version { margin-top: 14px }
+#related { margin-top: 28px }
+#more { display: flex; flex-wrap: wrap; gap: 4px 20px }
+#more a { padding-block: 8px; font-size: 15px }
+#pager { display: flex; gap: 16px; margin-top: 28px; border-top: 1px solid #a3b8ae; padding-top: 15px }
+#pager a { flex: 1; padding-block: 8px; text-decoration: none; font-size: 16px; font-weight: 600 }
+#pager a:hover { text-decoration: underline }
+#pager small { display: block; color: var(--muted); font-size: 13px; font-weight: 400 }
+#pager .next { text-align: right; margin-left: auto }
+@media (max-width: 850px) {
+  :root { --bar: 62px; --gutter: clamp(17px, 5vw, 36px) }
+  .layout { display: block }
+  .layout > aside, .project, #print span { display: none }
+  .mast .frame { gap: 5px }
+  .brand { font-size: 19px; letter-spacing: .02em; gap: 8px }
+  .compass { width: 30px; height: 30px }
+  .action { padding: 7px; gap: 5px; min-width: 44px; justify-content: center; border-color: transparent }
+  #menu { display: flex; border-color: #80a49f; white-space: nowrap; flex-shrink: 0 }
+  main { padding: 25px 0 46px }
+  #key { margin-left: 0 }
+  .meta { font-size: 13px; gap: 3px 12px }
+  h1 { font-size: clamp(26px, 6.8vw, 33px); margin-top: 12px }
+  #title { font-size: 16px }
+  #brief { font-size: 17px; padding-bottom: 18px; margin-top: 13px }
+  article section { margin-top: 23px }
+  article section p { font-size: 16px; line-height: 1.9 }
+  .example { padding: 16px 17px }
+  #pager { display: grid; gap: 10px }
+  body:has(dialog[open]) { overflow: hidden }
+  dialog { margin: 0 auto; padding: 0; border: none; background: var(--paper); color: inherit; width: 100%; max-width: 100%; max-height: 100% }
+  dialog::backdrop { background: #123e3c60 }
+  dialog aside { position: static; padding: 0 var(--gutter); border: 0; height: 100vh; height: 100dvh }
+  .dialog-head { display: flex; justify-content: space-between; min-height: var(--bar); color: var(--tea) }
+  .dialog-head button { min-height: 44px; padding: 4px 8px; font-size: 15px }
+}
+@media (max-width: 390px) {
+  .brand { font-size: 17px }
+  .compass { display: none }
+}
+@media (max-width: 350px) {
+  #menu svg { display: none }
+  .brand { font-size: 16px }
+}
+@media print {
+  @page { margin: 16mm 18mm }
+  :focus-visible { outline: none }
+  body, .layout, main, .frame { display: block; margin: 0; padding: 0; color: #111; background: white; max-width: none }
+  .mast, .skip, aside, dialog, #pager, #related, #notice { display: none !important }
+  .print-name { display: block; border-bottom: .5pt solid #aaa; padding-bottom: 4pt; margin-bottom: 9pt; font-size: 10pt }
+  h1 { font-size: 19pt; margin: 8pt 0 }
+  #title, h2 { font-size: 12pt; margin: 0 0 5pt }
+  .meta, #key, .sources p, #aliases, #version { font-size: 9pt }
+  #brief, article section p { font-size: 10.5pt; line-height: 1.65 }
+  #brief { margin-top: 6pt; padding-bottom: 9pt }
+  article section { margin-top: 12pt }
+  .example { border-left: 2pt solid #888; padding: 0 0 0 10pt }
+  .sources { padding-top: 9pt }
+  h1, h2, .meta, #title { break-after: avoid }
+  p { orphans: 2; widows: 2 }
+}
+</style>
+</head>
+<body>
+<button class="skip" id="skip">转到正文</button>
+<header class="mast">
+  <div class="frame">
+    <div class="brand">
+      <svg class="compass" aria-hidden="true" viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="17"/><circle cx="22" cy="22" r="14" opacity=".45"/>
+        <path d="M22 1v8m0 26v8M1 22h8m26 0h8M8 8l4 4m20 20 4 4M8 36l4-4M32 12l4-4"/>
+        <path d="m28 8-2 16-10 12 2-16Z"/><path fill="currentColor" d="m28 8-2 16-8-4Z"/>
+      </svg>
+      历史地图术语读本<span class="project">大博弈历史地理项目</span>
+    </div>
+    <button id="menu" class="action" aria-haspopup="dialog" aria-controls="index-dialog">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke-width="1.6">
+        <circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/>
+      </svg>目录查词
+    </button>
+    <button id="print" class="action" aria-label="打印本篇" title="打印本篇">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke-width="1.4">
+        <path d="M5 7V2h10v5m0 8h3V7H2v8h3m0-3h10v6H5Zm10-2h1"/>
+      </svg><span>打印本篇</span>
+    </button>
+  </div>
+</header>
+<div class="frame layout" id="layout">
+  <aside id="index" aria-label="术语目录">
+    <div class="dialog-head"><strong id="dialog-title">目录与检索</strong><button id="close">返回阅读 ×</button></div>
+    <div class="query" role="search">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke-width="1.6">
+        <circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/>
+      </svg>
+      <input id="search" type="search" placeholder="查关键词、别名或 ID" aria-label="搜索关键词、别名或 ID" autocomplete="off" enterkeyhint="search">
+      <button id="clear" hidden>清空</button>
+    </div>
+    <div id="status" role="status"></div>
+    <nav id="contents" aria-label="专题与词条"></nav>
+  </aside>
+  <main id="article" tabindex="-1">
+    <p class="print-name">大博弈历史地理项目　·　历史地图术语读本</p>
+    <p id="notice" role="alert"></p>
+    <noscript>请在启用 JavaScript 的浏览器中打开本文件，所有词条均已随文件保存。</noscript>
+    <article>
+      <div class="meta"><span id="place"></span><span id="topic"></span><code id="key"></code></div>
+      <h1 id="heading" tabindex="-1"></h1>
+      <p id="title"></p>
+      <p id="brief"></p>
+      <div id="sections"></div>
+      <p id="aliases"></p>
+      <p id="version"></p>
+    </article>
+    <nav id="related" aria-label="相关词条"><h2>相关词条</h2><div id="more"></div></nav>
+    <nav id="pager" aria-label="专题串读"></nav>
+  </main>
+</div>
+<dialog id="index-dialog" aria-labelledby="dialog-title"></dialog>
+<script type="application/json" id="data">__TERMS__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+// Keep each clause together at narrow reading widths.
+const clauses = new Map([
+  ["query.map-eligible", ["地图少了六条，", "为什么结果数没变？"]],
+  ["dev.zustand", ["换了历史分期，", "搜索词也变了吗？"]],
+  ["time.intersection", ["为什么这条商路", "在 1800 年会消失？"]],
+  ["research.plan", ["计划未完成", "能说明从未出发吗？"]],
+  ["ui.viewport", ["拖动地图，", "检索范围要跟着变吗？"]]
+]);
+const questions = new Map([...clauses].map(([id, pieces]) => [id, pieces.join("")]));
+
+function node(tag, text, className) {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  if (className) n.className = className;
+  return n;
+}
+
+function questionParts(id) {
+  return clauses.get(id).map(text => node("span", text));
+}
+
+function start({ terms, version }) {
+  if (!terms.length) throw new Error("没有词条");
+  const byId = new Map(terms.map(term => [term.id, term]));
+  const series = [...questions.keys()].map(id => byId.get(id)).filter(Boolean);
+  const extras = terms.filter(term => !questions.has(term.id));
+  const first = series[0] || terms[0];
+  const fields = [["mechanism", "机制"], ["example", "实例"], ["counter", "反例与边界"], ["sources", "依据"]];
+  const normalize = s => s.normalize("NFKC").toLowerCase();
+  const index = terms.map(term => {
+    const names = [term.title, ...term.aliases].map(normalize);
+    const body = normalize([term.brief, ...fields.slice(0, 3).map(([key]) => term[key])].join(" "));
+    const text = [term.id, ...names, term.topic, term.scope, questions.get(term.id), body, term.sources].join(" ");
+    return { term, names, body, text: normalize(text) };
+  });
+  const search = el("search");
+  const directory = el("contents");
+  const dialog = el("index-dialog");
+  const narrow = matchMedia("(max-width: 850px)");
+  let current = first;
+  let lastStory = first;
+  const number = n => String(n + 1).padStart(2, "0");
+
+  function closeDirectory() {
+    if (!dialog.open) return;
+    dialog.close();
+    el("layout").prepend(el("index"));
+  }
+
+  function openDirectory() {
+    if (narrow.matches && !dialog.open) {
+      dialog.append(el("index"));
+      dialog.showModal();
+      el("close").focus();
+      directory.querySelector("[aria-current]")?.scrollIntoView({block: "nearest"});
+    }
+  }
+
+  function link(term, label, style) {
+    const a = node("a", label, style);
+    a.href = "#" + encodeURIComponent(term.id);
+    if (term === current) a.setAttribute("aria-current", "page");
+    a.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      closeDirectory();
+      if (a.hash === location.hash) {
+        event.preventDefault();
+        read(true);
+      }
+    });
+    return a;
+  }
+
+  function renderIndex() {
+    const query = normalize(search.value.trim());
+    directory.replaceChildren();
+    el("clear").hidden = !search.value;
+    el("status").textContent = "";
+    el("status").className = query ? "caption" : "";
+    if (!query) {
+      if (series.length) directory.append(node("h2", "专题串读", "caption"));
+      series.forEach((term, position) => {
+        const item = link(term, "", "story");
+        const question = node("span", "");
+        question.append(...questionParts(term.id));
+        item.append(node("span", number(position), "number"), question);
+        directory.append(item);
+      });
+      if (extras.length) directory.append(node("h2", "延伸查词 · " + extras.length, "caption"));
+      for (const term of extras) directory.append(link(term, term.title));
+      return;
+    }
+    const words = query.split(/\s+/);
+    function rank({ term, names }) {
+      if (normalize(term.id) === query) return 0;
+      if (names.includes(query)) return 1;
+      if (normalize(term.id).includes(query) || names.some(name => name.includes(query))) return 2;
+      return 3;
+    }
+    const hits = index.filter(row => words.every(word => row.text.includes(word)))
+      .sort((a, b) => rank(a) - rank(b));
+    el("status").textContent = "找到 " + hits.length + " 个词条";
+    for (const {term} of hits) {
+      const item = link(term, term.title);
+      item.append(node("small", term.id + " · " + term.topic));
+      directory.append(item);
+    }
+    if (!hits.length) directory.append(node("p", "试试更短的关键词，或清空搜索查看目录。", "empty"));
+  }
+
+  function renderLinks() {
+    const source = index.find(row => row.term === current);
+    const mentioned = (names, text) => names.some(name => name.length >= 2 && text.includes(name));
+    const candidates = index.filter(row => row !== source).map(row => {
+      const weight = Number(row.term.topic === current.topic)
+        + 4 * Number(mentioned(row.names, source.body)) + 2 * Number(mentioned(source.names, row.body));
+      return { term: row.term, weight };
+    }).filter(row => row.weight).sort((a, b) => b.weight - a.weight).slice(0, 5);
+    el("related").hidden = candidates.length === 0;
+    el("more").replaceChildren(...candidates.map(({term}) => link(term, term.title)));
+
+    const pager = el("pager");
+    pager.replaceChildren();
+    const page = series.indexOf(current);
+    function turn(term, label, style) {
+      const item = link(term, questions.get(term.id), style);
+      item.prepend(node("small", label));
+      pager.append(item);
+    }
+    if (page < 0 && series.length) turn(lastStory, "← 返回专题");
+    if (page > 0) turn(series[page - 1], "← 上一篇");
+    if (page >= 0 && page + 1 < series.length) turn(series[page + 1], "下一篇 →", "next");
+    pager.hidden = !pager.childElementCount;
+  }
+
+  function read(activate) {
+    closeDirectory();
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = location.hash.slice(1); }
+    current = byId.get(id) || first;
+    const page = series.indexOf(current);
+    if (page >= 0) lastStory = current;
+    const question = questions.get(current.id);
+    document.title = current.title + " · 历史地图术语读本";
+    el("notice").textContent = id && !byId.has(id) ? "本读本未收录所选词条，已打开首篇。" : "";
+    el("place").textContent = page < 0 ? "延伸查词" : "专题 " + number(page) + " / " + number(series.length - 1);
+    el("topic").textContent = current.scope;
+    el("key").textContent = current.id;
+    if (question) el("heading").replaceChildren(...questionParts(current.id));
+    else el("heading").textContent = current.title;
+    el("title").textContent = question ? current.title : "";
+    el("title").hidden = !question;
+    el("brief").textContent = current.brief;
+    el("brief").hidden = !current.brief;
+    el("sections").replaceChildren();
+    for (const [key, label] of fields) {
+      const content = current[key]?.trim();
+      if (!content) continue;
+      const section = node("section", "", key);
+      section.append(node("h2", label));
+      for (const paragraph of content.split(/\r?\n\s*\r?\n/)) section.append(node("p", paragraph));
+      el("sections").append(section);
+    }
+    el("aliases").textContent = "别名　" + current.aliases.join("、");
+    el("aliases").hidden = !current.aliases.length;
+    el("version").textContent = version;
+    renderIndex();
+    renderLinks();
+    const selected = directory.querySelector("[aria-current]");
+    if (selected) selected.scrollIntoView({block: "nearest"});
+    window.scrollTo(0, 0);
+    if (activate) el("heading").focus({ preventScroll: true });
+  }
+
+  function resetSearch() {
+    search.value = "";
+    renderIndex();
+    search.focus();
+  }
+
+  search.addEventListener("input", renderIndex);
+  search.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    if (event.key === "Enter" && search.value.trim()) directory.querySelector("a")?.click();
+    if (event.key === "Escape" && search.value) {
+      event.preventDefault();
+      resetSearch();
+    }
+  });
+  el("clear").addEventListener("click", resetSearch);
+  el("menu").addEventListener("click", openDirectory);
+  el("close").addEventListener("click", closeDirectory);
+  dialog.addEventListener("cancel", event => { event.preventDefault(); closeDirectory(); });
+  narrow.addEventListener("change", closeDirectory);
+  el("print").addEventListener("click", () => window.print());
+  el("skip").addEventListener("click", () => el("heading").focus());
+  window.addEventListener("hashchange", () => read(true));
+  read(false);
+}
+
+try {
+  start(JSON.parse(el("data").textContent));
+} catch {
+  el("notice").textContent = "词条数据未能载入，请重新打开完整的离线读本。";
+  for (const id of ["print", "search", "menu"]) el(id).disabled = true;
+}
+</script>
+</body>
+</html>

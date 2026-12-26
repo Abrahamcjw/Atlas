@@ -1,12 +1,20 @@
 # 功能与数据规范
 
+按问题查已确认的前提、操作、预期与禁止结果。每项验收条件（AC）指明适用范围并关联[原题](../discovery/index.md)。正式结果只在[验收表](acceptance-checklist.md)按范围和版本维护。
+
+| 范围 | 入口与边界 |
+| --- | --- |
+| 通用历史时空研究平台 | [对象身份](object-identity.md)、[时间交集](time-intersection.md)、[坐标使用](coordinate-eligibility.md)、[引文位置](citation-locators.md)、[公共查询与界面边界](frontend-boundary.md)。公共规则独立于专题与界面。 |
+| 大博弈与中亚研究 | [原版保留范围](../adr/0017-baseline-parity-and-content-boundaries.md)、[四语来源](source-correspondence.md)、[资料待核项](../data/README.md)。分期、分类、图层、语言与署名按本项目配置。例如 AC-B08 用布哈拉商路检验通用交集规则。 |
+| 独立技术验证 | 只在对应案例内验证专项要求。推广须经[主项目回验](../engineering/workflow.md#主项目回验)。 |
+
 ## 独立案例
 
-按[当前任务](../TASKS.md#当前状态与下一步)选择案例和验收项。[珠峰规格](everest-1960.md) · [分版本验收](acceptance-checklist.md#case-01-独立案例) · [讨论与原答](../discovery/topics/everest-1960.md)。定义与记录格式见[工作流程](../engineering/workflow.md)。
+[珠峰规格](everest-1960.md) · [分版本验收](acceptance-checklist.md#case-01-独立案例) · [讨论与原答](../discovery/topics/everest-1960.md)。问题、验收项与旧号映射见[记录规则](../discovery/question-protocol.md#确认后的记录与核对)。
 
 ## 平台参考资料
 
-第 1–12 批的 25 份参考规格及配套检查于 2026-12-20 冻结，供阶段 03、04 实施时查阅。停止按批新增零散规格和内存模拟测试。[学术工作流](research-workflow.md)和[验收条件](acceptance-checklist.md)随用户决定更新。见[当前状态与下一步](../TASKS.md#当前状态与下一步)和[正式验收表](acceptance-checklist.md)。
+第 1–12 批的 25 份参考规格及配套检查于 2026-12-20 冻结，停止按批新增零散规格和内存模拟测试。[学术工作流](research-workflow.md)和[验收条件](acceptance-checklist.md)随用户决定更新。
 
 > **四条跨规范核心不变量**（贯穿以下 25 份参考规格，实施阶段直接由 Schema、领域模块与数据库约束统一落实）：
 > 1. **来源可追溯**：每条记录保留快照、语言、原表与原位标识，不按易冲突的旧 ID 或展示字符串反推身份。
@@ -14,7 +22,7 @@
 > 3. **权限先隔离**：查询、搜索、计数、地图候选与交换均先按项目/版本/字段授权过滤，受限内容不泄露且不静默改写史料。
 > 4. **原件不静默覆写**：未提供字段、缺译、无坐标、单点路线及待核冲突一律显式保留，不补值、不截断、不误删。
 
-[多学者平台](scholar-platform.md)已暂停，[早期原型方案](../adr/0025-technical-prototype-evaluation.md)已由 [ADR-0028](../adr/0028-case-driven-vertical-slices.md) 替代。以下表格保留当期评估，只在回查相关问题时使用。候选、模拟结果和旧队列不直接决定案例要求。
+[暂缓范围](../TASKS.md#暂缓范围)包括多学者协作、权限、发布部署和双端适配等方案。[早期原型方案](../adr/0025-technical-prototype-evaluation.md)已由 [ADR-0028](../adr/0028-case-driven-vertical-slices.md) 替代。下表保留当期评估，候选和模拟结果不作正式验收结论。
 
 ## 已建立规范文件
 
@@ -45,9 +53,9 @@
 | [frontend-boundary.md](frontend-boundary.md) | Q07-S08.02 公共查询与框架依赖 | 原型查询可单独复算，1717 年错组待处理 |
 | [query-isolation.md](query-isolation.md) | 工程 Q07.06 / Q10 返回顺序、漏通知与重连 | 内存模拟通过，真实授权、缓存和服务端未验 |
 | [release-files-and-routes.md](release-files-and-routes.md) | Q10、Q12-S01 公开文件与分期路径 | 原型带入样表，本地服务全局回退，实际撤回与托管未验 |
-| [scholar-platform.md](scholar-platform.md) | 多学者研究平台的首期范围、[账号与项目权限](scholar-platform.md#账号与项目权限) | 已确认，具体交互和验收用例待细化 |
-| [research-workflow.md](research-workflow.md) | 五阶段学术工作流（Q16–Q25）及 [D06 录入与关联](research-workflow.md#录入与关联) | 已确认要求和候选设计分列。进度见[决策队列](../discovery/archive/tasks-2026-12-23.md#五阶段使用工作流决策队列) |
-| [acceptance-checklist.md](acceptance-checklist.md) | Q15 四阶段可执行验收检查表（追溯 Q01–Q14，承接 ADR-0018） | 框架已建，全部条目未执行；具体阈值随详细 Specs 补充 |
+| [scholar-platform.md](scholar-platform.md) | 多学者研究平台的首期范围、[账号与项目权限](scholar-platform.md#账号与项目权限) | 已暂停，保留历史要求 |
+| [research-workflow.md](research-workflow.md) | 五阶段学术工作流（Q16–Q25）及 [D06 录入与关联](research-workflow.md#录入与关联) | 已确认要求和候选设计分列。旧进度见[归档队列](../discovery/archive/tasks-2026-12-23.md#五阶段使用工作流决策队列) |
+| [acceptance-checklist.md](acceptance-checklist.md) | Q15 四阶段可执行验收检查表（追溯 Q01–Q14，承接 ADR-0018） | 主项目与独立验证分区，执行状态以表内对应记录为准 |
 
 ## 候选规范领域
 
@@ -55,7 +63,7 @@
 - 历史内容、对象关联及文献资料
 - 地图、图层、制图及时间筛选
 - 搜索、内容详情及路线动画
-- PC 交互规范、移动端交互规范、共享视图状态及终端兼容验收（依据 ADR-0002，具体行为待确认）
+- PC 交互规范、移动端交互规范、共享视图状态及终端兼容验收（ADR-0002、ADR-0012 暂停，当前前端标准见[设计入口](../design/README.md)）
 - 多语言、地区版本及反馈
 
 标准 GIS 原则已确认；具体数据约束、交互行为及验收条件逐项确认后记录。原版代码是分析基准，不自动代表新应用的全部要求。
@@ -64,7 +72,7 @@
 
 - [Q02 历史对象与关联模型事项清单](../discovery/topics/spatial-data-model.md#q02-事项范围与后续工作清单2026-12-15)：Q02-S01–S10。编写相关 Specs 时逐项承接，标明规范位置、适用条件及验收要求；跨主题事项引用相应规范。清单中的候选内容尚不代表正式 Specs，具体要求需按项目规则确定。历史去向见归档队列。
 
-- Q02-S10 · 平台服务多位学者，大博弈是其中一个研究项目。数据、制图、维护、查询和发布规范需区分公共模块与专题配置。[ADR-0019](../adr/0019-scholar-platform.md) 已暂停，恢复后再用不同分期的项目验证配置互不影响。
+- Q02-S10 · 数据、制图、维护、查询和发布规范需区分公共模块与专题配置。大博弈是核心研究课题。[多学者协作方案](../adr/0019-scholar-platform.md)已暂停，保留不同项目分期互不干扰的验证场景。
 
 - [Q03 历史时间模型事项清单](../discovery/topics/spatial-data-model.md#q03-事项范围与阶段性回顾2026-12-15)：Q03-S01–S12，依据 [ADR-0006](../adr/0006-historical-time-model.md)。逐项承接时间表达、历法、分期、查询、相对时间、组成部分时间、有效期间、来源、修订发布、多语言、原始数据质量及查询呈现；标明规范位置、适用条件、验收要求及跨主题依赖。具体候选内容仍待确认，历史去向见归档队列。
 
@@ -120,10 +128,10 @@
 
 - [Q08.02–Q08.04 关系图、文献对照与 Palladio 交换规范](../discovery/topics/spatiotemporal-interaction.md#q0802q0804-与-q08-总体确认2026-12-16codex-受托确认)：依据 [ADR-0011](../adr/0011-research-visualization-components.md)（Codex 受托确认），关系图采用 `Cytoscape.js`（Canvas 2D + 独立适配层，按需懒加载），文献对照由 React 实现（虚拟列表、Radix UI 与 Tailwind CSS 列为候选按实际需求验证），Palladio 仅通过标准 CSV/GeoJSON 数据交换对接。移动端关系卡片、文献并列/分页或折叠等具体交互、视觉编码、版本及性能验收均列候选并待 Specs 设计。
 
-- [Q09 终端兼容、双布局切换与分层降级规范](../discovery/topics/spatiotemporal-interaction.md#q09-总体确认与技术核实2026-12-16codex-受托确认)：依据 [ADR-0012](../adr/0012-device-compatibility-and-layout.md)（Codex 受托确认），采用视口尺寸与交互媒体特性（`pointer`/`hover`/`any-pointer`）联合判断布局，切换布局保留研究状态，内置浏览器以基础浏览为目标；严格区分 3D 地形失败（MapLibre 内回退 2D）与 WebGL 完全不可用（提示 + 非 WebGL 视图保持可用，禁止承诺同引擎 2D，按需评估独立地图回退）；明确 `< 768px`、`768–1023px`、宽屏触控及无主指针/无法判断输入能力时的视口+方向+保守兼容兜底策略（待验证方案）。时间轴位置、抽屉与手动切换布局均列候选留待 Specs，所有尺寸断点与浏览器最低版本均为待验证目标，须结合真实设备矩阵在 Specs/Q15 固化。
+- [Q09 终端兼容、双布局切换与分层降级规范](../discovery/topics/spatiotemporal-interaction.md#q09-总体确认与技术核实2026-12-16codex-受托确认)（方案暂停）。原决定见 [ADR-0012](../adr/0012-device-compatibility-and-layout.md)（Codex 受托确认），采用视口尺寸与交互媒体特性（`pointer`/`hover`/`any-pointer`）联合判断布局，切换布局保留研究状态，内置浏览器以基础浏览为目标；严格区分 3D 地形失败（MapLibre 内回退 2D）与 WebGL 完全不可用（提示 + 非 WebGL 视图保持可用，禁止承诺同引擎 2D，按需评估独立地图回退）；明确 `< 768px`、`768–1023px`、宽屏触控及无主指针/无法判断输入能力时的视口+方向+保守兼容兜底策略（待验证方案）。时间轴位置、抽屉与手动切换布局均列候选留待 Specs，所有尺寸断点与浏览器最低版本均为待验证目标，须结合真实设备矩阵在 Specs/Q15 固化。
 
-- [Q10–Q11 数据存储、公开版本发布一致性与权限隔离规范](../discovery/topics/historical-data-management.md#q10q11-数据存储发布隔离与后端边界确认2026-12-16codex-受托确认)：依据 [ADR-0013](../adr/0013-data-storage-and-release-isolation.md) 与 [ADR-0014](../adr/0014-backend-services-and-access-isolation.md)（Codex 受托确认），定义私有研究资料与公开版本隔离、在线维护表单与表格上传（结构化数据选用 D1，见 [Q18.01](research-workflow.md#q18-01)，正式环境待验证）、白名单分包发布与客户端查询优先、未获许可副本与可公开书目分离、受限引用阻断提示（禁止自动改写史料）、旧版下线直链物理撤除与 CDN 失效、基于永久撤回清单的回退防复活与前向重建、两阶段发布与单会话版本锁定、以及反馈与维护分权（反馈默认仅作者可读）。采用 Cloudflare，收费、绑卡与外部账号开通未授权，待后续专项确认与实测。
+- [Q10–Q11 数据存储、公开版本发布一致性与权限隔离规范](../discovery/topics/historical-data-management.md#q10q11-数据存储发布隔离与后端边界确认2026-12-16codex-受托确认)（方案暂停）。原决定见 [ADR-0013](../adr/0013-data-storage-and-release-isolation.md) 与 [ADR-0014](../adr/0014-backend-services-and-access-isolation.md)（Codex 受托确认），定义私有研究资料与公开版本隔离、在线维护表单与表格上传（结构化数据选用 D1，见 [Q18.01](research-workflow.md#q18-01)，正式环境待验证）、白名单分包发布与客户端查询优先、未获许可副本与可公开书目分离、受限引用阻断提示（禁止自动改写史料）、旧版下线直链物理撤除与 CDN 失效、基于永久撤回清单的回退防复活与前向重建、两阶段发布与单会话版本锁定、以及反馈与维护分权（反馈默认仅作者可读）。采用 Cloudflare，收费、绑卡与外部账号开通未授权，待后续专项确认与实测。
 
-- [Q12–Q14 部署路由隔离、网页优先与原版保留边界规范](../discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认)：依据 [ADR-0015](../adr/0015-deployment-routing-and-migration.md)、[ADR-0016](../adr/0016-web-first-and-offline-boundaries.md) 与 [ADR-0017](../adr/0017-baseline-parity-and-content-boundaries.md)（Codex 受托确认），定义基线与重构分离交付、原版 6 个分期 × 2 种形式共 12 条实查历史路径（无后缀 `/map_data_period0/period0_map`–`period5_map` 与带 `.html` 后缀）精确白名单兼容或重定向（仅此 12 条作 `.html` 例外，严禁放开任意 `.html`、嵌套错误路径或缺失/已撤回数据文件回退首页）、区分原版繁/英/俄相对路径二次点击嵌套缺陷与重构版四语防嵌套目标、首期排除原生与完整离线地图的网页优先边界、原版资料与功能保留（区分原版 `showAll()` 初始化 187 记录/185 折线与手工 `applyFilter(1797,1921)` 186 记录/184 折线且不作新版必须复刻行为，保留 2 条单点文化路线）、四语缺译标识、地区网络适配、原图许可过滤、星级仅内部迁移核对，新版取消原欢迎流程和旧口令，采用多用户登录。地区控件待设计，实际发布另行确认。
+- [Q12–Q14 部署路由隔离、网页优先与原版保留边界规范](../discovery/topics/spatiotemporal-interaction.md#q12q14-部署网页优先与原版保留边界确认2026-12-16codex-受托确认)。Q12–Q13 暂停，Q14 原版内容保护继续有效。原决定见 [ADR-0015](../adr/0015-deployment-routing-and-migration.md)、[ADR-0016](../adr/0016-web-first-and-offline-boundaries.md) 与 [ADR-0017](../adr/0017-baseline-parity-and-content-boundaries.md)（Codex 受托确认），定义基线与重构分离交付、原版 6 个分期 × 2 种形式共 12 条实查历史路径（无后缀 `/map_data_period0/period0_map`–`period5_map` 与带 `.html` 后缀）精确白名单兼容或重定向（仅此 12 条作 `.html` 例外，严禁放开任意 `.html`、嵌套错误路径或缺失/已撤回数据文件回退首页）、区分原版繁/英/俄相对路径二次点击嵌套缺陷与重构版四语防嵌套目标、首期排除原生与完整离线地图的网页优先边界、原版资料与功能保留（区分原版 `showAll()` 初始化 187 记录/185 折线与手工 `applyFilter(1797,1921)` 186 记录/184 折线且不作新版必须复刻行为，保留 2 条单点文化路线）、四语缺译标识、地区网络适配、原图许可过滤、星级仅内部迁移核对，新版取消原欢迎流程和旧口令，多用户登录方案暂停。地区控件待设计，实际发布另行确认。
 
 - [Q15 分阶段可执行验收规范](../discovery/topics/spatiotemporal-interaction.md#q15-可执行验收体系确认2026-12-16codex-受托确认)：依据 [ADR-0018](../adr/0018-acceptance-and-verification-framework.md)（Codex 受托确认），由 [acceptance-checklist.md](acceptance-checklist.md) 统一跟踪基线交付、重构实施、预发布演练与正式发布后烟测四阶段检查，覆盖 Q01–Q14、Q06-S13 共同交集实证用例与 12 条精确历史路径四语防嵌套隔离验证；未执行、缺真机或未定量化阈值项严禁标通过。

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkRecords, readAdrStatus } from './check-records.mjs';
+import { checkRecords, isCaseManifest, readAdrStatus } from './check-records.mjs';
 
 const ROOT = process.cwd();
 const errors = [];
@@ -9,7 +9,7 @@ function readText(relPath) {
   return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
 }
 
-function walkMarkdown(dir, acc = []) {
+function walkDocuments(dir, acc = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (
       entry.name === 'node_modules' ||
@@ -23,9 +23,10 @@ function walkMarkdown(dir, acc = []) {
     }
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      walkMarkdown(full, acc);
-    } else if (entry.isFile() && entry.name.endsWith('.md')) {
-      acc.push(path.relative(ROOT, full).replace(/\\/g, '/'));
+      walkDocuments(full, acc);
+    } else if (entry.isFile()) {
+      const rel = path.relative(ROOT, full).replace(/\\/g, '/');
+      if (entry.name.endsWith('.md') || isCaseManifest(rel)) acc.push(rel);
     }
   }
   return acc;
@@ -53,7 +54,8 @@ function getAnchors(absPath) {
 }
 
 // 1. Check all markdown files for unresolved Git conflict markers
-const allMd = walkMarkdown(ROOT);
+const files = walkDocuments(ROOT);
+const allMd = files.filter(file => file.endsWith('.md'));
 const currentDocs = new Map();
 const adrStatuses = new Map();
 const conflictRe = /^(<{7} |={7}$|>{7} )/m;
@@ -125,9 +127,15 @@ for (const [rel, text] of currentDocs) {
     ) {
       continue;
     }
-    const [targetPathOnly, anchorRaw] = rawTarget.split('#');
+    let targetPathOnly, anchor;
+    try {
+      [targetPathOnly, anchor] = rawTarget.split('#').map(decodeURIComponent);
+    } catch {
+      errors.push(`[broken-link] ${rel} -> (${rawTarget}) invalid URL encoding`);
+      continue;
+    }
     const resolved = targetPathOnly
-      ? path.resolve(baseDir, decodeURIComponent(targetPathOnly))
+      ? path.resolve(baseDir, targetPathOnly)
       : path.join(ROOT, rel);
     const relFromRoot = path.relative(ROOT, resolved);
     if (relFromRoot.startsWith('..')) {
@@ -137,8 +145,7 @@ for (const [rel, text] of currentDocs) {
       errors.push(`[broken-link] ${rel} -> (${rawTarget}) target does not exist`);
       continue;
     }
-    if (anchorRaw && resolved.endsWith('.md') && !/^L\d+(-L\d+)?$/.test(anchorRaw)) {
-      const anchor = decodeURIComponent(anchorRaw);
+    if (anchor && resolved.endsWith('.md') && !/^L\d+(-L\d+)?$/.test(anchor)) {
       const anchors = getAnchors(resolved);
       if (!anchors.has(anchor) && !anchors.has(anchor.toLowerCase())) {
         errors.push(`[broken-anchor] ${rel} -> (${rawTarget}) anchor #${anchor} not found`);
@@ -148,6 +155,8 @@ for (const [rel, text] of currentDocs) {
 }
 
 // 5. Only formal declarations are authoritative. A historical reference may be inactive.
+const manifests = files.filter(isCaseManifest);
+for (const file of manifests) currentDocs.set(file, readText(file));
 errors.push(...checkRecords(currentDocs, adrStatuses));
 
 if (errors.length > 0) {
@@ -159,5 +168,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `check-docs PASS (${allMd.length} markdown files scanned, conflicts, IDs, ADRs, links, case evidence and source ownership checked).`,
+  `check-docs PASS (${allMd.length} markdown files, ${manifests.length} case manifests, conflicts, IDs, ADRs, links, evidence and source pointers checked).`,
 );
