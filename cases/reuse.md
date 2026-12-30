@@ -227,6 +227,20 @@
 - 实测　[珠峰 C01.AC.edit-read](../../great-game-cases/everest-1960-north/specs/acceptance-checklist.md#L32)在 `28f9e10e22` 从时间轴、旧图和人物档案查回返营修订。另测同时写入和损坏草稿。
 - 复查　换存储方式后另测版本冲突、删除、重开和原稿保护。桌面文件和浏览器本地记录各自保存，测试结果分开。
 
+### 对照历史照片与三维地形，选择对应点
+
+- 检索　历史照片定位、历史照片三维定位、Smapshot、拍摄视角、照片配准、对应点、照片透明度、山体遮挡
+- 做法　[模型运算](../../great-game-cases/historical-photography/smapshot/model.mjs) · [网站操作](../../great-game-cases/historical-photography/smapshot/play.mjs)
+- 实测　[历史照片定位，2026-12-30 本地脚本](../../great-game-cases/historical-photography/specs/acceptance-checklist.md#L5-L11)，案例提交 `8ca21f4`。核对不透明度、模型缩放和一对点的选取与清除。
+- 复查　[试用归档](../../great-game-cases/historical-photography/smapshot/ARCHIVE.md)列照片、截图、标准、开源工具与共用技能。[归档检查](../../great-game-cases/historical-photography/specs/acceptance-checklist.md#L13)核对文件摘要。定位精度待核。
+
+### 查询历史路线的大致走向、旧照和分期卫星影像
+
+- 检索　历史路线后端、沿河谷转弯、路线大致走向、旧照试配、分期卫星影像、同网格裁切、STAC、历史路线研究技能
+- 做法　[路段查询快照](../../great-game-cases/stein-1906/research/reaches/darband-archive/reach.json)收有原书站序、现代河道与参考走向。[影像脚本](../../great-game-cases/stein-1906/research/reaches/darband-archive/satellite/trial-code/reach_imagery.py)读 STAC 条目，按同一网格裁切 GeoTIFF 和质量波段。
+- 实测　[达尔班德归档复查](../../great-game-cases/stein-1906/specs/acceptance-checklist.md)记录 22 景判读裁片、两景后端裁片、原书扫描及 120 个档内文件摘要。案例提交 `8dbaa1b`。
+- 复查　[达尔班德资料归档](../../great-game-cases/stein-1906/research/reaches/darband-archive/README.md)保存裁片、试配和标准登记。新案分别核对原书站序、河道来源、影像日期和原始分辨率。后续案例复验得到可迁移的方法或限制时，更新共用技能。实际路径、河岸和渡口无出处时保留缺项。
+
 ## 已核对的案例验收表
 
 按[检查方法](../engineering/testing.md#功能索引检查)核对各项变化后更新摘要。摘要只标识上次查过的表格版本。
@@ -234,5 +248,6 @@
 - 验收表　[英俄大博弈与中亚历史地理，资料仍在主仓](../specs/acceptance-checklist.md) `4b6bbfdda818`
 - 验收表　[珠峰北坡](../../great-game-cases/everest-1960-north/specs/acceptance-checklist.md) `482fd6827244`
 - 验收表　[楼兰](../../great-game-cases/hedin7/specs/acceptance-checklist.md) `dc9f1e2cc5a1`
-- 验收表　[斯坦因 1906](../../great-game-cases/stein-1906/specs/acceptance-checklist.md) `2db11a4a2f76`
+- 验收表　[斯坦因 1906](../../great-game-cases/stein-1906/specs/acceptance-checklist.md) `e064ede723e4`
 - 验收表　[演示仓，含楼兰联读源码](../../great-game-demo/engineering/testing.md) `9af4947c214c`
+- 验收表　[历史照片定位试用](../../great-game-cases/historical-photography/specs/acceptance-checklist.md) `e46158c7a94b`
